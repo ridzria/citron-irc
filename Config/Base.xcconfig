@@ -1,0 +1,10 @@
+// Shared build settings for Citron.
+//
+// To sign builds with your own Apple team, create Config/Local.xcconfig
+// (it is git-ignored) containing one line:
+//
+//   DEVELOPMENT_TEAM = ABCDE12345
+//
+// Find your Team ID at developer.apple.com → Account → Membership details.
+
+#include? "Local.xcconfig"

@@ -1,0 +1,40 @@
+# XcodeGen project definition. Run `xcodegen` to (re)generate Citron.xcodeproj.
+name: Citron
+options:
+  bundleIdPrefix: io.github.ridzria
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+packages:
+  CitronKit:
+    path: Packages/CitronKit
+targets:
+  Citron:
+    type: application
+    platform: macOS
+    sources:
+      - App/Citron
+    dependencies:
+      - package: CitronKit
+        product: IRCKit
+    info:
+      path: App/Citron/Info.plist
+      properties:
+        CFBundleDisplayName: Citron
+        LSApplicationCategoryType: public.app-category.social-networking
+        NSHumanReadableCopyright: "© 2026 ridzria. MIT License."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ridzria.citron
+        CODE_SIGN_STYLE: Automatic
+    scheme: {}
