@@ -14,6 +14,8 @@ final class ServerConnection: Identifiable {
     private(set) var isRunning = false
     /// True while waiting to reconnect (enables "Cancel Reconnecting").
     private(set) var isReconnecting = false
+    /// True once the server has signed us in (001 welcome) — ready to chat.
+    private(set) var isOnline = false
 
     /// Called when settings change (to save the server list).
     @ObservationIgnored var onSettingsChange: ((ServerSettings) -> Void)?
@@ -34,7 +36,8 @@ final class ServerConnection: Identifiable {
         self.state = state
     }
 
-    var isConnected: Bool { isRunning && !isReconnecting }
+    /// Signed in and ready to send messages.
+    var isConnected: Bool { isRunning && isOnline }
 
     /// Which buffer the user is looking at in this server (nil if another server).
     func setActiveBuffer(_ bufferID: String?) {
@@ -193,17 +196,21 @@ final class ServerConnection: Identifiable {
         case .connecting(let attempt):
             status = attempt > 1 ? "Reconnecting…" : "Connecting…"
             isReconnecting = false
+            isOnline = false
         case .connected:
             status = "Connected, signing in…"
         case .registered(let nickname):
             status = "Online as \(nickname)"
+            isOnline = true
             rejoinChannels(using: session)
         case .nicknameChanged(let nickname):
             status = "Online as \(nickname)"
         case .disconnected(_, let retryIn):
+            isOnline = false
             isReconnecting = retryIn != nil
             status = retryIn.map { "Offline, retrying in \($0.components.seconds)s" } ?? "Not connected"
         case .fatal(let reason):
+            isOnline = false
             status = reason
         case .message(let message):
             if message.command == "JOIN",
@@ -235,6 +242,7 @@ final class ServerConnection: Identifiable {
         session = nil
         isRunning = false
         isReconnecting = false
+        isOnline = false
         status = "Not connected"
         if restartAfterStop {
             restartAfterStop = false

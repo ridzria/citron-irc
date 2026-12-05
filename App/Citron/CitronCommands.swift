@@ -14,7 +14,7 @@ struct CitronCommands: Commands {
             Button("Connect") { model.connectSelected() }
                 .disabled(server == nil || server?.isRunning == true)
             Button("Disconnect") { model.disconnectSelected() }
-                .disabled(server?.isConnected != true)
+                .disabled(server?.isRunning != true || server?.isReconnecting == true)
             Button("Cancel Reconnecting") { model.disconnectSelected() }
                 .disabled(server?.isReconnecting != true)
             Divider()
