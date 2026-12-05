@@ -155,7 +155,18 @@ Where we are: Batches 1–8e done (connect, IRCv3, SASL, multi-server, mIRC comm
   - **Demo mode** (launch argument `-CitronDemo`): fake servers, channels, people and messages, no network — so screenshots never show real nicknames or private chats.
   - **Automated screenshots**: a UI-test target that launches demo mode in each theme and captures the main window, Channel List, Settings, member menu and command helper at fixed sizes into `docs/screenshots/` (Light and Dark).
   - README rewrite with a hero screenshot, feature list with screenshots, install instructions; a GitHub Pages site (`docs/`) with the same help pages.
-- **16 — Release v0.1.0.** Renew Apple Developer ID; Developer ID signing + notarization in CI; DMG; Sparkle updates; Homebrew cask `citron-irc`; GitHub Release with notes from CHANGELOG; register `#citron` on Libera (ChanServ) as the support channel; announce (Libera #libera, r/macapps, r/irc, Hacker News "Show HN").
+- **16 — Release v0.1.0.** Renew Apple Developer ID ($99/yr — needed for any download that opens without the "unidentified developer" warning, App Store or not); Developer ID signing + notarization in CI; DMG; Sparkle updates; Homebrew cask `citron-irc`; GitHub Release with notes from CHANGELOG; register `#citron` on Libera (ChanServ) as the support channel.
+  - **Support model (decided 2026-12-05): free, no nagging.** Citron is free and fully featured. Support is asked for gently and never blocks anything:
+    - Help menu and About window: **"Support Citron ♥"** (GitHub Sponsors and/or Ko-fi).
+    - **One** friendly message after ~30 days of use (and optionally once after a major update), with "Don't ask again". **Never on quit, never repeated, never a feature limit.** (Explicitly *not* the Cyberduck "donate on every quit" model.)
+    - **Later:** an optional paid Mac App Store build (e.g. $4.99) with exactly the same features, for people who prefer App Store updates or want to support the project. MIT allows it; the developer membership is already paid.
+
+- **17 — Launch & marketing** (Claude helps set this up after v0.1.0; remind the maintainer when Batch 16 is done).
+  - **Where the users are:** Libera `#libera`; Reddit r/macapps and r/irc; Hacker News "Show HN"; AlternativeTo (list Citron as an alternative to LimeChat and Textual); MacUpdate.
+  - **Client lists:** ask IRC networks to add Citron (Libera.Chat guides, Rizon wiki, OFTC); ircdocs/irctoday-style "awesome IRC" lists.
+  - **The article we started from:** contact the author of ircbits.com "Best IRC clients for macOS" — a mention there reaches exactly the right readers.
+  - **Pitch:** "LimeChat stops working on macOS 28 and Textual is gone — Citron is the native, open-source replacement, with one-click LimeChat import."
+  - **Assets to prepare:** screenshots and a short screen recording (from demo mode, Batch 15), a one-paragraph description, release notes, the support link.
 
 ### Later (after v0.1)
 Inline image/link previews (opt-in), DCC chat and file transfer, scripting (JavaScriptCore) building on /alias, Spotlight-indexed logs, Shortcuts actions, iOS/iPadOS app sharing CitronKit, App Store build.

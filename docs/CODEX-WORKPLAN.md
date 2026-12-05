@@ -426,3 +426,20 @@ Steps
   4. Settings → Logs: change "Show earlier messages" to None → after restart, no history. Open Logs Folder shows `citron-logs.sqlite`. Saved lines count is shown.
   5. Server Properties → untick "Save chat logs" for Rizon → new Rizon lines aren't found by search.
   6. Delete All Logs… (confirm) → search finds nothing; count 0.
+
+### Batch 14a — Working app icon
+**Status:** In progress.
+
+The user chose design **C2** (yellow "C" speech bubble with typing dots and a green leaf, on navy) as the working icon. The final icon is decided before v0.1 (Batch 14). Claude has added:
+- `design/icon/citron-icon.svg`: the 1024 px master (source; keep it in git).
+- `design/icon/make-icon.py`: the script that generated it.
+- `design/icon/AppIcon.appiconset/`: `Contents.json` plus PNGs at 16, 32, 64, 128, 256, 512 and 1024 px (every macOS size at 1x and 2x).
+
+Your part:
+- The app target has no asset catalog yet. Create `App/Citron/Assets.xcassets` (with the standard root `Contents.json`), **copy** `design/icon/AppIcon.appiconset` into it (leave the `design/` copy in place), and add the catalog to the `Citron` target's resources.
+- Set the target's build setting `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` (Debug and Release). Don't change any Swift code.
+- Build **Debug and Release** for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (an asset-catalog warning about missing or wrongly sized icons counts: report it). Run `swift test` (expect 141).
+- `CHANGELOG.md` under [Unreleased] → Added: "App icon (working version; the final icon comes before v0.1) (Batch 14a)".
+- Also commit the pending `docs/PLAN.md` changes in this batch.
+- Commit `Add working app icon` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): the Dock shows the new icon (if the old blank one stays, run `killall Dock`); Citron → About Citron shows it; System Settings → Appearance → Icon & widget style → Dark / Clear / Tinted: the icon follows each style.
