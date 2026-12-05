@@ -428,7 +428,7 @@ Steps
   6. Delete All Logs… (confirm) → search finds nothing; count 0.
 
 ### Batch 14a — Working app icon
-**Status:** In progress.
+**Status:** Done 2026-12-05. Commit `74f3f27`; CI run [47529050563](https://github.com/ridzria/citron-irc/actions/runs/47529050563) passed both jobs.
 
 The user chose design **C2** (yellow "C" speech bubble with typing dots and a green leaf, on navy) as the working icon. The final icon is decided before v0.1 (Batch 14). Claude has added:
 - `design/icon/citron-icon.svg`: the 1024 px master (source; keep it in git).
