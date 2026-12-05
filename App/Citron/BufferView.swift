@@ -20,7 +20,12 @@ struct BufferView: View {
                 TopicBar(topic: buffer.topic)
                 Divider()
             }
-            MessageLogView(cacheKey: ref, lines: buffer.lines, findCommand: model.findCommand)
+            MessageLogView(
+                cacheKey: ref,
+                lines: visibleLines,
+                findCommand: model.findCommand,
+                style: appearance.style
+            )
                 .overlay(alignment: .bottomLeading) {
                     if !visibleMatches.isEmpty {
                         CommandHelper(
@@ -64,6 +69,14 @@ struct BufferView: View {
             commandSelection = 0
             helperDismissed = false
         }
+    }
+
+    private var appearance: AppearanceStore { AppearanceStore.shared }
+
+    /// Settings → Appearance → "Show joins, parts and quits".
+    private var visibleLines: [ChatLine] {
+        guard !appearance.showJoinsParts else { return buffer.lines }
+        return buffer.lines.filter { $0.kind != .join && $0.kind != .part && $0.kind != .quit }
     }
 
     // MARK: - Command helper
@@ -191,10 +204,15 @@ enum NickColor {
     ]
 
     static func color(for nick: String) -> Color {
+        palette[index(for: nick, count: palette.count)]
+    }
+
+    /// Stable position of a nickname in a palette of `count` colours.
+    static func index(for nick: String, count: Int) -> Int {
         var hash: UInt32 = 5381
         for byte in IRCCase.fold(nick).utf8 {
             hash = (hash &* 33) &+ UInt32(byte)
         }
-        return palette[Int(hash % UInt32(palette.count))]
+        return Int(hash % UInt32(max(count, 1)))
     }
 }

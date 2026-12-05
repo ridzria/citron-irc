@@ -16,6 +16,25 @@ public struct ChatLine: Identifiable, Sendable, Hashable {
     public let text: String
     public let isSelf: Bool
     public let isHighlight: Bool
+
+    /// Public so the app can build sample lines (e.g. the theme preview).
+    public init(
+        id: Int,
+        date: Date,
+        kind: Kind,
+        nick: String?,
+        text: String,
+        isSelf: Bool = false,
+        isHighlight: Bool = false
+    ) {
+        self.id = id
+        self.date = date
+        self.kind = kind
+        self.nick = nick
+        self.text = text
+        self.isSelf = isSelf
+        self.isHighlight = isHighlight
+    }
 }
 
 /// A member of a channel with their status prefix (e.g. `@` for operator).

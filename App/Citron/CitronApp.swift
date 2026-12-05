@@ -13,6 +13,10 @@ struct CitronApp: App {
             CitronCommands(model: model)
         }
 
+        Settings {
+            SettingsView()
+        }
+
         WindowGroup("Channel List", id: "channel-list", for: UUID.self) { $serverID in
             ChannelListView(model: model, serverID: serverID)
         }

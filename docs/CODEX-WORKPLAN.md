@@ -345,3 +345,21 @@ User request: open a private chat from the member list. Claude has changed (app 
 - `CHANGELOG.md` under [Unreleased] → Added: "Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)".
 - Commit `Member list: double-click to chat, right-click menu` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): in `#citron`, double-click a name → a private conversation opens and is selected. Right-click a name → the menu above; "Insert Name into Message" puts `nick: ` in the input box; Whois shows the reply in the server window (or the open conversation). In `#linux` (not op) Op/Kick/Ban are greyed out; in your own channel (op) they work.
+
+### Batch 9a — Themes and appearance (Settings ⌘,)
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+Spec: PLAN.md v1.0 "themes"; user request for mIRC-style customisation and pre-built themes (incl. Matrix). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
+- Package: `Sources/SessionKit/ChatModels.swift` — `ChatLine` gets a **public** init (used by the theme preview). Public API changed → build Release locally before pushing.
+- App: new `App/Citron/Theme.swift` (`Theme` with 8 built-ins: Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast; `AppearanceStore` saved in UserDefaults `appearance.v1`; `RenderStyle`; `NSColor(hex:)`), new `App/Citron/SettingsView.swift` (Appearance tab with live preview). Changed: `MessageLogView.swift` (`LineRenderer` and `MessageLog` take a `RenderStyle`; cached logs re-render when the style version changes; theme background and link colour applied to the view), `BufferView.swift` (passes the style; hides joins/parts/quits when turned off; `NickColor.index(for:count:)`), `CitronApp.swift` (`Settings { SettingsView() }` scene).
+- Add `Theme.swift` and `SettingsView.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit` (expect **133**). Build **Debug and Release** for My Mac. No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased] → Added: "Settings window (⌘,) with Appearance: 8 built-in themes (Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast), font and size, line spacing, timestamp format, nickname style, nickname colours on/off, show/hide joins, parts and quits, with a live preview (Batch 9a)".
+- Commit `Add themes and Appearance settings` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Citron → Settings… (⌘,) opens an Appearance tab with a preview at the top.
+  2. Pick **Matrix** → preview and every open channel turn black with green monospaced text immediately. Try **mIRC Classic**, **Solarized Dark**, **High Contrast**; **Citron** goes back to the macOS look (follows Light/Dark).
+  3. Font: pick **System Monospaced** → the Libera welcome text (Server window) lines up in columns. Size stepper changes text size everywhere; "Use Theme Font and Size" resets.
+  4. Timestamps Off / 14:05 / 14:05:09; Nicknames `nick` / `<nick>` / `nick:`; Line spacing Compact/Normal/Relaxed — all visible in the preview and channels.
+  5. Turn off "Show joins, parts and quits" → `#linux` shows only conversation; turn on → they come back.
+  6. Quit and relaunch → the chosen theme and settings are kept.

@@ -18,6 +18,8 @@ struct MessageLogView: NSViewRepresentable {
     let cacheKey: BufferRef
     let lines: [ChatLine]
     let findCommand: FindCommand?
+    /// Theme and appearance settings (Settings → Appearance).
+    let style: RenderStyle
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
@@ -51,22 +53,17 @@ struct MessageLogView: NSViewRepresentable {
         textView.usesFindBar = true
         textView.isIncrementalSearchingEnabled = true
         textView.isAutomaticLinkDetectionEnabled = false
-        textView.linkTextAttributes = [
-            .foregroundColor: NSColor.linkColor,
-            .underlineStyle: NSUnderlineStyle.single.rawValue,
-            .cursor: NSCursor.pointingHand,
-        ]
         scrollView.documentView = textView
 
         context.coordinator.textView = textView
         context.coordinator.log = log
         context.coordinator.lastFindID = findCommand?.id
-        context.coordinator.update(lines, forceScroll: true)
+        context.coordinator.update(lines, style: style, forceScroll: true)
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        context.coordinator.update(lines, forceScroll: false)
+        context.coordinator.update(lines, style: style, forceScroll: false)
         if let findCommand, findCommand.id != context.coordinator.lastFindID {
             context.coordinator.lastFindID = findCommand.id
             context.coordinator.perform(findCommand.action)
@@ -90,15 +87,41 @@ struct MessageLogView: NSViewRepresentable {
         var log: MessageLog?
         var lastFindID: Int?
 
-        func update(_ lines: [ChatLine], forceScroll: Bool) {
+        func update(_ lines: [ChatLine], style: RenderStyle, forceScroll: Bool) {
             guard let textView, let log else { return }
             let wasAtBottom = forceScroll || isAtBottom(textView)
-            if !log.appendNewLines(lines) {
-                log.rebuild(lines)
+            if appliedStyleVersion != style.version {
+                appliedStyleVersion = style.version
+                apply(style, to: textView)
+            }
+            if log.styleVersion != style.version || !log.appendNewLines(lines, style: style) {
+                log.rebuild(lines, style: style)
             }
             if wasAtBottom {
                 textView.scrollToEndOfDocument(nil)
             }
+        }
+
+        private var appliedStyleVersion: Int?
+
+        /// Background and link colours of the view itself.
+        private func apply(_ style: RenderStyle, to textView: NSTextView) {
+            let scrollView = textView.enclosingScrollView
+            if let background = style.background {
+                textView.drawsBackground = true
+                textView.backgroundColor = background
+                scrollView?.drawsBackground = true
+                scrollView?.backgroundColor = background
+            } else {
+                textView.drawsBackground = false
+                scrollView?.drawsBackground = false
+            }
+            textView.linkTextAttributes = [
+                .foregroundColor: style.link,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .cursor: NSCursor.pointingHand,
+            ]
+            textView.selectedTextAttributes = [.backgroundColor: NSColor.selectedTextBackgroundColor]
         }
 
         func perform(_ action: NSTextFinder.Action) {
@@ -122,12 +145,14 @@ struct MessageLogView: NSViewRepresentable {
 @MainActor
 final class MessageLog {
     let storage = NSTextStorage()
+    /// The RenderStyle version the text was formatted with.
+    private(set) var styleVersion = -1
     private var renderedIDs: [Int] = []
     private var lengths: [Int] = []
 
     /// Fast path: drop lines trimmed from the front, append new ones.
     /// Returns false if the lines changed some other way (clear, reconnect).
-    func appendNewLines(_ lines: [ChatLine]) -> Bool {
+    func appendNewLines(_ lines: [ChatLine], style: RenderStyle) -> Bool {
         guard let lastRendered = renderedIDs.last, let firstID = lines.first?.id,
               let firstRendered = renderedIDs.first, firstID >= firstRendered,
               let lastIndex = lines.lastIndex(where: { $0.id == lastRendered }) else {
@@ -145,7 +170,7 @@ final class MessageLog {
             lengths.removeFirst(removeCount)
         }
         for line in lines[(lastIndex + 1)...] {
-            let text = LineRenderer.render(line)
+            let text = LineRenderer.render(line, style: style)
             storage.append(text)
             renderedIDs.append(line.id)
             lengths.append(text.length)
@@ -154,12 +179,13 @@ final class MessageLog {
         return true
     }
 
-    func rebuild(_ lines: [ChatLine]) {
+    func rebuild(_ lines: [ChatLine], style: RenderStyle) {
         let text = NSMutableAttributedString()
+        styleVersion = style.version
         renderedIDs = []
         lengths = []
         for line in lines {
-            let rendered = LineRenderer.render(line)
+            let rendered = LineRenderer.render(line, style: style)
             text.append(rendered)
             renderedIDs.append(line.id)
             lengths.append(rendered.length)
@@ -210,63 +236,49 @@ extension Notification.Name {
     static let citronTypeIntoInput = Notification.Name("CitronTypeIntoInput")
 }
 
-/// Turns a `ChatLine` into styled text for the log.
+/// Turns a `ChatLine` into styled text for the log, using the current theme.
 @MainActor
 enum LineRenderer {
-    private static let fontSize = NSFont.systemFontSize
-    private static let baseFont = NSFont.systemFont(ofSize: fontSize)
-    private static let timeFont = NSFont.monospacedDigitSystemFont(ofSize: fontSize - 1, weight: .regular)
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter
-    }()
     private static let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
 
-    /// Wrapped lines line up after the time column.
-    private static let paragraph: NSParagraphStyle = {
-        let style = NSMutableParagraphStyle()
-        style.headIndent = ("00:00  " as NSString).size(withAttributes: [.font: timeFont]).width
-        style.paragraphSpacing = 2
-        return style
-    }()
-
-    static func render(_ line: ChatLine) -> NSAttributedString {
+    static func render(_ line: ChatLine, style: RenderStyle) -> NSAttributedString {
         let result = NSMutableAttributedString()
         let base: [NSAttributedString.Key: Any] = [
-            .font: baseFont,
-            .foregroundColor: NSColor.labelColor,
-            .paragraphStyle: paragraph,
+            .font: style.font,
+            .foregroundColor: style.text,
+            .paragraphStyle: style.paragraph,
         ]
 
-        result.append(NSAttributedString(
-            string: timeFormatter.string(from: line.date) + "  ",
-            attributes: base.merging([.font: timeFont, .foregroundColor: NSColor.tertiaryLabelColor]) { $1 }
-        ))
+        if let time = style.time(line.date) {
+            result.append(NSAttributedString(
+                string: time,
+                attributes: base.merging([.font: style.timeFont, .foregroundColor: style.timestamp]) { $1 }
+            ))
+        }
 
         let nick = line.nick ?? ""
-        let nickColor = line.isSelf ? NSColor.controlAccentColor : NSColor(NickColor.color(for: nick))
+        let nickColor = style.nickColor(nick, isSelf: line.isSelf)
         switch line.kind {
         case .message:
-            result.append(NSAttributedString(string: nick, attributes: base.merging([
-                .font: NSFont.boldSystemFont(ofSize: fontSize), .foregroundColor: nickColor,
+            result.append(NSAttributedString(string: style.nickStyle.format(nick), attributes: base.merging([
+                .font: style.boldFont, .foregroundColor: nickColor,
             ]) { $1 }))
             result.append(NSAttributedString(string: "  ", attributes: base))
-            result.append(formatted(line.text, base: base))
+            result.append(formatted(line.text, base: base, style: style))
         case .action:
             result.append(NSAttributedString(string: "• \(nick) ", attributes: base.merging([
-                .font: italic(baseFont), .foregroundColor: nickColor,
+                .font: style.italicFont, .foregroundColor: nickColor,
             ]) { $1 }))
-            result.append(formatted(line.text, base: base.merging([.font: italic(baseFont)]) { $1 }))
+            result.append(formatted(line.text, base: base.merging([.font: style.italicFont]) { $1 }, style: style))
         case .notice:
             result.append(NSAttributedString(string: "-\(nick)- ", attributes: base.merging([
-                .font: NSFont.boldSystemFont(ofSize: fontSize), .foregroundColor: NSColor.systemOrange,
+                .font: style.boldFont, .foregroundColor: style.notice,
             ]) { $1 }))
-            result.append(formatted(line.text, base: base))
+            result.append(formatted(line.text, base: base, style: style))
         case .error:
-            result.append(formatted(line.text, base: base.merging([.foregroundColor: NSColor.systemRed]) { $1 }))
+            result.append(formatted(line.text, base: base.merging([.foregroundColor: style.error]) { $1 }, style: style))
         case .join, .part, .quit, .kick, .nick, .topic, .mode, .info:
-            result.append(formatted(line.text, base: base.merging([.foregroundColor: NSColor.secondaryLabelColor]) { $1 }))
+            result.append(formatted(line.text, base: base.merging([.foregroundColor: style.events]) { $1 }, style: style))
         }
 
         // Links only in real messages: join/quit lines contain user@host,
@@ -278,34 +290,30 @@ enum LineRenderer {
             break
         }
         if line.isHighlight {
-            result.addAttribute(
-                .backgroundColor,
-                value: NSColor.systemYellow.withAlphaComponent(0.22),
-                range: NSRange(location: 0, length: result.length)
-            )
+            result.addAttribute(.backgroundColor, value: style.highlight, range: NSRange(location: 0, length: result.length))
         }
         result.append(NSAttributedString(string: "\n", attributes: base))
         return result
     }
 
     /// Message text with mIRC bold/italic/underline/colours applied.
-    private static func formatted(_ text: String, base: [NSAttributedString.Key: Any]) -> NSAttributedString {
+    private static func formatted(_ text: String, base: [NSAttributedString.Key: Any], style: RenderStyle) -> NSAttributedString {
         let result = NSMutableAttributedString()
-        let baseFont = base[.font] as? NSFont ?? self.baseFont
-        let baseColor = base[.foregroundColor] as? NSColor ?? .labelColor
+        let baseFont = base[.font] as? NSFont ?? style.font
+        let baseColor = base[.foregroundColor] as? NSColor ?? style.text
         for run in IRCFormatting.parse(text) {
             var attributes = base
-            let style = run.style
-            var font = style.monospace ? NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular) : baseFont
-            if style.bold { font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) }
-            if style.italic { font = italic(font) }
+            let runStyle = run.style
+            var font = runStyle.monospace ? style.monospacedFont : baseFont
+            if runStyle.bold { font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) }
+            if runStyle.italic { font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) }
             attributes[.font] = font
-            if style.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
-            if style.strikethrough { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
-            var foreground = style.foreground.flatMap(color) ?? baseColor
-            var background = style.background.flatMap(color)
-            if style.reverse {
-                let swapped = background ?? NSColor.textBackgroundColor
+            if runStyle.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            if runStyle.strikethrough { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+            var foreground = runStyle.foreground.flatMap(color) ?? baseColor
+            var background = runStyle.background.flatMap(color)
+            if runStyle.reverse {
+                let swapped = background ?? style.background ?? NSColor.textBackgroundColor
                 background = foreground
                 foreground = swapped
             }
@@ -324,11 +332,6 @@ enum LineRenderer {
                 text.addAttribute(.link, value: url, range: match.range)
             }
         }
-    }
-
-    private static func italic(_ font: NSFont) -> NSFont {
-        let descriptor = font.fontDescriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits.union(.italic))
-        return NSFont(descriptor: descriptor, size: font.pointSize) ?? font
     }
 
     /// The classic 16 mIRC colours; others fall back to the default colour.

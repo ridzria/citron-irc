@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Settings window (⌘,) with Appearance: 8 built-in themes (Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast), font and size, line spacing, timestamp format, nickname style, nickname colours on/off, show/hide joins, parts and quits, with a live preview (Batch 9a)
 - Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)
 - Channel List window (⌘L or /list): download a server's channels, search names and topics, sort by users, filter by minimum users, double-click to join; the list is saved per server (Batch 8)
 - Command helper: typing / shows matching commands with descriptions; ↑↓ to choose, Tab or Return to pick; usage hint while typing a command (Batch 7)
