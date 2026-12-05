@@ -1,8 +1,9 @@
 import Foundation
 import IRCKit
 
-/// A live connection to one IRC network: connects, registers, answers PINGs
-/// and reconnects with exponential backoff until `stop()` is called.
+/// A live connection to one IRC network: connects, registers, answers PINGs,
+/// detects dead connections and reconnects with exponential backoff until
+/// `stop()` is called.
 ///
 /// Read `events` from one consumer. A session is single-use: after `stop()`
 /// (or a fatal error) its event stream ends; create a new session to reconnect.
@@ -14,7 +15,12 @@ public actor IRCSession {
     private let connection = IRCConnection()
     private var core: SessionCore
     private var runTask: Task<Void, Never>?
+    private var backoffTask: Task<Void, Never>?
+    private var watchdogTask: Task<Void, Never>?
     private var wantsConnection = false
+    private var isConnected = false
+    private var lastActivity = ContinuousClock.now
+    private var pingDeadline: ContinuousClock.Instant?
 
     public init(config: IRCServerConfig) {
         self.config = config
@@ -41,6 +47,8 @@ public actor IRCSession {
         if core.phase == .registered {
             await connection.send(IRCMessage(command: "QUIT", params: quitMessage.map { [$0] } ?? []))
         }
+        backoffTask?.cancel()
+        watchdogTask?.cancel()
         await connection.disconnect()
         runTask?.cancel()
         await runTask?.value
@@ -52,10 +60,48 @@ public actor IRCSession {
         continuation.yield(.sent(message))
     }
 
+    /// Call when the network comes back or the Mac wakes from sleep.
+    /// Waiting to reconnect → reconnect now. Connected → check the link with a
+    /// PING and drop it if the server doesn't answer within 20 seconds.
+    public func networkMayHaveChanged() async {
+        if let backoffTask {
+            backoffTask.cancel()
+        } else if isConnected, pingDeadline == nil {
+            await connection.send(IRCMessage(command: "PING", params: ["citron"]))
+            pingDeadline = ContinuousClock.now + Self.wakePingTimeout
+        }
+    }
+
+    // MARK: - Timing rules
+
     /// Delay before reconnect attempt `attempt` (1-based): 2, 4, 8 … seconds, capped at 5 minutes.
     static func reconnectDelay(forAttempt attempt: Int) -> Duration {
         let exponent = min(max(attempt, 1), 9)
         return .seconds(min(300, 1 << exponent))
+    }
+
+    /// Silence before Citron sends its own PING.
+    static let idleBeforePing: Duration = .seconds(90)
+    /// How long to wait for any reply after that PING.
+    static let pingTimeout: Duration = .seconds(60)
+    /// Shorter wait used after wake / network change.
+    static let wakePingTimeout: Duration = .seconds(20)
+
+    enum WatchdogAction: Equatable {
+        case none
+        case sendPing
+        case timeOut
+    }
+
+    static func watchdogAction(
+        now: ContinuousClock.Instant,
+        lastActivity: ContinuousClock.Instant,
+        pingDeadline: ContinuousClock.Instant?
+    ) -> WatchdogAction {
+        if let pingDeadline {
+            return now >= pingDeadline ? .timeOut : .none
+        }
+        return now - lastActivity >= idleBeforePing ? .sendPing : .none
     }
 
     // MARK: - Private
@@ -71,6 +117,9 @@ public actor IRCSession {
             for await event in stream {
                 switch event {
                 case .connected:
+                    isConnected = true
+                    markActivity()
+                    startWatchdog()
                     continuation.yield(.connected)
                     core = SessionCore(config: config)
                     let output = core.start()
@@ -79,6 +128,7 @@ public actor IRCSession {
                     }
 
                 case .line(let line):
+                    markActivity()
                     guard let message = try? IRCMessage(parsing: line) else { continue }
                     continuation.yield(.message(message))
                     let output = core.handle(message)
@@ -98,17 +148,47 @@ public actor IRCSession {
                     lastReason = reason
                 }
             }
+            isConnected = false
+            watchdogTask?.cancel()
+            watchdogTask = nil
 
             guard wantsConnection, !Task.isCancelled else { break }
             let delay = Self.reconnectDelay(forAttempt: max(attempt, 1))
             continuation.yield(.disconnected(reason: lastReason, retryIn: delay))
-            do {
-                try await Task.sleep(for: delay)
-            } catch {
-                break
-            }
+            backoffTask = Task { _ = try? await Task.sleep(for: delay) }
+            await backoffTask?.value
+            backoffTask = nil
         }
         continuation.yield(.disconnected(reason: lastReason, retryIn: nil))
         continuation.finish()
+    }
+
+    private func markActivity() {
+        lastActivity = ContinuousClock.now
+        pingDeadline = nil
+    }
+
+    private func startWatchdog() {
+        watchdogTask?.cancel()
+        watchdogTask = Task {
+            while !Task.isCancelled {
+                _ = try? await Task.sleep(for: .seconds(10))
+                await self.watchdogTick()
+            }
+        }
+    }
+
+    private func watchdogTick() async {
+        guard isConnected, !Task.isCancelled else { return }
+        switch Self.watchdogAction(now: ContinuousClock.now, lastActivity: lastActivity, pingDeadline: pingDeadline) {
+        case .none:
+            break
+        case .sendPing:
+            pingDeadline = ContinuousClock.now + Self.pingTimeout
+            await connection.send(IRCMessage(command: "PING", params: ["citron"]))
+        case .timeOut:
+            pingDeadline = nil
+            await connection.disconnect(reason: "Connection timed out (the server stopped responding).")
+        }
     }
 }

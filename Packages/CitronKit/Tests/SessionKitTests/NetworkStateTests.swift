@@ -1,0 +1,228 @@
+import Foundation
+import Testing
+import IRCKit
+@testable import SessionKit
+
+private func incoming(_ text: String) -> SessionEvent {
+    .message(try! IRCMessage(parsing: text))
+}
+
+/// A state that is registered as "me" and has joined #citron with alice (@) and bob.
+private func joinedState() -> NetworkState {
+    var state = NetworkState(networkName: "Test", nickname: "me")
+    state.apply(.registered(nickname: "me"))
+    state.apply(incoming(":me!m@host JOIN #citron"))
+    state.apply(incoming(":srv 353 me = #citron :@alice bob me"))
+    return state
+}
+
+@Suite("Network state: channels")
+struct ChannelStateTests {
+    @Test func ownJoinCreatesChannel() {
+        let state = joinedState()
+        let channel = state.buffer(id: "#citron")
+        #expect(channel?.kind == .channel)
+        #expect(channel?.isJoined == true)
+        #expect(state.channelsToRejoin == ["#citron"])
+        #expect(state.sortedMembers(in: "#citron").map(\.nick) == ["alice", "bob", "me"])
+        #expect(state.sortedMembers(in: "#citron").first?.prefix == "@")
+    }
+
+    @Test func namesWithMultiPrefixAndUserhost() {
+        var state = joinedState()
+        state.apply(incoming(":srv 353 me = #citron :@+carol!c@h.example +dave!d@h"))
+        let members = state.sortedMembers(in: "#citron")
+        #expect(members.first { $0.nick == "carol" }?.prefix == "@+")
+        #expect(members.first { $0.nick == "dave" }?.prefix == "+")
+    }
+
+    @Test func othersJoinPartQuitKick() {
+        var state = joinedState()
+        state.apply(incoming(":carol!c@h JOIN #citron"))
+        #expect(state.buffer(id: "#citron")?.members["carol"] != nil)
+        state.apply(incoming(":carol!c@h PART #citron :bye"))
+        #expect(state.buffer(id: "#citron")?.members["carol"] == nil)
+        #expect(state.buffer(id: "#citron")?.lines.last?.text == "carol left (bye).")
+        state.apply(incoming(":bob!b@h QUIT :Ping timeout"))
+        #expect(state.buffer(id: "#citron")?.members["bob"] == nil)
+        #expect(state.buffer(id: "#citron")?.lines.last?.kind == .quit)
+        state.apply(incoming(":alice!a@h KICK #citron me :out"))
+        #expect(state.buffer(id: "#citron")?.isJoined == false)
+        #expect(state.channelsToRejoin.isEmpty)
+    }
+
+    @Test func ownPartStopsRejoin() {
+        var state = joinedState()
+        state.apply(incoming(":me!m@h PART #citron"))
+        #expect(state.buffer(id: "#citron")?.isJoined == false)
+        #expect(state.channelsToRejoin.isEmpty)
+    }
+
+    @Test func nickChangeRenamesMember() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h NICK :alicia"))
+        let members = state.sortedMembers(in: "#citron")
+        #expect(members.first?.nick == "alicia")
+        #expect(members.first?.prefix == "@")
+        state.apply(incoming(":me!m@h NICK :lime"))
+        #expect(state.nickname == "lime")
+    }
+
+    @Test func modeChangesUpdatePrefixes() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h MODE #citron +o-o+l bob alice 50"))
+        #expect(state.buffer(id: "#citron")?.members["bob"]?.prefix == "@")
+        #expect(state.buffer(id: "#citron")?.members["alice"]?.prefix == "")
+        state.apply(incoming(":alice!a@h MODE #citron +bv *!*@spam bob"))
+        #expect(state.buffer(id: "#citron")?.members["bob"]?.prefix == "@+")
+    }
+
+    @Test func isupportPrefixIsUsed() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(incoming(":srv 005 me PREFIX=(qaohv)~&@%+ NETWORK=Libera.Chat :are supported by this server"))
+        state.apply(incoming(":me!m@h JOIN #c"))
+        state.apply(incoming(":srv 353 me = #c :%half ~owner +voice"))
+        #expect(state.sortedMembers(in: "#c").map(\.nick) == ["owner", "half", "voice"])
+        #expect(state.networkName == "Libera.Chat")
+        #expect(state.buffers[0].name == "Libera.Chat")
+    }
+
+    @Test func topic() {
+        var state = joinedState()
+        state.apply(incoming(":srv 332 me #citron :Welcome to Citron"))
+        #expect(state.buffer(id: "#citron")?.topic == "Welcome to Citron")
+        state.apply(incoming(":alice!a@h TOPIC #citron :New topic"))
+        #expect(state.buffer(id: "#citron")?.topic == "New topic")
+        #expect(state.buffer(id: "#citron")?.lines.last?.text == "alice changed the topic to: New topic")
+    }
+
+    @Test func disconnectMarksChannelsButKeepsRejoin() {
+        var state = joinedState()
+        state.apply(.disconnected(reason: "Connection lost (network unavailable).", retryIn: .seconds(2)))
+        #expect(state.buffer(id: "#citron")?.isJoined == false)
+        #expect(state.buffer(id: "#citron")?.members.isEmpty == true)
+        #expect(state.channelsToRejoin == ["#citron"])
+        #expect(state.buffers[0].lines.last?.text == "Disconnected: Connection lost (network unavailable). Reconnecting in 2s.")
+    }
+
+    @Test func caseInsensitiveChannelNames() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #CITRON :hi"))
+        #expect(state.buffers.filter { $0.kind == .channel }.count == 1)
+        #expect(state.buffer(id: "#citron")?.lines.last?.text == "hi")
+    }
+}
+
+@Suite("Network state: messages")
+struct MessageStateTests {
+    @Test func channelMessageCountsUnread() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :hello all"))
+        let line = state.buffer(id: "#citron")?.lines.last
+        #expect(line?.nick == "alice")
+        #expect(line?.kind == .message)
+        #expect(line?.isHighlight == false)
+        #expect(state.buffer(id: "#citron")?.unreadCount == 1)
+    }
+
+    @Test func mentionIsHighlight() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :hey ME, look"))
+        #expect(state.buffer(id: "#citron")?.lines.last?.isHighlight == true)
+        #expect(state.buffer(id: "#citron")?.highlightCount == 1)
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :meme time"))
+        #expect(state.buffer(id: "#citron")?.lines.last?.isHighlight == false)
+    }
+
+    @Test func activeBufferStaysRead() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :one"))
+        state.activeBufferID = "#citron"
+        #expect(state.buffer(id: "#citron")?.unreadCount == 0)
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :two"))
+        #expect(state.buffer(id: "#citron")?.unreadCount == 0)
+    }
+
+    @Test func privateMessageOpensQuery() {
+        var state = joinedState()
+        state.apply(incoming(":Zoe!z@h PRIVMSG me :psst"))
+        let query = state.buffer(id: "zoe")
+        #expect(query?.kind == .query)
+        #expect(query?.name == "Zoe")
+        #expect(query?.lines.last?.isHighlight == true)
+    }
+
+    @Test func actionIsParsed() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :\u{1}ACTION waves\u{1}"))
+        let line = state.buffer(id: "#citron")?.lines.last
+        #expect(line?.kind == .action)
+        #expect(line?.text == "waves")
+    }
+
+    @Test func ctcpRequestGoesToServerWindow() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG me :\u{1}VERSION\u{1}"))
+        #expect(state.buffer(id: "alice") == nil)
+        #expect(state.buffers[0].lines.last?.text == "CTCP VERSION request from alice.")
+    }
+
+    @Test func serviceNoticeGoesToServerWindow() {
+        var state = joinedState()
+        state.apply(incoming(":NickServ!NickServ@services. NOTICE me :This nickname is registered."))
+        #expect(state.buffer(id: "nickserv") == nil)
+        #expect(state.buffers[0].lines.last?.kind == .notice)
+    }
+
+    @Test func ownEchoGoesToTargetBuffer() {
+        var state = joinedState()
+        state.apply(.capabilitiesChanged(["echo-message"]))
+        state.apply(incoming(":me!m@h PRIVMSG #citron :my message"))
+        let line = state.buffer(id: "#citron")?.lines.last
+        #expect(line?.isSelf == true)
+        #expect(state.buffer(id: "#citron")?.unreadCount == 0)
+        state.apply(incoming(":me!m@h PRIVMSG Zoe :hi zoe"))
+        #expect(state.buffer(id: "zoe")?.lines.last?.isSelf == true)
+    }
+
+    @Test func sentIsShownOnlyWithoutEchoMessage() {
+        var state = joinedState()
+        let message = IRCMessage(command: "PRIVMSG", params: ["#citron", "local echo"])
+        state.apply(.sent(message))
+        #expect(state.buffer(id: "#citron")?.lines.last?.text == "local echo")
+        let count = state.buffer(id: "#citron")?.lines.count
+        state.apply(.capabilitiesChanged(["echo-message"]))
+        state.apply(.sent(message))
+        #expect(state.buffer(id: "#citron")?.lines.count == count)
+    }
+
+    @Test func serverTimeIsUsedForLineDate() {
+        var state = joinedState()
+        state.apply(incoming("@time=2026-12-02T04:40:00.000Z :alice!a@h PRIVMSG #citron :from history"))
+        #expect(state.buffer(id: "#citron")?.lines.last?.date.timeIntervalSince1970 == 1_796_186_400)
+    }
+
+    @Test func errorNumericGoesToChannel() {
+        var state = joinedState()
+        state.apply(incoming(":srv 404 me #citron :Cannot send to channel"))
+        #expect(state.buffer(id: "#citron")?.lines.last?.kind == .error)
+        state.apply(incoming(":srv 401 me nobody :No such nick/channel"))
+        #expect(state.buffers[0].lines.last?.kind == .error)
+    }
+
+    @Test func openQueryAndNotes() {
+        var state = joinedState()
+        let id = state.openQuery("Zoe")
+        #expect(id == "zoe")
+        state.appendNote("Usage: /msg nick message", isError: true, bufferID: id)
+        #expect(state.buffer(id: "zoe")?.lines.last?.kind == .error)
+        #expect(state.sortedBuffers.map(\.id) == ["*", "#citron", "zoe"])
+    }
+
+    @Test func mentions() {
+        #expect(NetworkState.mentions("citron", in: "hi citron!"))
+        #expect(NetworkState.mentions("citron", in: "CITRON: ping"))
+        #expect(!NetworkState.mentions("citron", in: "citron_bot says hi"))
+        #expect(NetworkState.mentions("[lime]", in: "hey {lime}"))
+    }
+}

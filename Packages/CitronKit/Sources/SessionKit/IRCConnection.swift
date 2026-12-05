@@ -50,8 +50,8 @@ public actor IRCConnection {
             let update: StateUpdate
             switch state {
             case .ready: update = .ready
-            case .failed(let error): update = .failed(error.localizedDescription)
-            case .waiting(let error): update = .failed(error.localizedDescription)
+            case .failed(let error): update = .failed(IRCConnection.describe(error))
+            case .waiting(let error): update = .failed(IRCConnection.describe(error))
             case .cancelled: update = .cancelled
             default: return
             }
@@ -68,13 +68,41 @@ public actor IRCConnection {
         let currentGeneration = generation
         connection.send(content: message.wireData, completion: .contentProcessed { [weak self] error in
             guard let error, let self else { return }
-            let reason = error.localizedDescription
+            let reason = IRCConnection.describe(error)
             Task { await self.fail(reason, generation: currentGeneration) }
         })
     }
 
-    public func disconnect() {
-        close(reason: nil)
+    /// Closes the socket. `reason` is reported in the final `.disconnected` event.
+    public func disconnect(reason: String? = nil) {
+        close(reason: reason)
+    }
+
+    /// Plain-English text for a Network.framework error.
+    static func describe(_ error: NWError) -> String {
+        switch error {
+        case .posix(let code):
+            switch code {
+            case .ENOTCONN, .ENETDOWN, .ENETUNREACH, .ENETRESET:
+                return "Connection lost (network unavailable)."
+            case .ECONNRESET, .EPIPE, .ECONNABORTED:
+                return "The connection was reset."
+            case .ECONNREFUSED:
+                return "The server refused the connection. Check the address and port."
+            case .ETIMEDOUT:
+                return "Connection timed out."
+            case .EHOSTUNREACH, .EHOSTDOWN:
+                return "The server can't be reached."
+            default:
+                return "Connection error: \(String(cString: strerror(code.rawValue)))."
+            }
+        case .dns:
+            return "Couldn't find the server. Check the address and your internet connection."
+        case .tls:
+            return "The secure (TLS) connection failed. Check that the port supports TLS (usually 6697)."
+        @unknown default:
+            return error.localizedDescription
+        }
     }
 
     // MARK: - Private
@@ -99,7 +127,7 @@ public actor IRCConnection {
 
     private func receiveNext(generation receiveGeneration: Int) {
         connection?.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, isComplete, error in
-            let reason = error?.localizedDescription
+            let reason = error.map(IRCConnection.describe)
             guard let self else { return }
             Task { await self.received(data, isComplete: isComplete, error: reason, generation: receiveGeneration) }
         }
