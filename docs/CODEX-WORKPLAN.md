@@ -324,7 +324,7 @@ Found in Batch 8a testing: switching to `#linux` freezes briefly every time. Cau
 - User checks in Xcode (⌘R): click back and forth between `#linux` and `#citron` several times → after the first visit, switching is immediate; new `#linux` lines that arrived while away are there; scroll, select, ⌘F still work; join lines show `user@host` as plain text.
 
 ### Batch 8d — Member list on NSTableView; no rebuild on channel switch
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `a67d1ed`; CI run [47511346914](https://github.com/ridzria/citron-irc/actions/runs/47511346914) passed both jobs.
 
 Found in Batch 8c testing (screen recording): switching to or from `#linux` (2,371 members) lags 1–2 s — the sidebar selection moves at once but the main area keeps showing the previous window. Cause: the member panel was inside the per-channel view (`.id(buffer)`), so every switch tore down and rebuilt a SwiftUI `List` of 2,371 rows. Claude has changed (app only):
 - `App/Citron/MemberListView.swift`: rewritten on an `NSTableView` (`MemberTableView`, cell reuse; only visible rows are created; `reloadData` only when members or channel change).
