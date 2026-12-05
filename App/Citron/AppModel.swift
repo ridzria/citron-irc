@@ -139,6 +139,7 @@ final class AppModel {
         Keychain.setPassword(nil, for: server.settings.serverPasswordKey)
         Keychain.setPassword(nil, for: server.settings.nicknamePasswordKey)
         ChannelListStore.delete(serverID: server.id)
+        MessageLogCache.removeLogs(forServer: server.id)
         servers.removeAll { $0.id == server.id }
         saveServers()
         if selection?.serverID == server.id {

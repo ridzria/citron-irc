@@ -70,6 +70,7 @@ final class ServerConnection: Identifiable {
             let active = state.activeBufferID
             state = NetworkState(networkName: settings.displayName, nickname: config.nickname)
             memberCache = [:]
+            MessageLogCache.removeLogs(forServer: id)
             state.activeBufferID = active == nil ? nil : NetworkState.serverBufferID
             if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
             connectedHost = config.host
@@ -207,6 +208,7 @@ final class ServerConnection: Identifiable {
         }
         state.removeBuffer(id: buffer.id)
         memberCache[buffer.id] = nil
+        MessageLogCache.removeLog(for: BufferRef(serverID: id, bufferID: buffer.id))
         onFocusRequest?(NetworkState.serverBufferID, false)
     }
 

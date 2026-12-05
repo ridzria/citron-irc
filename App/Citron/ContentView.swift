@@ -37,7 +37,12 @@ struct ContentView: View {
             }
         } detail: {
             if let server = model.selectedServer, let buffer = model.selectedBuffer {
-                BufferView(buffer: buffer, nickname: server.state.nickname, model: model)
+                BufferView(
+                    ref: BufferRef(serverID: server.id, bufferID: buffer.id),
+                    buffer: buffer,
+                    nickname: server.state.nickname,
+                    model: model
+                )
                     .id(BufferRef(serverID: server.id, bufferID: buffer.id))
                     .navigationTitle(buffer.kind == .server ? server.settings.displayName : buffer.name)
                     .navigationSubtitle("\(server.settings.displayName) — \(server.status)")

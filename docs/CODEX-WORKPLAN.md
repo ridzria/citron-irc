@@ -311,3 +311,14 @@ Note: `Citron.xcodeproj/project.pbxproj` showed as modified before this batch (n
 CI's Release/Universal build of Batch 8a failed: `ServerConnection.swift:25: 'ChannelListProgress' initializer is inaccessible due to 'internal' protection level` (the second error, ChannelList.swift:102, follows from it). Debug passed locally because Debug builds the package with testability on. Claude added `public init() {}` to `ChannelListProgress` in `Packages/CitronKit/Sources/SessionKit/ChatModels.swift`. No other changes.
 - Run `swift test --package-path Packages/CitronKit` (expect **133**) and build **both** Debug and Release for My Mac: `xcodebuild -project Citron.xcodeproj -scheme Citron -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build`. From now on, run the Release build locally before pushing whenever a batch changes the package's public API.
 - Commit `Fix Release build: public ChannelListProgress init` and push `main`. Confirm **both** CI jobs pass (link in handoff), then mark Batch 8a and 8b done.
+
+### Batch 8c — Fast switching to busy channels
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+Found in Batch 8a testing: switching to `#linux` freezes briefly every time. Cause: each switch rebuilt the message view and re-formatted up to 5,000 lines. Claude has changed (app only, no package changes):
+- `App/Citron/MessageLogView.swift`: each buffer's formatted text is kept in a `MessageLog` (`MessageLogCache`, keyed by `BufferRef`) and re-attached on switch; the view now uses an explicit TextKit 1 stack with non-contiguous layout (only the visible part is laid out); `dismantleNSView` detaches the view from the cached text. Link detection runs only for message/notice/action/topic/info/error lines (join/quit hostmasks were becoming email links).
+- `App/Citron/BufferView.swift` (`ref` parameter), `App/Citron/ContentView.swift` (passes it), `App/Citron/ServerConnection.swift` and `App/Citron/AppModel.swift` (drop cached logs when a buffer is closed, a server is deleted, or a server's state is reset).
+- Build **Debug and Release** for My Mac (`CODE_SIGNING_ALLOWED=NO`). Run `swift test` (expect 133). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)" and "Hostmasks in join/quit lines are no longer shown as email links (Batch 8c)".
+- Commit `Keep formatted logs per channel for fast switching` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): click back and forth between `#linux` and `#citron` several times → after the first visit, switching is immediate; new `#linux` lines that arrived while away are there; scroll, select, ⌘F still work; join lines show `user@host` as plain text.

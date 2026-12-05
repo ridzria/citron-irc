@@ -3,6 +3,7 @@ import SessionKit
 
 /// One conversation: topic, messages and the input box.
 struct BufferView: View {
+    let ref: BufferRef
     let buffer: ChatBuffer
     let nickname: String
     let model: AppModel
@@ -19,7 +20,7 @@ struct BufferView: View {
                 TopicBar(topic: buffer.topic)
                 Divider()
             }
-            MessageLogView(lines: buffer.lines, findCommand: model.findCommand)
+            MessageLogView(cacheKey: ref, lines: buffer.lines, findCommand: model.findCommand)
                 .overlay(alignment: .bottomLeading) {
                     if !visibleMatches.isEmpty {
                         CommandHelper(

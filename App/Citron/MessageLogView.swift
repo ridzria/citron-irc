@@ -14,6 +14,8 @@ struct FindCommand: Equatable {
 /// appended on update, so long logs stay fast. Scrolls to new messages only
 /// when you're already at the bottom.
 struct MessageLogView: NSViewRepresentable {
+    /// Which buffer this is; its formatted text is kept between visits.
+    let cacheKey: BufferRef
     let lines: [ChatLine]
     let findCommand: FindCommand?
 
@@ -24,15 +26,23 @@ struct MessageLogView: NSViewRepresentable {
         scrollView.drawsBackground = false
         scrollView.borderType = .noBorder
 
+        // TextKit 1 stack on the buffer's cached storage. Non-contiguous layout
+        // means only the visible part of a 5,000-line log is laid out.
+        let log = MessageLogCache.log(for: cacheKey)
         let contentSize = scrollView.contentSize
-        let textView = MessageTextView(frame: NSRect(origin: .zero, size: contentSize))
+        let layoutManager = NSLayoutManager()
+        layoutManager.allowsNonContiguousLayout = true
+        let container = NSTextContainer(containerSize: NSSize(width: contentSize.width, height: CGFloat.greatestFiniteMagnitude))
+        container.widthTracksTextView = true
+        layoutManager.addTextContainer(container)
+        log.storage.addLayoutManager(layoutManager)
+
+        let textView = MessageTextView(frame: NSRect(origin: .zero, size: contentSize), textContainer: container)
         textView.minSize = NSSize(width: 0, height: contentSize.height)
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
-        textView.textContainer?.widthTracksTextView = true
-        textView.textContainer?.containerSize = NSSize(width: contentSize.width, height: CGFloat.greatestFiniteMagnitude)
         textView.textContainerInset = NSSize(width: 10, height: 8)
         textView.isEditable = false
         textView.isSelectable = true
@@ -49,6 +59,7 @@ struct MessageLogView: NSViewRepresentable {
         scrollView.documentView = textView
 
         context.coordinator.textView = textView
+        context.coordinator.log = log
         context.coordinator.lastFindID = findCommand?.id
         context.coordinator.update(lines, forceScroll: true)
         return scrollView
@@ -62,6 +73,13 @@ struct MessageLogView: NSViewRepresentable {
         }
     }
 
+    static func dismantleNSView(_ scrollView: NSScrollView, coordinator: Coordinator) {
+        // Detach this view from the cached text so the cache doesn't keep it alive.
+        if let layoutManager = coordinator.textView?.layoutManager {
+            coordinator.log?.storage.removeLayoutManager(layoutManager)
+        }
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
@@ -69,16 +87,14 @@ struct MessageLogView: NSViewRepresentable {
     @MainActor
     final class Coordinator {
         weak var textView: MessageTextView?
+        var log: MessageLog?
         var lastFindID: Int?
-        private var renderedIDs: [Int] = []
-        private var lengths: [Int] = []
 
         func update(_ lines: [ChatLine], forceScroll: Bool) {
-            guard let textView, let storage = textView.textStorage else { return }
+            guard let textView, let log else { return }
             let wasAtBottom = forceScroll || isAtBottom(textView)
-
-            if !appendNewLines(lines, to: storage) {
-                rebuild(lines, in: storage)
+            if !log.appendNewLines(lines) {
+                log.rebuild(lines)
             }
             if wasAtBottom {
                 textView.scrollToEndOfDocument(nil)
@@ -93,52 +109,84 @@ struct MessageLogView: NSViewRepresentable {
             textView.performTextFinderAction(item)
         }
 
-        /// Fast path: drop lines trimmed from the front, append new ones.
-        /// Returns false if the lines changed some other way (clear, switch).
-        private func appendNewLines(_ lines: [ChatLine], to storage: NSTextStorage) -> Bool {
-            guard let lastRendered = renderedIDs.last, let firstID = lines.first?.id,
-                  let firstRendered = renderedIDs.first, firstID >= firstRendered,
-                  let lastIndex = lines.lastIndex(where: { $0.id == lastRendered }) else {
-                return renderedIDs.isEmpty && lines.isEmpty
-            }
-            let removeCount = renderedIDs.prefix(while: { $0 < firstID }).count
-            guard renderedIDs.count - removeCount == lastIndex + 1 else { return false }
-
-            storage.beginEditing()
-            if removeCount > 0 {
-                let removedLength = lengths.prefix(removeCount).reduce(0, +)
-                storage.deleteCharacters(in: NSRange(location: 0, length: removedLength))
-                renderedIDs.removeFirst(removeCount)
-                lengths.removeFirst(removeCount)
-            }
-            for line in lines[(lastIndex + 1)...] {
-                let text = LineRenderer.render(line)
-                storage.append(text)
-                renderedIDs.append(line.id)
-                lengths.append(text.length)
-            }
-            storage.endEditing()
-            return true
-        }
-
-        private func rebuild(_ lines: [ChatLine], in storage: NSTextStorage) {
-            let text = NSMutableAttributedString()
-            renderedIDs = []
-            lengths = []
-            for line in lines {
-                let rendered = LineRenderer.render(line)
-                text.append(rendered)
-                renderedIDs.append(line.id)
-                lengths.append(rendered.length)
-            }
-            storage.setAttributedString(text)
-        }
-
         private func isAtBottom(_ textView: NSTextView) -> Bool {
             guard let scrollView = textView.enclosingScrollView else { return true }
             let visible = scrollView.contentView.bounds
             return visible.maxY >= textView.bounds.height - 40
         }
+    }
+}
+
+/// One buffer's formatted text, kept while Citron runs so switching back to a
+/// busy channel doesn't re-format thousands of lines.
+@MainActor
+final class MessageLog {
+    let storage = NSTextStorage()
+    private var renderedIDs: [Int] = []
+    private var lengths: [Int] = []
+
+    /// Fast path: drop lines trimmed from the front, append new ones.
+    /// Returns false if the lines changed some other way (clear, reconnect).
+    func appendNewLines(_ lines: [ChatLine]) -> Bool {
+        guard let lastRendered = renderedIDs.last, let firstID = lines.first?.id,
+              let firstRendered = renderedIDs.first, firstID >= firstRendered,
+              let lastIndex = lines.lastIndex(where: { $0.id == lastRendered }) else {
+            return renderedIDs.isEmpty && lines.isEmpty
+        }
+        let removeCount = renderedIDs.prefix(while: { $0 < firstID }).count
+        guard renderedIDs.count - removeCount == lastIndex + 1 else { return false }
+        guard removeCount > 0 || lastIndex + 1 < lines.count else { return true }
+
+        storage.beginEditing()
+        if removeCount > 0 {
+            let removedLength = lengths.prefix(removeCount).reduce(0, +)
+            storage.deleteCharacters(in: NSRange(location: 0, length: removedLength))
+            renderedIDs.removeFirst(removeCount)
+            lengths.removeFirst(removeCount)
+        }
+        for line in lines[(lastIndex + 1)...] {
+            let text = LineRenderer.render(line)
+            storage.append(text)
+            renderedIDs.append(line.id)
+            lengths.append(text.length)
+        }
+        storage.endEditing()
+        return true
+    }
+
+    func rebuild(_ lines: [ChatLine]) {
+        let text = NSMutableAttributedString()
+        renderedIDs = []
+        lengths = []
+        for line in lines {
+            let rendered = LineRenderer.render(line)
+            text.append(rendered)
+            renderedIDs.append(line.id)
+            lengths.append(rendered.length)
+        }
+        storage.setAttributedString(text)
+    }
+}
+
+/// Formatted logs for every buffer that has been shown.
+@MainActor
+enum MessageLogCache {
+    private static var logs: [BufferRef: MessageLog] = [:]
+
+    static func log(for key: BufferRef) -> MessageLog {
+        if let log = logs[key] { return log }
+        let log = MessageLog()
+        logs[key] = log
+        return log
+    }
+
+    /// Forget a server's logs (its line numbers start again after a reset).
+    static func removeLogs(forServer serverID: UUID) {
+        logs = logs.filter { $0.key.serverID != serverID }
+    }
+
+    static func removeLog(for key: BufferRef) {
+        logs[key] = nil
     }
 }
 
@@ -221,7 +269,14 @@ enum LineRenderer {
             result.append(formatted(line.text, base: base.merging([.foregroundColor: NSColor.secondaryLabelColor]) { $1 }))
         }
 
-        addLinks(to: result)
+        // Links only in real messages: join/quit lines contain user@host,
+        // which must not become email links (and skipping them is faster).
+        switch line.kind {
+        case .message, .action, .notice, .topic, .info, .error:
+            addLinks(to: result)
+        case .join, .part, .quit, .kick, .nick, .mode:
+            break
+        }
         if line.isHighlight {
             result.addAttribute(
                 .backgroundColor,
