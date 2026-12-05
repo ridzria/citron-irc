@@ -135,7 +135,7 @@ Steps
   7. **Copy / Delete:** Server → Copy Server → a "… copy" section appears with its properties open; Cancel, then Server → Delete Server… on the copy → confirmation → it disappears (and its Keychain items).
 
 ### Batch 5a — Fix: server windows can't be selected with two servers
-**Status:** In progress; 113 tests and the Debug build pass.
+**Status:** Done 2026-12-05. Commit `ceffd96`; CI run `47499648983` passed both jobs.
 
 Bug (found in Batch 5 testing): with Libera.Chat and Rizon both in the sidebar, clicking a "Server" row does nothing. Cause: sidebar rows used the buffer ID as their identity, and every server has a `*` server window (and both had `#citron-test`), so the list had duplicate row IDs. Claude has fixed `App/Citron/ContentView.swift` (new private `SidebarItem` whose ID is server + buffer). No other files changed.
 - Run `swift test --package-path Packages/CitronKit` (expect 113) and build Debug for My Mac. No new warnings.
