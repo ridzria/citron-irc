@@ -268,7 +268,7 @@ Steps
   5. **Member list:** open it in a channel, click the server window, come back → it's still open.
 
 ### Batch 8 — Channel List window (mIRC style)
-**Status:** In progress; 132 package tests and Debug build pass.
+**Status:** Done 2026-12-05. Commit `cd71314`; CI run [47507726942](https://github.com/ridzria/citron-irc/actions/runs/47507726942) passed both jobs.
 
 Spec: mIRC's Channels List (download, search, saved per server, right-click menu). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
 - Package (no project change): `Sources/SessionKit/ChatModels.swift` (`ChannelListing`, `ChannelListProgress`), `Sources/SessionKit/NetworkState.swift` (collects 321/322/323 without flooding the server window; one summary line at the end; abandons on disconnect). New tests appended to `Tests/SessionKitTests/NetworkStateTests.swift`.
