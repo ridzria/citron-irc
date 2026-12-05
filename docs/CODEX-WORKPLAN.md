@@ -53,7 +53,7 @@ Spec: PLAN.md §3 and §5. Decision (by Claude, replaces the "choose one" in Bat
 - User checks in Xcode: double-click `Citron.xcodeproj`, choose My Mac, Run. A window shows a "Libera.Chat" sidebar section with `#citron`, `#swift`, `#macdev`, and three sample messages from alice, bob and carol.
 
 ### Batch 2 — SessionKit: connect to a real server (dev console)
-**Status:** In progress; local tests and Debug build pass.
+**Status:** Done 2026-12-05. Commit `adbe577`; CI run `47491841963` passed both jobs.
 
 Spec: PLAN.md §3 (SessionKit) and §4 v0.1. Claude has already written all Swift code for this batch; your job is wiring, tests, build and commit. Files: `Citron.xcodeproj`, `.github/workflows/ci.yml` (only if needed), this file (status line). Code (read, don't redesign): `Packages/CitronKit/Package.swift`, `Packages/CitronKit/Sources/SessionKit/*.swift` (7 files), `Packages/CitronKit/Tests/SessionKitTests/*.swift` (2 files), `App/Citron/ConnectionModel.swift` (new), `App/Citron/ContentView.swift` (rewritten).
 - `Package.swift` now has a second library product `SessionKit` (depends on `IRCKit`, imports `Network`). Link product **`SessionKit`** to the `Citron` app target, next to `IRCKit`.
