@@ -333,3 +333,15 @@ Found in Batch 8c testing (screen recording): switching to or from `#linux` (2,3
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)".
 - Commit `Use NSTableView for members; keep member panel across channel switches` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): click quickly between `#linux`, `#citron` and the Server rows — the main area changes at the same moment as the sidebar highlight. The member panel shows "2,371 members" for `#linux` and scrolls smoothly; operators (`@`) at the top. Show/Hide Members (⌥⌘M) still works and still stays open after visiting the server window.
+
+### Batch 8e — Member list: double-click to chat, right-click menu
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+User request: open a private chat from the member list. Claude has changed (app only):
+- `App/Citron/MemberListView.swift`: `MemberAction` enum; double-click a name → `.query`; right-click → menu with the nick as title, Open Conversation, Whois, Copy Nickname, Insert Name into Message, CTCP ▸ (Version, Ping, Time), Op, Deop, Voice, Devoice, Kick, Ban, Kick + Ban (moderation items greyed out unless we are `~ & @ %` in that channel).
+- `App/Citron/ContentView.swift`: passes `canModerate` and `onAction` to `MemberListView`.
+- `App/Citron/AppModel.swift`: `memberAction(_:nick:in:)` runs the matching `/command` in that channel (Insert posts `nick: ` to the input box).
+- Build **Debug and Release** for My Mac. Run `swift test` (expect 133). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)".
+- Commit `Member list: double-click to chat, right-click menu` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): in `#citron`, double-click a name → a private conversation opens and is selected. Right-click a name → the menu above; "Insert Name into Message" puts `nick: ` in the input box; Whois shows the reply in the server window (or the open conversation). In `#linux` (not op) Op/Kick/Ban are greyed out; in your own channel (op) they work.

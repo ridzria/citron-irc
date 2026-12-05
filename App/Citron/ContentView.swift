@@ -60,10 +60,14 @@ struct ContentView: View {
                 set: { if model.selectedBuffer?.kind == .channel { model.isShowingMembers = $0 } }
             )) {
                 if let server = model.selectedServer, let buffer = model.selectedBuffer, buffer.kind == .channel {
+                    let ref = BufferRef(serverID: server.id, bufferID: buffer.id)
+                    let ownPrefix = buffer.members[IRCCase.fold(server.state.nickname)]?.prefix ?? ""
                     MemberListView(
                         members: server.sortedMembers(in: buffer.id),
                         version: buffer.membersVersion,
-                        bufferKey: BufferRef(serverID: server.id, bufferID: buffer.id)
+                        bufferKey: ref,
+                        canModerate: ownPrefix.contains { "~&@%".contains($0) },
+                        onAction: { action, nick in model.memberAction(action, nick: nick, in: ref) }
                     )
                     .equatable()
                     .inspectorColumnWidth(min: 140, ideal: 180, max: 280)

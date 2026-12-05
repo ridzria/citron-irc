@@ -2,6 +2,40 @@ import AppKit
 import SessionKit
 import SwiftUI
 
+/// Things you can do to a member from the member list (double-click or right-click).
+enum MemberAction: Int, CaseIterable {
+    case query, whois, copy, insert
+    case ctcpVersion, ctcpPing, ctcpTime
+    case op, deop, voice, devoice, kick, ban, kickban
+
+    var title: String {
+        switch self {
+        case .query: "Open Conversation"
+        case .whois: "Whois"
+        case .copy: "Copy Nickname"
+        case .insert: "Insert Name into Message"
+        case .ctcpVersion: "Version"
+        case .ctcpPing: "Ping"
+        case .ctcpTime: "Time"
+        case .op: "Op"
+        case .deop: "Deop"
+        case .voice: "Voice"
+        case .devoice: "Devoice"
+        case .kick: "Kick"
+        case .ban: "Ban"
+        case .kickban: "Kick + Ban"
+        }
+    }
+
+    /// Needs channel operator status.
+    var needsOp: Bool {
+        switch self {
+        case .op, .deop, .voice, .devoice, .kick, .ban, .kickban: true
+        default: false
+        }
+    }
+}
+
 /// Channel members, operators first. Uses an AppKit table so channels with
 /// thousands of members (e.g. #linux) only create rows for what's on screen.
 struct MemberListView: View, Equatable {
@@ -10,9 +44,15 @@ struct MemberListView: View, Equatable {
     let version: Int
     /// Which channel this is (the table scrolls to the top when it changes).
     let bufferKey: BufferRef
+    /// We are a channel operator here (enables Op/Kick/Ban…).
+    let canModerate: Bool
+    let onAction: (MemberAction, String) -> Void
 
     nonisolated static func == (lhs: MemberListView, rhs: MemberListView) -> Bool {
-        lhs.version == rhs.version && lhs.bufferKey == rhs.bufferKey && lhs.members.count == rhs.members.count
+        lhs.version == rhs.version
+            && lhs.bufferKey == rhs.bufferKey
+            && lhs.members.count == rhs.members.count
+            && lhs.canModerate == rhs.canModerate
     }
 
     var body: some View {
@@ -23,7 +63,13 @@ struct MemberListView: View, Equatable {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             Divider()
-            MemberTableView(members: members, version: version, bufferKey: bufferKey)
+            MemberTableView(
+                members: members,
+                version: version,
+                bufferKey: bufferKey,
+                canModerate: canModerate,
+                onAction: onAction
+            )
         }
     }
 }
@@ -32,6 +78,8 @@ private struct MemberTableView: NSViewRepresentable {
     let members: [ChatMember]
     let version: Int
     let bufferKey: BufferRef
+    let canModerate: Bool
+    let onAction: (MemberAction, String) -> Void
 
     func makeNSView(context: Context) -> NSScrollView {
         let table = NSTableView()
@@ -46,6 +94,11 @@ private struct MemberTableView: NSViewRepresentable {
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.dataSource = context.coordinator
         table.delegate = context.coordinator
+        table.target = context.coordinator
+        table.doubleAction = #selector(Coordinator.doubleClicked(_:))
+        let menu = NSMenu()
+        menu.delegate = context.coordinator
+        table.menu = menu
 
         let scrollView = NSScrollView()
         scrollView.documentView = table
@@ -54,11 +107,15 @@ private struct MemberTableView: NSViewRepresentable {
         scrollView.drawsBackground = false
 
         context.coordinator.table = table
+        context.coordinator.onAction = onAction
+        context.coordinator.canModerate = canModerate
         context.coordinator.apply(members, version: version, key: bufferKey)
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        context.coordinator.onAction = onAction
+        context.coordinator.canModerate = canModerate
         context.coordinator.apply(members, version: version, key: bufferKey)
     }
 
@@ -66,8 +123,11 @@ private struct MemberTableView: NSViewRepresentable {
         Coordinator()
     }
 
-    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
         weak var table: NSTableView?
+        var onAction: ((MemberAction, String) -> Void)?
+        var canModerate = false
+        private var menuNick: String?
         private var members: [ChatMember] = []
         private var version = -1
         private var key: BufferRef?
@@ -105,6 +165,61 @@ private struct MemberTableView: NSViewRepresentable {
             ]))
             cell.textField?.attributedStringValue = text
             return cell
+        }
+
+        // MARK: Double-click and right-click
+
+        @objc func doubleClicked(_ sender: NSTableView) {
+            let row = sender.clickedRow
+            guard row >= 0, row < members.count else { return }
+            onAction?(.query, members[row].nick)
+        }
+
+        func menuNeedsUpdate(_ menu: NSMenu) {
+            menu.removeAllItems()
+            guard let table, table.clickedRow >= 0, table.clickedRow < members.count else {
+                menuNick = nil
+                return
+            }
+            let nick = members[table.clickedRow].nick
+            menuNick = nick
+            let title = NSMenuItem(title: nick, action: nil, keyEquivalent: "")
+            title.isEnabled = false
+            menu.addItem(title)
+            menu.addItem(.separator())
+            for action in [MemberAction.query, .whois, .copy, .insert] {
+                menu.addItem(item(for: action))
+            }
+            let ctcp = NSMenuItem(title: "CTCP", action: nil, keyEquivalent: "")
+            let ctcpMenu = NSMenu()
+            for action in [MemberAction.ctcpVersion, .ctcpPing, .ctcpTime] {
+                ctcpMenu.addItem(item(for: action))
+            }
+            ctcp.submenu = ctcpMenu
+            menu.addItem(ctcp)
+            menu.addItem(.separator())
+            for action in [MemberAction.op, .deop, .voice, .devoice] {
+                menu.addItem(item(for: action))
+            }
+            menu.addItem(.separator())
+            for action in [MemberAction.kick, .ban, .kickban] {
+                menu.addItem(item(for: action))
+            }
+        }
+
+        private func item(for action: MemberAction) -> NSMenuItem {
+            let item = NSMenuItem(title: action.title, action: #selector(menuItemChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = action.rawValue
+            if action.needsOp && !canModerate {
+                item.action = nil // shown greyed out: you need to be a channel operator
+            }
+            return item
+        }
+
+        @objc func menuItemChosen(_ sender: NSMenuItem) {
+            guard let nick = menuNick, let action = MemberAction(rawValue: sender.tag) else { return }
+            onAction?(action, nick)
         }
 
         private func makeCell() -> NSTableCellView {

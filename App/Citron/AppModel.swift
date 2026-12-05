@@ -212,6 +212,33 @@ final class AppModel {
         findCommand = FindCommand(id: (findCommand?.id ?? 0) + 1, action: action)
     }
 
+    // MARK: - Member list
+
+    /// Double-click or right-click on a name in the member list.
+    func memberAction(_ action: MemberAction, nick: String, in ref: BufferRef) {
+        guard let server = servers.first(where: { $0.id == ref.serverID }) else { return }
+        let run = { (command: String) in server.execute(command, in: ref.bufferID) }
+        switch action {
+        case .query: run("/query \(nick)")
+        case .whois: run("/whois \(nick)")
+        case .copy:
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(nick, forType: .string)
+        case .insert:
+            NotificationCenter.default.post(name: .citronTypeIntoInput, object: nil, userInfo: ["text": "\(nick): "])
+        case .ctcpVersion: run("/ctcp \(nick) VERSION")
+        case .ctcpPing: run("/ctcp \(nick) PING")
+        case .ctcpTime: run("/ctcp \(nick) TIME")
+        case .op: run("/op \(nick)")
+        case .deop: run("/deop \(nick)")
+        case .voice: run("/voice \(nick)")
+        case .devoice: run("/devoice \(nick)")
+        case .kick: run("/kick \(nick)")
+        case .ban: run("/ban \(nick)")
+        case .kickban: run("/kickban \(nick)")
+        }
+    }
+
     // MARK: - Channel menu
 
     func changeNickname(to nickname: String) {
