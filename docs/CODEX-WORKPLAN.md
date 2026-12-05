@@ -313,7 +313,7 @@ CI's Release/Universal build of Batch 8a failed: `ServerConnection.swift:25: 'Ch
 - Commit `Fix Release build: public ChannelListProgress init` and push `main`. Confirm **both** CI jobs pass (link in handoff), then mark Batch 8a and 8b done.
 
 ### Batch 8c — Fast switching to busy channels
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `439e1f5`; CI run [47509725300](https://github.com/ridzria/citron-irc/actions/runs/47509725300) passed both jobs.
 
 Found in Batch 8a testing: switching to `#linux` freezes briefly every time. Cause: each switch rebuilt the message view and re-formatted up to 5,000 lines. Claude has changed (app only, no package changes):
 - `App/Citron/MessageLogView.swift`: each buffer's formatted text is kept in a `MessageLog` (`MessageLogCache`, keyed by `BufferRef`) and re-attached on switch; the view now uses an explicit TextKit 1 stack with non-contiguous layout (only the visible part is laid out); `dismantleNSView` detaches the view from the cached text. Link detection runs only for message/notice/action/topic/info/error lines (join/quit hostmasks were becoming email links).
