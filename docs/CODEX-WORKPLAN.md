@@ -162,7 +162,7 @@ Note: these two files were edited while Batch 5b was running. If Batch 5b's comm
 - User checks in Xcode (⌘R): Server → Connect → dot is **orange** while connecting/signing in, turns **green** when the subtitle says "Online as …". Server → Disconnect works while it is still orange.
 
 ### Batch 6 — Message area (select/copy/find/links/colours), notifications, Dock badge
-**Status:** In progress; 124 package tests and Debug build pass.
+**Status:** Done 2026-12-05. Commit `4eb24d3`; CI run [47501942692](https://github.com/ridzria/citron-irc/actions/runs/47501942692) passed both jobs.
 
 Spec: PLAN.md §3 (AppKit message view for long scrollback) and §4 v0.1 (notifications, Dock badge). Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
 - Package (no project change): new `Sources/IRCKit/IRCFormatting.swift` + `Tests/IRCKitTests/IRCFormattingTests.swift` (mIRC bold/italic/colour codes); `Sources/SessionKit/NetworkState.swift` (hides duplicate SASL numerics 900–908, `lastHighlight`, mention check ignores formatting codes); `Sources/SessionKit/ChatModels.swift` (`HighlightEvent`); new tests appended to `NetworkStateTests.swift`.
