@@ -234,7 +234,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Commit `Add CHANGELOG.md` and push `main`.
 
 ### Batch 6b — Dock badge fix, member list only in channels
-**Status:** In progress; Debug build passes.
+**Status:** Done 2026-12-05. Commit `364a609`; CI run [47505449906](https://github.com/ridzria/citron-irc/actions/runs/47505449906) passed both jobs.
 
 Two fixes from Batch 6 testing. Claude has changed:
 1. **Dock badge didn't appear** (mentions were counted — the row turned bold — but no number on the Dock icon). `App/Citron/Notifier.swift`: new `setBadge(_:)` uses `UNUserNotificationCenter.setBadgeCount` plus `NSDockTile.badgeLabel`; `App/Citron/AppModel.swift` calls it.
