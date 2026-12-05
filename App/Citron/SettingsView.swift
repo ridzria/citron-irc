@@ -118,7 +118,9 @@ private struct AppearanceSettingsView: View {
 
     private func importTheme() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [Theme.fileType, .json]
+        // Any file can be picked; importTheme checks it really is a theme.
+        // (Restricting by type greyed out exported files on some setups.)
+        panel.allowedContentTypes = []
         panel.allowsMultipleSelection = false
         panel.message = "Choose a Citron theme (.citrontheme)"
         guard panel.runModal() == .OK, let url = panel.url else { return }

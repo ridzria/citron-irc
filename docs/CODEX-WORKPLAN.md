@@ -386,3 +386,17 @@ From Batch 9a testing: nickname colours in the member list didn't match the mess
   3. With Matrix selected click **Duplicate** → "Matrix copy" appears and the editor opens. Change Background and Text colours, add a nickname colour, rename it "My Theme", Save → the whole window uses it.
   4. **Export…** saves `My Theme.citrontheme`; **Delete…** removes it (confirmation); **Import…** that file → it's back and selected.
   5. Built-in themes show a note that they can't be edited; Edit… and Delete… are greyed out for them.
+
+### Batch 9c — .citrontheme file type (Import greyed out)
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+Found in Batch 9b testing: an exported `.citrontheme` file is greyed out in Settings → Import…, because the type isn't declared, so macOS gives the file a dynamic type that doesn't match. Claude has changed:
+- `App/Citron/Theme.swift`: `Theme.fileType = UTType(exportedAs: "io.github.ridzria.citron.theme", conformingTo: .json)`.
+- `App/Citron/SettingsView.swift`: the Import panel allows any file; `importTheme` already rejects non-themes with a clear message.
+Your part:
+- **Info.plist** (`App/Citron/Info.plist`, and the target's Info settings if they are generated): add `UTExportedTypeDeclarations` with one entry — `UTTypeIdentifier` `io.github.ridzria.citron.theme`, `UTTypeDescription` `Citron Theme`, `UTTypeConformsTo` `[public.json]`, `UTTypeTagSpecification` → `public.filename-extension` `[citrontheme]`. Also add `CFBundleDocumentTypes` with one entry: `CFBundleTypeName` `Citron Theme`, `LSItemContentTypes` `[io.github.ridzria.citron.theme]`, `CFBundleTypeRole` `Viewer`, `LSHandlerRank` `Owner` (lets Finder show "Citron Theme"; opening by double-click comes later).
+- Also commit the pending `docs/PLAN.md` changes (launch roadmap, settings export added to Batch 12) in this batch.
+- Run `swift test` (expect 133). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)".
+- Commit `Register .citrontheme file type; commit launch roadmap` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): Settings → Export… a custom theme to the Desktop; in Finder (Get Info) its Kind is "Citron Theme"; Delete… it; Import… → the file is selectable and the theme comes back. Picking some other file (e.g. a .txt) shows "That file isn't a Citron theme".

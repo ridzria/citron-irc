@@ -122,3 +122,40 @@ App/           SwiftUI shell: sidebar, buffer view, member list, prefs.
 - **Scrollback performance** in SwiftUI → mitigated by AppKit message view.
 - **Scope creep** (scripting, DCC, iOS) → held until after v1.0.
 - **Solo-maintainer burnout** (what killed LimeChat/Textual) → small core, good tests, early contributors.
+
+## 9. Launch roadmap (added 2026-12-05)
+
+Where we are: Batches 1–8e done (connect, IRCv3, SASL, multi-server, mIRC commands, menus, notifications, Channel List, fast big channels); 9a (themes) in progress. Honest appeal today ≈ 6.5/10 — the core is strong, but the things strangers judge first are missing (download, icon, saved history, screenshots).
+
+### Compared with the alternatives
+
+| | LimeChat | Textual | Halloy | mIRC | Citron (after this plan) |
+|---|---|---|---|---|---|
+| Native macOS app | ✅ (dead) | ✅ (sunset) | ❌ | Windows | ✅ |
+| Saved logs + search | ✅ | ✅ | ✅ | ✅ | ✅ Batch 10 |
+| Bouncer history (soju/ZNC, CHATHISTORY) | ❌ | partial | ✅ | ❌ | ✅ Batch 11 |
+| Highlight words, ignore list | ✅ | ✅ | ✅ | ✅ | ✅ Batch 13 |
+| Notify (buddy) list | ❌ | ❌ | partial | ✅ | ✅ Batch 13 |
+| Mentions window across all servers | ❌ | ❌ | ❌ | ❌ | ✅ Batch 13 — **unique** |
+| Import from LimeChat / Textual | — | ❌ | ❌ | — | ✅ Batch 12 — **unique** |
+| Inline image/link previews | ❌ | ✅ | ❌ | ❌ | ✅ later (opt-in, privacy-aware) |
+| Themes | ✅ | ✅ | ✅ | ✅ | ✅ Batch 9a/9b |
+| Built-in help | basic | ✅ | docs site | ✅ excellent | ✅ Batch 15 |
+
+### Batches (small first, in order)
+
+- **9b — Custom themes.** Duplicate a theme, edit every colour with colour pickers, rename/delete, import/export `.citrontheme` files (JSON), share them.
+- **10 — Saved logs and search (essential).** Every channel and conversation logged to disk (SQLite with FTS5 via the system `SQLite3` library — no new dependency), last ~500 lines restored on launch, "Search All Logs" window (⇧⌘F) across servers with jump-to-context, Open Logs Folder, per-server "don't log" switch, plain-text export.
+- **11 — Bouncer & history (modern IRC).** IRCv3 `chathistory` (load history on join and when scrolling up), `draft/read-marker` (unread state synced across devices), soju `bouncer-networks` (one login → all networks), ZNC playback, `labeled-response`. "Load older messages" at the top of the log.
+- **12 — Switch from LimeChat / Textual (our pitch), and settings export.** File → Export Settings… / Import Settings… (`.citronsettings`: server list, appearance, custom themes; later highlight words, ignore and notify lists; **never passwords** — those stay in the Keychain and are asked for after import; import can merge or replace). First-run "Import from LimeChat" (servers, nicknames, channels, autojoin; passwords into Keychain where readable), also Textual 7 preferences. A "Coming from LimeChat?" page in Help.
+- **13 — Everyday essentials.** Highlight words (beyond your nick), ignore list (/ignore, per-user, with masks), notify list via IRCv3 `MONITOR` (friends online/offline in the sidebar), **Mentions window** (every mention and private message from all servers in one place, click to jump), URL list window, mIRC colour palette popup on Ctrl+K, clickable nicks and #channels in messages, /alias for simple command shortcuts, away indicator (`away-notify`) in the member list.
+- **14 — App icon and first-run.** Icon options (citrus + chat bubble), user picks one; first-run welcome: pick network(s) or import from LimeChat, choose nickname, choose theme.
+- **15 — Help, docs and screenshots.**
+  - Help menu: **Citron Help** (searchable in-app help window: Getting Started, Connecting & Servers, Channels & Conversations, Commands (generated from `CommandCatalog`), Formatting & Colours, Themes, Keyboard Shortcuts, Notifications, Privacy & Passwords, Coming from LimeChat/mIRC, Troubleshooting), **Keyboard Shortcuts** sheet, **Commands Reference**, **What's New** (from CHANGELOG), **Report a Bug…** (opens a prefilled GitHub issue with version/macOS), **Citron Website**, **#citron on Libera.Chat**.
+  - **Demo mode** (launch argument `-CitronDemo`): fake servers, channels, people and messages, no network — so screenshots never show real nicknames or private chats.
+  - **Automated screenshots**: a UI-test target that launches demo mode in each theme and captures the main window, Channel List, Settings, member menu and command helper at fixed sizes into `docs/screenshots/` (Light and Dark).
+  - README rewrite with a hero screenshot, feature list with screenshots, install instructions; a GitHub Pages site (`docs/`) with the same help pages.
+- **16 — Release v0.1.0.** Renew Apple Developer ID; Developer ID signing + notarization in CI; DMG; Sparkle updates; Homebrew cask `citron-irc`; GitHub Release with notes from CHANGELOG; register `#citron` on Libera (ChanServ) as the support channel; announce (Libera #libera, r/macapps, r/irc, Hacker News "Show HN").
+
+### Later (after v0.1)
+Inline image/link previews (opt-in), DCC chat and file transfer, scripting (JavaScriptCore) building on /alias, Spotlight-indexed logs, Shortcuts actions, iOS/iPadOS app sharing CitronKit, App Store build.

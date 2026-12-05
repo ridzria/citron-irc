@@ -29,7 +29,8 @@ struct Theme: Codable, Equatable, Identifiable {
     var fontSize: Double = 13
 
     /// `.citrontheme` files (JSON) for Settings → Import / Export.
-    static let fileType = UTType(filenameExtension: "citrontheme", conformingTo: .json) ?? .json
+    /// Declared in Info.plist (UTExportedTypeDeclarations) so macOS knows the type.
+    static let fileType = UTType(exportedAs: "io.github.ridzria.citron.theme", conformingTo: .json)
 
     static let citron = Theme(id: "citron", name: "Citron (follows macOS)")
 

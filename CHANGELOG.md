@@ -39,6 +39,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)
 - Member list nickname colours now match the messages (Batch 9b)
 - Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)
 - Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)
