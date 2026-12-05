@@ -266,3 +266,27 @@ Steps
   3. **Formatting:** in `#citron` type Ctrl+B `bold` Ctrl+B ` and ` Ctrl+K `4red` and send → Citron shows **bold** and red text (this is Batch 6's colour test). Ctrl+O resets.
   4. **Right-click a server** (its "Server" row or the server name heading): Connect, Disconnect, Cancel Reconnecting, Nickname…, Channel List…, Add Server…, Copy Server, Delete Server…, Add Channel…, Server Properties…. "Add Channel…" opens the Join prompt for that server.
   5. **Member list:** open it in a channel, click the server window, come back → it's still open.
+
+### Batch 8 — Channel List window (mIRC style)
+**Status:** In progress; 132 package tests and Debug build pass.
+
+Spec: mIRC's Channels List (download, search, saved per server, right-click menu). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
+- Package (no project change): `Sources/SessionKit/ChatModels.swift` (`ChannelListing`, `ChannelListProgress`), `Sources/SessionKit/NetworkState.swift` (collects 321/322/323 without flooding the server window; one summary line at the end; abandons on disconnect). New tests appended to `Tests/SessionKitTests/NetworkStateTests.swift`.
+- App: new `App/Citron/ChannelList.swift` (`ChannelListView` window, `ChannelListRow`, `ChannelListStore` saving to `~/Library/Application Support/Citron/ChannelLists/<server-id>.json`). Changed `ServerConnection.swift` (rows, date, `loadSavedChannelList()`, `requestChannelList()`, saves after each download), `AppModel.swift` (`channelListToOpen`; plain `/list` opens the window; deleting a server deletes its saved list), `ContentView.swift` (opens the window via `openWindow`), `CitronApp.swift` (new `WindowGroup("Channel List", id: "channel-list", for: UUID.self)`), `CitronCommands.swift` (Server → Channel List… ⌘L).
+
+Steps
+- Add `ChannelList.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **132 tests** (30 IRCKit + 102 SessionKit). Report failures in full; don't edit tests or logic. One-line obvious compile fixes only, and say exactly what you changed.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased]:
+  - Added: "Channel List window (⌘L or /list): download a server's channels, search names and topics, sort by users, filter by minimum users, double-click to join; the list is saved per server (Batch 8)"
+  - Changed: "/list no longer floods the server window (Batch 8)"
+- Commit `Add Channel List window` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Select Libera.Chat, press **⌘L** → a "Channel List — Libera.Chat" window opens and starts downloading ("Downloading… N channels"). The server window gets only one line at the end ("Channel list: N channels…").
+  2. When done: sorted by Users (most first). Click column headers to sort by Channel / Users / Topic.
+  3. Type `linux` in the search field → only matching channels and topics. Set Min users to `100` → fewer rows.
+  4. Double-click a channel → it is joined in the main window (and selected there). Select two channels and click **Join** → both join.
+  5. Right-click a row → Join, Copy Channel Name, Copy Topic.
+  6. Close the window and press ⌘L again → the list shows instantly with "downloaded … ago"; **Refresh** downloads again.
+  7. Typing `/list` in the input box also opens the window. Rizon (⌘L with Rizon selected) gets its own window and list.

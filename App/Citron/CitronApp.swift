@@ -12,5 +12,10 @@ struct CitronApp: App {
         .commands {
             CitronCommands(model: model)
         }
+
+        WindowGroup("Channel List", id: "channel-list", for: UUID.self) { $serverID in
+            ChannelListView(model: model, serverID: serverID)
+        }
+        .defaultSize(width: 820, height: 560)
     }
 }

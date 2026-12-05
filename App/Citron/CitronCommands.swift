@@ -32,8 +32,9 @@ struct CitronCommands: Commands {
                 .keyboardShortcut("n", modifiers: .command)
                 .disabled(server == nil)
             Divider()
-            Button("Channel List") { model.requestChannelList() }
-                .disabled(server?.isConnected != true)
+            Button("Channel List…") { model.requestChannelList() }
+                .keyboardShortcut("l", modifiers: .command)
+                .disabled(server == nil)
             Divider()
             Button("Add Server…") { model.addServer() }
             Button("Copy Server") { model.copySelectedServer() }

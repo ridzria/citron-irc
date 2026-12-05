@@ -283,3 +283,47 @@ struct HighlightStateTests {
         #expect(state.buffers[0].lines.count == before)
     }
 }
+
+@Suite("Network state: channel list")
+struct ChannelListStateTests {
+    private func incoming(_ text: String) -> SessionEvent {
+        .message(try! IRCMessage(parsing: text))
+    }
+
+    @Test func collectsListWithoutFloodingServerWindow() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        let before = state.buffers[0].lines.count
+        state.apply(incoming(":s 321 me Channel :Users  Name"))
+        #expect(state.channelListProgress.isLoading)
+        state.apply(incoming(":s 322 me #citron 12 :[+nt] Citron \u{02}IRC\u{02}"))
+        state.apply(incoming(":s 322 me #swift 340 :Swift talk"))
+        #expect(state.channelListProgress.receivedCount == 2)
+        #expect(state.buffers[0].lines.count == before)
+        state.apply(incoming(":s 323 me :End of /LIST"))
+        #expect(!state.channelListProgress.isLoading)
+        #expect(state.channelListProgress.completedCount == 1)
+        #expect(state.lastChannelList == [
+            ChannelListing(name: "#citron", userCount: 12, topic: "[+nt] Citron \u{02}IRC\u{02}"),
+            ChannelListing(name: "#swift", userCount: 340, topic: "Swift talk"),
+        ])
+        #expect(state.buffers[0].lines.count == before + 1)
+    }
+
+    @Test func worksWithoutListStart() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(incoming(":s 322 me #only 3 :"))
+        #expect(state.channelListProgress.isLoading)
+        state.apply(incoming(":s 323 me :End of /LIST"))
+        #expect(state.lastChannelList.map(\.name) == ["#only"])
+    }
+
+    @Test func disconnectAbandonsDownload() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(incoming(":s 321 me Channel :Users  Name"))
+        state.apply(incoming(":s 322 me #a 1 :x"))
+        state.apply(.disconnected(reason: nil, retryIn: .seconds(2)))
+        #expect(!state.channelListProgress.isLoading)
+        #expect(state.channelListProgress.completedCount == 0)
+        #expect(state.lastChannelList.isEmpty)
+    }
+}

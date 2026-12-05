@@ -17,6 +17,10 @@ public struct NetworkState: Sendable {
     /// The most recent line that mentions us or is a private message to us.
     /// Compare `sequence` before and after `apply(_:)` to notice new ones.
     public private(set) var lastHighlight: HighlightEvent?
+    /// Channel list download (LIST): progress, and the last complete result.
+    public private(set) var channelListProgress = ChannelListProgress()
+    public private(set) var lastChannelList: [ChannelListing] = []
+    private var collectingChannelList: [ChannelListing] = []
 
     /// The buffer the user is looking at. Its unread counts stay at zero.
     public var activeBufferID: String? {
@@ -127,6 +131,10 @@ public struct NetworkState: Sendable {
         case .sent(let message):
             handleSent(message, date: date)
         case .disconnected(let reason, let retryIn):
+            if channelListProgress.isLoading {
+                channelListProgress.isLoading = false
+                collectingChannelList = []
+            }
             for index in buffers.indices where buffers[index].kind == .channel {
                 buffers[index].isJoined = false
                 buffers[index].members = [:]
@@ -271,6 +279,26 @@ public struct NetworkState: Sendable {
                 append(.mode, "\(who) sets mode \(changes) on \(target)", to: 0, date: date)
             }
 
+        case "321": // RPL_LISTSTART
+            startChannelList()
+
+        case "322": // RPL_LIST: me #channel users :topic
+            guard params.count >= 3 else { return }
+            if !channelListProgress.isLoading { startChannelList() }
+            collectingChannelList.append(ChannelListing(
+                name: params[1],
+                userCount: Int(params[2]) ?? 0,
+                topic: params.count > 3 ? params[3] : ""
+            ))
+            channelListProgress.receivedCount += 1
+
+        case "323": // RPL_LISTEND
+            lastChannelList = collectingChannelList
+            collectingChannelList = []
+            channelListProgress.isLoading = false
+            channelListProgress.completedCount += 1
+            append(.info, "Channel list: \(lastChannelList.count) channels. Search them in Server → Channel List… (⌘L).", to: 0, date: date)
+
         case "005": // RPL_ISUPPORT
             parseISupport(Array(params.dropFirst().dropLast()))
 
@@ -380,6 +408,12 @@ public struct NetworkState: Sendable {
     }
 
     // MARK: - Helpers
+
+    private mutating func startChannelList() {
+        collectingChannelList = []
+        channelListProgress.isLoading = true
+        channelListProgress.receivedCount = 0
+    }
 
     private func index(of id: String?) -> Int? {
         guard let id else { return nil }

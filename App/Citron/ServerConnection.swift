@@ -17,6 +17,10 @@ final class ServerConnection: Identifiable {
     /// True once the server has signed us in (001 welcome) — ready to chat.
     private(set) var isOnline = false
 
+    /// The searchable channel list (from the last download or the saved copy).
+    private(set) var channelListRows: [ChannelListRow] = []
+    private(set) var channelListDate: Date?
+
     /// Called when settings change (to save the server list).
     @ObservationIgnored var onSettingsChange: ((ServerSettings) -> Void)?
     /// Asks the app to show a buffer. `onlyFromServerWindow`: only if the user
@@ -29,6 +33,7 @@ final class ServerConnection: Identifiable {
     @ObservationIgnored private var connectedHost: String?
     @ObservationIgnored private var pendingFocus: String?
     @ObservationIgnored private var restartAfterStop = false
+    @ObservationIgnored private var savedChannelListLoaded = false
 
     init(settings: ServerSettings) {
         self.id = settings.id
@@ -112,6 +117,23 @@ final class ServerConnection: Identifiable {
         }
     }
 
+    // MARK: - Channel list
+
+    /// Loads the channel list saved from an earlier download (once).
+    func loadSavedChannelList() {
+        guard !savedChannelListLoaded else { return }
+        savedChannelListLoaded = true
+        if let saved = ChannelListStore.load(serverID: id), channelListDate == nil {
+            channelListRows = saved.channels.map(ChannelListRow.init)
+            channelListDate = saved.date
+        }
+    }
+
+    /// Asks the server for its channel list (LIST).
+    func requestChannelList() {
+        send([IRCMessage(command: "LIST")], noteIn: NetworkState.serverBufferID)
+    }
+
     /// Called by Wi-Fi/wake handling.
     func networkMayHaveChanged() {
         guard let session else { return }
@@ -193,7 +215,18 @@ final class ServerConnection: Identifiable {
 
     private func handle(_ event: SessionEvent, from session: IRCSession) {
         let previousHighlight = state.lastHighlight?.sequence
+        let previousLists = state.channelListProgress.completedCount
         state.apply(event)
+        if state.channelListProgress.completedCount != previousLists {
+            let saved = SavedChannelList(date: Date(), channels: state.lastChannelList)
+            channelListRows = saved.channels.map(ChannelListRow.init)
+            channelListDate = saved.date
+            savedChannelListLoaded = true
+            let serverID = id
+            Task.detached(priority: .utility) {
+                ChannelListStore.save(saved, serverID: serverID)
+            }
+        }
         if let highlight = state.lastHighlight, highlight.sequence != previousHighlight {
             onHighlight?(highlight)
         }

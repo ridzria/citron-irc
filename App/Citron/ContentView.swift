@@ -5,6 +5,7 @@ import SessionKit
 /// window in the middle, channel members in the inspector on the right.
 struct ContentView: View {
     @Bindable var model: AppModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         NavigationSplitView {
@@ -77,6 +78,11 @@ struct ContentView: View {
             } onCancel: {
                 model.editor = nil
             }
+        }
+        .onChange(of: model.channelListToOpen) { _, serverID in
+            guard let serverID else { return }
+            openWindow(id: "channel-list", value: serverID)
+            model.channelListToOpen = nil
         }
         .sheet(item: $model.prompt) { prompt in
             PromptView(prompt: prompt, model: model)

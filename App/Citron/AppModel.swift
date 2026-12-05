@@ -38,6 +38,8 @@ final class AppModel {
     var prompt: Prompt?
     var editor: Editor?
     var serverPendingDeletion: ServerConnection?
+    /// Set to a server ID to open its Channel List window (ContentView opens it).
+    var channelListToOpen: UUID?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
     private(set) var findCommand: FindCommand?
 
@@ -136,6 +138,7 @@ final class AppModel {
         server.disconnect(reason: nil)
         Keychain.setPassword(nil, for: server.settings.serverPasswordKey)
         Keychain.setPassword(nil, for: server.settings.nicknamePasswordKey)
+        ChannelListStore.delete(serverID: server.id)
         servers.removeAll { $0.id == server.id }
         saveServers()
         if selection?.serverID == server.id {
@@ -175,6 +178,10 @@ final class AppModel {
     func submit(_ input: String) {
         history.add(input)
         completer.reset()
+        if input.trimmingCharacters(in: .whitespaces).lowercased() == "/list" {
+            requestChannelList()
+            return
+        }
         selectedServer?.execute(input, in: selection?.bufferID)
     }
 
@@ -224,10 +231,10 @@ final class AppModel {
         selectedServer?.execute("/part", in: selection?.bufferID)
     }
 
+    /// Server → Channel List… (⌘L) and plain `/list`: open the Channel List window.
     func requestChannelList() {
         guard let server = selectedServer else { return }
-        server.execute("/list", in: NetworkState.serverBufferID)
-        selection = BufferRef(serverID: server.id, bufferID: NetworkState.serverBufferID)
+        channelListToOpen = server.id
     }
 
     func clearSelectedBuffer() {

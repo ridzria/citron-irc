@@ -62,3 +62,25 @@ public struct HighlightEvent: Sendable, Equatable {
     public let line: ChatLine
     public let isPrivate: Bool
 }
+
+/// One channel from the server's LIST reply.
+public struct ChannelListing: Sendable, Hashable, Codable {
+    public var name: String
+    public var userCount: Int
+    /// Raw topic (may contain mIRC formatting codes).
+    public var topic: String
+
+    public init(name: String, userCount: Int, topic: String) {
+        self.name = name
+        self.userCount = userCount
+        self.topic = topic
+    }
+}
+
+/// Progress of a /list download.
+public struct ChannelListProgress: Sendable, Equatable {
+    public internal(set) var isLoading = false
+    public internal(set) var receivedCount = 0
+    /// Goes up by one each time a list finishes; watch it to pick up `NetworkState.lastChannelList`.
+    public internal(set) var completedCount = 0
+}

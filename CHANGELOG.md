@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Channel List window (⌘L or /list): download a server's channels, search names and topics, sort by users, filter by minimum users, double-click to join; the list is saved per server (Batch 8)
 - Command helper: typing / shows matching commands with descriptions; ↑↓ to choose, Tab or Return to pick; usage hint while typing a command (Batch 7)
 - Formatting keys in the input box: Ctrl+B bold, Ctrl+K colour, Ctrl+U underline, Ctrl+I italic, Ctrl+R reverse, Ctrl+O plain (Batch 7)
 - LimeChat-style right-click menu on servers, including Add Channel… (Batch 7)
@@ -29,6 +30,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Changed
+- /list no longer floods the server window (Batch 8)
 - Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
 - Error messages are in plain English instead of network error codes (Batch 3)
 
