@@ -30,6 +30,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Dock badge now shows unread mentions and private messages (Batch 6b)
+- Member list is hidden for the server window and private conversations (Batch 6b)
 - Duplicate SASL lines in the server window (Batch 6)
 - Status dot stayed green while still connecting (Batch 5c)
 - Sidebar rows couldn't be selected with two servers connected (Batch 5a)

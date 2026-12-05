@@ -39,7 +39,11 @@ struct ContentView: View {
                     .id(BufferRef(serverID: server.id, bufferID: buffer.id))
                     .navigationTitle(buffer.kind == .server ? server.settings.displayName : buffer.name)
                     .navigationSubtitle("\(server.settings.displayName) — \(server.status)")
-                    .inspector(isPresented: $model.isShowingMembers) {
+                    // Members only make sense in channels.
+                    .inspector(isPresented: Binding(
+                        get: { model.isShowingMembers && buffer.kind == .channel },
+                        set: { model.isShowingMembers = $0 }
+                    )) {
                         MemberListView(members: server.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
                             .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
                     }
@@ -61,6 +65,7 @@ struct ContentView: View {
                 Button("Server Properties", systemImage: "gearshape") { model.editSelectedServer() }
                     .disabled(model.selectedServer == nil)
                 Button("Members", systemImage: "person.2") { model.isShowingMembers.toggle() }
+                    .disabled(model.selectedBuffer?.kind != .channel)
             }
         }
         .sheet(item: $model.editor) { editor in

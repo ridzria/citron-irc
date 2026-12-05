@@ -62,6 +62,7 @@ struct CitronCommands: Commands {
             Divider()
             Button(model.isShowingMembers ? "Hide Members" : "Show Members") { model.isShowingMembers.toggle() }
                 .keyboardShortcut("m", modifiers: [.command, .option])
+                .disabled(model.selectedBuffer?.kind != .channel)
         }
     }
 }

@@ -232,3 +232,14 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 - No build or tests needed (docs only).
 - Commit `Add CHANGELOG.md` and push `main`.
+
+### Batch 6b — Dock badge fix, member list only in channels
+**Status:** In progress; Debug build passes.
+
+Two fixes from Batch 6 testing. Claude has changed:
+1. **Dock badge didn't appear** (mentions were counted — the row turned bold — but no number on the Dock icon). `App/Citron/Notifier.swift`: new `setBadge(_:)` uses `UNUserNotificationCenter.setBadgeCount` plus `NSDockTile.badgeLabel`; `App/Citron/AppModel.swift` calls it.
+2. **"No members" panel** showed for the server window and private conversations. `App/Citron/ContentView.swift`: the member inspector is shown only for channels and the toolbar Members button is disabled elsewhere; `App/Citron/CitronCommands.swift`: Show/Hide Members disabled outside channels.
+- Build Debug for My Mac. No new warnings. No package changes (no test run needed).
+- Add to `CHANGELOG.md` under Fixed: "Dock badge now shows unread mentions and private messages (Batch 6b)" and "Member list is hidden for the server window and private conversations (Batch 6b)".
+- Commit `Fix Dock badge; show member list only in channels` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): with Citron in the background, a mention or private message puts a red number on the Dock icon; opening that conversation clears it. Server window and private conversations show no member panel; channels still do.

@@ -295,7 +295,7 @@ final class AppModel {
         let total = servers.reduce(0) { sum, server in
             sum + server.state.buffers.reduce(0) { $0 + $1.highlightCount }
         }
-        NSApplication.shared.dockTile.badgeLabel = total > 0 ? "\(total)" : nil
+        notifier.setBadge(total)
     }
 
     // MARK: - Network and sleep

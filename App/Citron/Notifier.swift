@@ -28,6 +28,13 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().add(request)
     }
 
+    /// Dock badge through the notification system (newer macOS honours this
+    /// together with System Settings → Notifications → Citron → Badges).
+    func setBadge(_ count: Int) {
+        UNUserNotificationCenter.current().setBadgeCount(count) { _ in }
+        NSApplication.shared.dockTile.badgeLabel = count > 0 ? "\(count)" : nil
+    }
+
     // Show banners even while Citron is in front (we only post for windows
     // you are not looking at).
     nonisolated func userNotificationCenter(
