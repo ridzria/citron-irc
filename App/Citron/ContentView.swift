@@ -1,40 +1,71 @@
 import SwiftUI
-import IRCKit
 
-/// Placeholder shell: a sidebar of channels and a message list.
-/// The sample lines are parsed with IRCKit to prove the package is wired in.
+/// Development console: connect to Libera.Chat and watch the raw session.
 struct ContentView: View {
-    @State private var selection: String? = "#citron"
-
-    private let channels = ["#citron", "#swift", "#macdev"]
-
-    private let sample: [IRCMessage] = [
-        ":alice!alice@example.org PRIVMSG #citron :Hello from IRCKit 🍋",
-        "@time=2026-12-02T04:40:00.000Z :bob!bob@example.org PRIVMSG #citron :IRCv3 tags parse too",
-        ":carol!carol@example.org PRIVMSG #citron :LimeChat → Citron",
-    ].compactMap { try? IRCMessage(parsing: $0) }
+    @State private var model = ConnectionModel()
+    @State private var input = ""
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
+            List {
                 Section("Libera.Chat") {
-                    ForEach(channels, id: \.self) { channel in
-                        Label(channel, systemImage: "number")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Server", systemImage: "server.rack")
+                        Text(model.status)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 220)
         } detail: {
-            List(sample, id: \.self) { message in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(message.source?.nick ?? "server")
-                        .bold()
-                        .foregroundStyle(.tint)
-                    Text(message.params.last ?? "")
-                        .textSelection(.enabled)
+            VStack(spacing: 0) {
+                ScrollViewReader { proxy in
+                    List(model.lines) { line in
+                        Text(line.text)
+                            .font(.system(.body, design: .monospaced))
+                            .foregroundStyle(line.kind.color)
+                            .textSelection(.enabled)
+                            .id(line.id)
+                    }
+                    .onChange(of: model.lines.last?.id) { _, lastID in
+                        if let lastID {
+                            proxy.scrollTo(lastID, anchor: .bottom)
+                        }
+                    }
+                }
+                Divider()
+                TextField("Type a command, e.g. /join #citron-test", text: $input)
+                    .textFieldStyle(.plain)
+                    .font(.system(.body, design: .monospaced))
+                    .padding(10)
+                    .disabled(!model.isRunning)
+                    .onSubmit {
+                        model.sendRaw(input)
+                        input = ""
+                    }
+            }
+            .navigationTitle("Libera.Chat")
+            .toolbar {
+                ToolbarItem {
+                    if model.isRunning {
+                        Button("Disconnect", systemImage: "bolt.slash") { model.disconnect() }
+                    } else {
+                        Button("Connect", systemImage: "bolt") { model.connect() }
+                    }
                 }
             }
-            .navigationTitle(selection ?? "Citron")
+        }
+    }
+}
+
+private extension ConnectionModel.LogLine.Kind {
+    var color: Color {
+        switch self {
+        case .incoming: .primary
+        case .outgoing: .blue
+        case .status: .green
+        case .error: .red
         }
     }
 }

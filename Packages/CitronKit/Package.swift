@@ -9,9 +9,12 @@ let package = Package(
     ],
     products: [
         .library(name: "IRCKit", targets: ["IRCKit"]),
+        .library(name: "SessionKit", targets: ["SessionKit"]),
     ],
     targets: [
         .target(name: "IRCKit"),
+        .target(name: "SessionKit", dependencies: ["IRCKit"]),
         .testTarget(name: "IRCKitTests", dependencies: ["IRCKit"]),
+        .testTarget(name: "SessionKitTests", dependencies: ["SessionKit", "IRCKit"]),
     ]
 )

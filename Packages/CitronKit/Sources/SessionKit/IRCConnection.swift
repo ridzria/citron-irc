@@ -1,0 +1,134 @@
+import Foundation
+import IRCKit
+import Network
+
+/// One TCP/TLS socket to an IRC server, delivering received lines in order.
+///
+/// Each `connect` returns a fresh event stream that ends with `.disconnected`.
+/// Callbacks from an older socket are ignored (tracked by `generation`).
+public actor IRCConnection {
+    public enum Event: Sendable, Equatable {
+        case connected
+        case line(String)
+        case disconnected(reason: String?)
+    }
+
+    private enum StateUpdate: Sendable {
+        case ready
+        case failed(String)
+        case cancelled
+    }
+
+    private let queue = DispatchQueue(label: "io.github.ridzria.citron.connection")
+    private var connection: NWConnection?
+    private var generation = 0
+    private var lineBuffer = IRCLineBuffer()
+    private var continuation: AsyncStream<Event>.Continuation?
+
+    public init() {}
+
+    public func connect(host: String, port: UInt16, useTLS: Bool) -> AsyncStream<Event> {
+        close(reason: nil)
+        generation += 1
+        let currentGeneration = generation
+        let (stream, continuation) = AsyncStream.makeStream(of: Event.self)
+        self.continuation = continuation
+
+        guard let endpointPort = NWEndpoint.Port(rawValue: port) else {
+            close(reason: "Invalid port \(port).")
+            return stream
+        }
+
+        let parameters: NWParameters = useTLS ? .tls : .tcp
+        if let tcp = parameters.defaultProtocolStack.transportProtocol as? NWProtocolTCP.Options {
+            tcp.enableKeepalive = true
+            tcp.keepaliveIdle = 60
+        }
+
+        let newConnection = NWConnection(host: NWEndpoint.Host(host), port: endpointPort, using: parameters)
+        newConnection.stateUpdateHandler = { [weak self] state in
+            let update: StateUpdate
+            switch state {
+            case .ready: update = .ready
+            case .failed(let error): update = .failed(error.localizedDescription)
+            case .waiting(let error): update = .failed(error.localizedDescription)
+            case .cancelled: update = .cancelled
+            default: return
+            }
+            guard let self else { return }
+            Task { await self.handleState(update, generation: currentGeneration) }
+        }
+        connection = newConnection
+        newConnection.start(queue: queue)
+        return stream
+    }
+
+    public func send(_ message: IRCMessage) {
+        guard let connection else { return }
+        let currentGeneration = generation
+        connection.send(content: message.wireData, completion: .contentProcessed { [weak self] error in
+            guard let error, let self else { return }
+            let reason = error.localizedDescription
+            Task { await self.fail(reason, generation: currentGeneration) }
+        })
+    }
+
+    public func disconnect() {
+        close(reason: nil)
+    }
+
+    // MARK: - Private
+
+    private func handleState(_ update: StateUpdate, generation updateGeneration: Int) {
+        guard updateGeneration == generation else { return }
+        switch update {
+        case .ready:
+            continuation?.yield(.connected)
+            receiveNext(generation: updateGeneration)
+        case .failed(let reason):
+            close(reason: reason)
+        case .cancelled:
+            close(reason: nil)
+        }
+    }
+
+    private func fail(_ reason: String, generation failedGeneration: Int) {
+        guard failedGeneration == generation else { return }
+        close(reason: reason)
+    }
+
+    private func receiveNext(generation receiveGeneration: Int) {
+        connection?.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, isComplete, error in
+            let reason = error?.localizedDescription
+            guard let self else { return }
+            Task { await self.received(data, isComplete: isComplete, error: reason, generation: receiveGeneration) }
+        }
+    }
+
+    private func received(_ data: Data?, isComplete: Bool, error: String?, generation receiveGeneration: Int) {
+        guard receiveGeneration == generation else { return }
+        if let data, !data.isEmpty {
+            for line in lineBuffer.append(data) {
+                continuation?.yield(.line(line))
+            }
+        }
+        if let error {
+            close(reason: error)
+        } else if isComplete {
+            close(reason: "The server closed the connection.")
+        } else {
+            receiveNext(generation: receiveGeneration)
+        }
+    }
+
+    private func close(reason: String?) {
+        generation += 1
+        connection?.stateUpdateHandler = nil
+        connection?.cancel()
+        connection = nil
+        lineBuffer = IRCLineBuffer()
+        continuation?.yield(.disconnected(reason: reason))
+        continuation?.finish()
+        continuation = nil
+    }
+}

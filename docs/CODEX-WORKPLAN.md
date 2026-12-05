@@ -1,4 +1,4 @@
-# Codex work plan — Citron project setup
+# Codex work plan — Citron
 
 Prepared by Claude, 2 December 2026. Specs come from docs/PLAN.md and AGENTS.md. **The user verifies every batch in Xcode before the next one starts.**
 
@@ -51,3 +51,21 @@ Spec: PLAN.md §3 and §5. Decision (by Claude, replaces the "choose one" in Bat
 - Repo settings on GitHub: description "A native, open-source IRC client for macOS"; topics `irc`, `irc-client`, `macos`, `swift`, `swiftui`, `ircv3`; enable private vulnerability reporting.
 - Update the Status lines of 1a, 1b, 1c in this file in the same commit (or a follow-up).
 - User checks in Xcode: double-click `Citron.xcodeproj`, choose My Mac, Run. A window shows a "Libera.Chat" sidebar section with `#citron`, `#swift`, `#macdev`, and three sample messages from alice, bob and carol.
+
+### Batch 2 — SessionKit: connect to a real server (dev console)
+**Status:** In progress; local tests and Debug build pass.
+
+Spec: PLAN.md §3 (SessionKit) and §4 v0.1. Claude has already written all Swift code for this batch; your job is wiring, tests, build and commit. Files: `Citron.xcodeproj`, `.github/workflows/ci.yml` (only if needed), this file (status line). Code (read, don't redesign): `Packages/CitronKit/Package.swift`, `Packages/CitronKit/Sources/SessionKit/*.swift` (7 files), `Packages/CitronKit/Tests/SessionKitTests/*.swift` (2 files), `App/Citron/ConnectionModel.swift` (new), `App/Citron/ContentView.swift` (rewritten).
+- `Package.swift` now has a second library product `SessionKit` (depends on `IRCKit`, imports `Network`). Link product **`SessionKit`** to the `Citron` app target, next to `IRCKit`.
+- Add `App/Citron/ConnectionModel.swift` to the `Citron` target (the project lists files explicitly).
+- No entitlements change: the app is not sandboxed, so outgoing connections already work. Do **not** turn on App Sandbox.
+- Run `swift test --package-path Packages/CitronKit`. Expect **52 tests** (22 IRCKit + 30 SessionKit). If any fail or don't compile, report the full output; fix only a one-line obvious compile error (say exactly what you changed). Swift 6 strict-concurrency errors in `IRCConnection.swift` or `IRCSession.swift`: report them in full, don't restructure.
+- Build the app: `xcodebuild -project Citron.xcodeproj -scheme Citron -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build`. No new warnings.
+- Commit `Add SessionKit: TLS connection, CAP/SASL registration, reconnect` and push `main`. Confirm CI passes both jobs (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Sidebar shows "Libera.Chat → Server — Not connected". Click **Connect** (⚡ in the toolbar).
+  2. Green lines: "Connecting to irc.libera.chat:6697 (TLS) as citronNNNN…", "Connected.", a line listing IRCv3 capabilities, then "Registered as citronNNNN." followed by the server welcome and MOTD text. Status reads "Online as citronNNNN".
+  3. Type `/join #citron-test` and press Return: a blue "→ JOIN #citron-test" line, then the join, topic and names lines.
+  4. Type `PRIVMSG #citron-test :hello from Citron` → the message appears (echo-message).
+  5. Click **Disconnect** → "Disconnected." and the status returns to "Not connected".
+  6. Optional: while connected, turn Wi-Fi off for ~10 s and back on → a red "Disconnected … Retrying in 2s" line, then it reconnects by itself.

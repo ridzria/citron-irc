@@ -10,6 +10,8 @@
 		21362EB5D473B538AF811172 /* CitronApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B0B3E25B8984106FA39452 /* CitronApp.swift */; };
 		6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */ = {isa = PBXBuildFile; productRef = BCF06A7EA7338255D32CD428 /* IRCKit */; };
 		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
+		E1B2C3D4E5F60718293A4B5C /* ConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */; };
+		7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F9A0B1C2D3E4F5061728394 /* SessionKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -18,6 +20,7 @@
 		63E6FCB76935EB39222A5FEF /* CitronKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CitronKit; path = Packages/CitronKit; sourceTree = SOURCE_ROOT; };
 		A52007761CBBDA88E1870AFA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B1C7D272269B8FA4B568725E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionModel.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -27,6 +30,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */,
+				7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,6 +76,7 @@
 			children = (
 				13B0B3E25B8984106FA39452 /* CitronApp.swift */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
+				F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */,
 				A52007761CBBDA88E1870AFA /* Info.plist */,
 			);
 			path = Citron;
@@ -102,6 +107,7 @@
 			name = Citron;
 			packageProductDependencies = (
 				BCF06A7EA7338255D32CD428 /* IRCKit */,
+				8F9A0B1C2D3E4F5061728394 /* SessionKit */,
 			);
 			productName = Citron;
 			productReference = FDE14E9D891474FD717DE261 /* Citron.app */;
@@ -150,6 +156,7 @@
 			files = (
 				21362EB5D473B538AF811172 /* CitronApp.swift in Sources */,
 				DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */,
+				E1B2C3D4E5F60718293A4B5C /* ConnectionModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -358,6 +365,10 @@
 		BCF06A7EA7338255D32CD428 /* IRCKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = IRCKit;
+		};
+		8F9A0B1C2D3E4F5061728394 /* SessionKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SessionKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
