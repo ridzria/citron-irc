@@ -39,7 +39,11 @@ public struct ChatBuffer: Identifiable, Sendable, Hashable {
     public internal(set) var lines: [ChatLine] = []
     public internal(set) var topic: String?
     /// Keyed by case-folded nickname.
-    public internal(set) var members: [String: ChatMember] = [:]
+    public internal(set) var members: [String: ChatMember] = [:] {
+        didSet { membersVersion &+= 1 }
+    }
+    /// Changes whenever `members` changes, so views can skip re-sorting.
+    public private(set) var membersVersion = 0
     /// True while we are in the channel.
     public internal(set) var isJoined = false
     public internal(set) var unreadCount = 0

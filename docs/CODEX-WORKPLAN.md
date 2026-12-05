@@ -290,3 +290,17 @@ Steps
   5. Right-click a row → Join, Copy Channel Name, Copy Topic.
   6. Close the window and press ⌘L again → the list shows instantly with "downloaded … ago"; **Refresh** downloads again.
   7. Typing `/list` in the input box also opens the window. Rizon (⌘L with Rizon selected) gets its own window and list.
+
+### Batch 8a — Speed in busy channels, double-click to join
+**Status:** In progress; 133 package tests and Debug build pass.
+
+Found in Batch 8 testing: after joining `#linux` (2,371 members, constant joins/quits) the app got slow, and double-clicking a row in the Channel List didn't join. Causes: the member list was re-sorted and redrawn on every message; the Channel List window observed the whole server state, so every chat line re-filtered and re-sorted 6,539 channels; the Table's `primaryAction` didn't fire. Claude has changed:
+- `Packages/CitronKit/Sources/SessionKit/ChatModels.swift`: `ChatBuffer.membersVersion` (bumped whenever `members` changes). New test appended to `NetworkStateTests.swift`.
+- `App/Citron/ServerConnection.swift`: `sortedMembers(in:)` cached per `membersVersion`; separate `channelListProgress` updated every 200 channels.
+- `App/Citron/MemberListView.swift`: `Equatable` (redraws only when the members change); `App/Citron/ContentView.swift` uses it with `.equatable()`.
+- `App/Citron/ChannelList.swift`: uses `server.channelListProgress`; each cell double-click joins (`doubleClickToJoin`).
+Note: `Citron.xcodeproj/project.pbxproj` showed as modified before this batch (not by Claude — probably Xcode). Check the diff: commit it if it's harmless Xcode housekeeping, otherwise revert it, and say which in the handoff.
+- Run `swift test --package-path Packages/CitronKit`. Expect **133 tests**. Build Debug for My Mac. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Busy channels (thousands of members) no longer slow the app down (Batch 8a)" and "Double-click in the Channel List joins the channel (Batch 8a)".
+- Commit `Speed up busy channels; fix double-click to join` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): stay in `#linux` with the member list open → scrolling, typing and switching channels feel normal; with the Channel List window open at the same time the app stays responsive. Double-click a channel in the Channel List → joined and shown in the main window.

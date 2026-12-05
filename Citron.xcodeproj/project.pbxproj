@@ -9,20 +9,20 @@
 /* Begin PBXBuildFile section */
 		21362EB5D473B538AF811172 /* CitronApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B0B3E25B8984106FA39452 /* CitronApp.swift */; };
 		6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */ = {isa = PBXBuildFile; productRef = BCF06A7EA7338255D32CD428 /* IRCKit */; };
-		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
+		7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F9A0B1C2D3E4F5061728394 /* SessionKit */; };
 		A1B2C3D4E5F60718293A4B5C /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293A4B5C /* AppModel.swift */; };
-		A8B9C0D1E2F345A6B7C8D9E0 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */; };
-		A9C0D1E2F3A456B7C8D9E0F1 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D0E1F2A3B456B7C8D9E0F1 /* Keychain.swift */; };
 		A2B3C4D5E6F708192A3B4C5D /* BufferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A708192A3B4C5D /* BufferView.swift */; };
 		A3B4C5D6E7F8091A2B3C4D5E /* MemberListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C4D5E6F7A8091A2B3C4D5E /* MemberListView.swift */; };
 		A4B5C6D7E8F901A2B3C4D5E6 /* ServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C5D6E7F8A901A2B3C4D5E6 /* ServerSettings.swift */; };
 		A5B6C7D8E9F012A3B4C5D6E7 /* ServerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */; };
 		A6B7C8D9E0F123A4B5C6D7E8 /* ChatInputField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C7D8E9F0A123A4B5C6D7E8 /* ChatInputField.swift */; };
 		A7B8C9D0E1F234A5B6C7D8E9 /* CitronCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E0F1A234A5B6C7D8E9 /* CitronCommands.swift */; };
-		7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F9A0B1C2D3E4F5061728394 /* SessionKit */; };
+		A8B9C0D1E2F345A6B7C8D9E0 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */; };
+		A9C0D1E2F3A456B7C8D9E0F1 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9D0E1F2A3B456B7C8D9E0F1 /* Keychain.swift */; };
 		C1D2E3F4A5B60718293A4B5C /* MessageLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5C /* MessageLogView.swift */; };
 		C2D3E4F5A6B708192A3B4C5D /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E3F4A5B6C708192A3B4C5D /* Notifier.swift */; };
 		C3D4E5F6A7B8091A2B3C4D5E /* ChannelList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E4F5A6B7C8091A2B3C4D5E /* ChannelList.swift */; };
+		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,16 +30,16 @@
 		19FBE62ECE3ABE5C948EE2EB /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		63E6FCB76935EB39222A5FEF /* CitronKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CitronKit; path = Packages/CitronKit; sourceTree = SOURCE_ROOT; };
 		A52007761CBBDA88E1870AFA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		B1C7D272269B8FA4B568725E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A60718293A4B5C /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
-		B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
-		B9D0E1F2A3B456B7C8D9E0F1 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		B1C7D272269B8FA4B568725E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		B2C3D4E5F6A708192A3B4C5D /* BufferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferView.swift; sourceTree = "<group>"; };
 		B3C4D5E6F7A8091A2B3C4D5E /* MemberListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberListView.swift; sourceTree = "<group>"; };
 		B4C5D6E7F8A901A2B3C4D5E6 /* ServerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettings.swift; sourceTree = "<group>"; };
 		B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
 		B6C7D8E9F0A123A4B5C6D7E8 /* ChatInputField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputField.swift; sourceTree = "<group>"; };
 		B7C8D9E0F1A234A5B6C7D8E9 /* CitronCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitronCommands.swift; sourceTree = "<group>"; };
+		B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
+		B9D0E1F2A3B456B7C8D9E0F1 /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		D1E2F3A4B5C60718293A4B5C /* MessageLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageLogView.swift; sourceTree = "<group>"; };
 		D2E3F4A5B6C708192A3B4C5D /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		D3E4F5A6B7C8091A2B3C4D5E /* ChannelList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelList.swift; sourceTree = "<group>"; };
@@ -219,11 +219,11 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_TEAM = B78M48F543;
 				INFOPLIST_FILE = App/Citron/Info.plist;
-				MARKETING_VERSION = 0.0.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MARKETING_VERSION = 0.0.1;
 				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ridzria.citron;
 				SDKROOT = macosx;
@@ -367,11 +367,11 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				DEVELOPMENT_TEAM = B78M48F543;
 				INFOPLIST_FILE = App/Citron/Info.plist;
-				MARKETING_VERSION = 0.0.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				MARKETING_VERSION = 0.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.ridzria.citron;
 				SDKROOT = macosx;
 			};
@@ -408,13 +408,13 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		BCF06A7EA7338255D32CD428 /* IRCKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = IRCKit;
-		};
 		8F9A0B1C2D3E4F5061728394 /* SessionKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SessionKit;
+		};
+		BCF06A7EA7338255D32CD428 /* IRCKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = IRCKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

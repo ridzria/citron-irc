@@ -48,7 +48,12 @@ struct ContentView: View {
                         // remember show/hide changes made while in a channel.
                         set: { if buffer.kind == .channel { model.isShowingMembers = $0 } }
                     )) {
-                        MemberListView(members: server.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
+                        MemberListView(
+                            members: server.sortedMembers(in: buffer.id),
+                            version: buffer.membersVersion,
+                            isChannel: buffer.kind == .channel
+                        )
+                        .equatable()
                             .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
                     }
             } else {

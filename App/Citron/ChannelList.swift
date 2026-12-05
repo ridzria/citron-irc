@@ -75,7 +75,7 @@ struct ChannelListView: View {
                     .navigationTitle("Channel List — \(server.settings.displayName)")
                     .onAppear {
                         server.loadSavedChannelList()
-                        if server.channelListRows.isEmpty, server.isConnected, !server.state.channelListProgress.isLoading {
+                        if server.channelListRows.isEmpty, server.isConnected, !server.channelListProgress.isLoading {
                             server.requestChannelList()
                         }
                     }
@@ -99,7 +99,7 @@ struct ChannelListView: View {
                 Button(server.channelListRows.isEmpty ? "Download" : "Refresh") {
                     server.requestChannelList()
                 }
-                .disabled(!server.isConnected || server.state.channelListProgress.isLoading)
+                .disabled(!server.isConnected || server.channelListProgress.isLoading)
                 Button("Join") { join(selection, on: server) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(selection.isEmpty || !server.isConnected)
@@ -109,10 +109,12 @@ struct ChannelListView: View {
             Table(rows, selection: $selection, sortOrder: $sortOrder) {
                 TableColumn("Channel", value: \.name) { row in
                     Text(row.name).fontWeight(.medium)
+                        .doubleClickToJoin { join([row.name], on: server) }
                 }
                 .width(min: 120, ideal: 180)
                 TableColumn("Users", value: \.userCount) { row in
                     Text(row.userCount, format: .number).monospacedDigit()
+                        .doubleClickToJoin { join([row.name], on: server) }
                 }
                 .width(min: 50, ideal: 70, max: 90)
                 TableColumn("Topic", value: \.topic) { row in
@@ -120,6 +122,7 @@ struct ChannelListView: View {
                         .lineLimit(1)
                         .foregroundStyle(.secondary)
                         .help(row.topic)
+                        .doubleClickToJoin { join([row.name], on: server) }
                 }
             }
             .contextMenu(forSelectionType: String.self) { names in
@@ -133,7 +136,7 @@ struct ChannelListView: View {
                 join(names, on: server)
             }
             .overlay {
-                if rows.isEmpty, !server.state.channelListProgress.isLoading {
+                if rows.isEmpty, !server.channelListProgress.isLoading {
                     ContentUnavailableView(
                         server.channelListRows.isEmpty ? "No channel list yet" : "No matching channels",
                         systemImage: "magnifyingglass",
@@ -149,7 +152,7 @@ struct ChannelListView: View {
 
     @ViewBuilder
     private func status(_ server: ServerConnection) -> some View {
-        let progress = server.state.channelListProgress
+        let progress = server.channelListProgress
         if progress.isLoading {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
@@ -178,5 +181,15 @@ struct ChannelListView: View {
     private func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+}
+
+private extension View {
+    /// Double-click a cell to join. The table's own primary action didn't fire
+    /// reliably, so each cell also listens; single clicks still select rows.
+    func doubleClickToJoin(_ action: @escaping () -> Void) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture(count: 2).onEnded(action))
     }
 }

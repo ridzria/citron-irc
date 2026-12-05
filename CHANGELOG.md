@@ -35,6 +35,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Busy channels (thousands of members) no longer slow the app down (Batch 8a)
+- Double-click in the Channel List joins the channel (Batch 8a)
 - Member list stayed closed after visiting the server window (Batch 7)
 - Dock badge now shows unread mentions and private messages (Batch 6b)
 - Member list is hidden for the server window and private conversations (Batch 6b)

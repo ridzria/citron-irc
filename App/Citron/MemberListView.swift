@@ -2,9 +2,18 @@ import SwiftUI
 import SessionKit
 
 /// Channel members, operators first.
-struct MemberListView: View {
+struct MemberListView: View, Equatable {
     let members: [ChatMember]
+    /// `ChatBuffer.membersVersion`: the list is only redrawn when it changes.
+    let version: Int
     let isChannel: Bool
+
+    nonisolated static func == (lhs: MemberListView, rhs: MemberListView) -> Bool {
+        lhs.version == rhs.version
+            && lhs.isChannel == rhs.isChannel
+            && lhs.members.count == rhs.members.count
+            && lhs.members.first == rhs.members.first
+    }
 
     var body: some View {
         if isChannel {

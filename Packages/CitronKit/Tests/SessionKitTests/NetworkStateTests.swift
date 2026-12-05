@@ -327,3 +327,17 @@ struct ChannelListStateTests {
         #expect(state.lastChannelList.isEmpty)
     }
 }
+
+@Suite("Network state: member version")
+struct MemberVersionTests {
+    @Test func versionChangesOnlyWithMembers() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        state.apply(.message(try! IRCMessage(parsing: ":s 353 me = #c :@alice bob me")))
+        let version = state.buffer(id: "#c")?.membersVersion ?? 0
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :hello")))
+        #expect(state.buffer(id: "#c")?.membersVersion == version)
+        state.apply(.message(try! IRCMessage(parsing: ":carol!c@h JOIN #c")))
+        #expect(state.buffer(id: "#c")?.membersVersion != version)
+    }
+}

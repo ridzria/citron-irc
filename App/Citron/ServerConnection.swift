@@ -20,6 +20,9 @@ final class ServerConnection: Identifiable {
     /// The searchable channel list (from the last download or the saved copy).
     private(set) var channelListRows: [ChannelListRow] = []
     private(set) var channelListDate: Date?
+    /// Download progress for the Channel List window. Kept apart from `state`
+    /// (and updated every 200 channels) so chat traffic doesn't redraw that window.
+    private(set) var channelListProgress = ChannelListProgress()
 
     /// Called when settings change (to save the server list).
     @ObservationIgnored var onSettingsChange: ((ServerSettings) -> Void)?
@@ -34,6 +37,8 @@ final class ServerConnection: Identifiable {
     @ObservationIgnored private var pendingFocus: String?
     @ObservationIgnored private var restartAfterStop = false
     @ObservationIgnored private var savedChannelListLoaded = false
+    /// Sorted member lists per buffer, reused until the members change.
+    @ObservationIgnored private var memberCache: [String: (version: Int, members: [ChatMember])] = [:]
 
     init(settings: ServerSettings) {
         self.id = settings.id
@@ -64,6 +69,7 @@ final class ServerConnection: Identifiable {
         if connectedHost != config.host {
             let active = state.activeBufferID
             state = NetworkState(networkName: settings.displayName, nickname: config.nickname)
+            memberCache = [:]
             state.activeBufferID = active == nil ? nil : NetworkState.serverBufferID
             if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
             connectedHost = config.host
@@ -115,6 +121,18 @@ final class ServerConnection: Identifiable {
         } else {
             connect()
         }
+    }
+
+    /// Members of a channel, operators first. Sorting 2,000+ members on every
+    /// message made busy channels slow, so the result is cached per version.
+    func sortedMembers(in bufferID: String) -> [ChatMember] {
+        guard let buffer = state.buffer(id: bufferID) else { return [] }
+        if let cached = memberCache[bufferID], cached.version == buffer.membersVersion {
+            return cached.members
+        }
+        let members = state.sortedMembers(in: bufferID)
+        memberCache[bufferID] = (buffer.membersVersion, members)
+        return members
     }
 
     // MARK: - Channel list
@@ -188,6 +206,7 @@ final class ServerConnection: Identifiable {
             send([IRCMessage(command: "PART", params: [buffer.name])], noteIn: nil)
         }
         state.removeBuffer(id: buffer.id)
+        memberCache[buffer.id] = nil
         onFocusRequest?(NetworkState.serverBufferID, false)
     }
 
@@ -217,6 +236,12 @@ final class ServerConnection: Identifiable {
         let previousHighlight = state.lastHighlight?.sequence
         let previousLists = state.channelListProgress.completedCount
         state.apply(event)
+        let progress = state.channelListProgress
+        if progress.isLoading != channelListProgress.isLoading
+            || progress.completedCount != channelListProgress.completedCount
+            || progress.receivedCount - channelListProgress.receivedCount >= 200 {
+            channelListProgress = progress
+        }
         if state.channelListProgress.completedCount != previousLists {
             let saved = SavedChannelList(date: Date(), channels: state.lastChannelList)
             channelListRows = saved.channels.map(ChannelListRow.init)
