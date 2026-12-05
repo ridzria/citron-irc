@@ -12,6 +12,7 @@ Prepared by Claude, 2 December 2026. Specs come from docs/PLAN.md and AGENTS.md.
 > 5. Smallest change that meets the spec. No refactors, no renames, no new dependencies. Keep existing code style.
 > 6. Never commit `Config/Local.xcconfig`, certificates, tokens or `Citron.xcodeproj` user data (`xcuserdata/`). Never force-push to `main`.
 > 7. **Commit and push only when the batch says so.** When finished, reply with a short handoff: files changed, what the user should open and check in Xcode, and anything you could not do. Nothing else.
+> 8. **Changelog:** every batch that changes behaviour adds one line per change under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Fixed), in the same commit, ending with `(Batch N)`.
 
 ## Batch order (highest priority first)
 
@@ -183,3 +184,51 @@ Steps
   7. **Scrolling:** scroll up to read older lines while messages keep arriving → the view stays where you are; scroll back to the bottom → it follows new messages again.
   8. **Notifications:** switch to another app; from web.libera.chat mention your nick in a channel (or send a private message) → a macOS notification "nick in #channel (Libera.Chat)" and a red number on Citron's Dock icon. Click the notification → Citron comes forward on that conversation and the Dock number clears.
   9. **Rizon SASL lines:** reconnect Rizon with a (wrong) nickname password → only one red "SASL login failed" line, no duplicate grey ones.
+
+### Batch 6a — CHANGELOG.md
+**Status:** Done 2026-12-05. Commit `Add CHANGELOG.md` pushed to `main`.
+
+The repo has no changelog. Create `CHANGELOG.md` in the repo root with exactly this content (Keep a Changelog format; versions follow SemVer, first release will be v0.1.0), and link it from `README.md` (one line under "Status": "See [CHANGELOG.md](CHANGELOG.md) for what's new."). From now on rule 8 in "How Codex works" applies to every batch.
+
+```markdown
+# Changelog
+
+All notable changes to Citron are listed here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and Citron follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Message area built on NSTextView: select across lines, ⌘A / ⌘C, Find (⌘F, ⌘G, ⇧⌘G), clickable links, stays put while you read older lines (Batch 6)
+- mIRC formatting: bold, italic, underline, strikethrough, colours (16 classic + hex) (Batch 6)
+- Notifications for mentions and private messages, and an unread badge on the Dock icon (Batch 6)
+- Multiple servers in the sidebar with a LimeChat-style Server menu: Add, Copy, Delete, Server Properties (Batch 5)
+- Network presets for Libera.Chat, Rizon and OFTC (Batch 5)
+- Passwords stored in the macOS Keychain; SASL login with NickServ IDENTIFY fallback (Batch 5)
+- Connect automatically when Citron starts, per server (Batch 5)
+- mIRC-style commands: /op, /deop, /voice, /devoice, /kick, /kickban, /ban, /unban, /invite, /mode, /cycle, /ns, /cs, /ctcp, /clear, /close, /help (Batch 4)
+- Replies to CTCP VERSION, PING, TIME and CLIENTINFO, with flood protection (Batch 4)
+- ↑ / ↓ input history and Tab completion of nicknames and channels (Batch 4)
+- Server and Channel menus modelled on LimeChat (Batch 4)
+- Chat window: channels, private conversations, topic bar, member list, unread badges, highlights (Batch 3)
+- Commands: /join, /part, /msg, /query, /me, /notice, /nick, /topic, /whois, /away, /quit (Batch 3)
+- Instant reconnect when Wi-Fi returns or the Mac wakes; detects dead connections (Batch 3)
+- Server settings window, remembered between launches (Batch 3)
+- TLS connection, IRCv3 capability negotiation (14 capabilities), automatic reconnect with backoff (Batch 2)
+- IRC message parser with IRCv3 message tags and server-time (Batch 1)
+
+### Changed
+- Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
+- Error messages are in plain English instead of network error codes (Batch 3)
+
+### Fixed
+- Duplicate SASL lines in the server window (Batch 6)
+- Status dot stayed green while still connecting (Batch 5c)
+- Sidebar rows couldn't be selected with two servers connected (Batch 5a)
+- CTCP VERSION reported version 1.0 instead of 0.0.1 (Batch 5)
+- Save & Connect didn't switch to the joined channel, and changed settings weren't applied while connected (Batch 4)
+```
+
+- No build or tests needed (docs only).
+- Commit `Add CHANGELOG.md` and push `main`.

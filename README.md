@@ -8,6 +8,7 @@ Built with SwiftUI. Speaks modern IRCv3. Free, forever.</p>
 ---
 
 > **Status: early development.** Nothing to download yet. Star or watch the repo to follow along.
+> See [CHANGELOG.md](CHANGELOG.md) for what's new.
 
 ## Why Citron?
 

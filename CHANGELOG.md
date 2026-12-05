@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to Citron are listed here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and Citron follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Message area built on NSTextView: select across lines, ⌘A / ⌘C, Find (⌘F, ⌘G, ⇧⌘G), clickable links, stays put while you read older lines (Batch 6)
+- mIRC formatting: bold, italic, underline, strikethrough, colours (16 classic + hex) (Batch 6)
+- Notifications for mentions and private messages, and an unread badge on the Dock icon (Batch 6)
+- Multiple servers in the sidebar with a LimeChat-style Server menu: Add, Copy, Delete, Server Properties (Batch 5)
+- Network presets for Libera.Chat, Rizon and OFTC (Batch 5)
+- Passwords stored in the macOS Keychain; SASL login with NickServ IDENTIFY fallback (Batch 5)
+- Connect automatically when Citron starts, per server (Batch 5)
+- mIRC-style commands: /op, /deop, /voice, /devoice, /kick, /kickban, /ban, /unban, /invite, /mode, /cycle, /ns, /cs, /ctcp, /clear, /close, /help (Batch 4)
+- Replies to CTCP VERSION, PING, TIME and CLIENTINFO, with flood protection (Batch 4)
+- ↑ / ↓ input history and Tab completion of nicknames and channels (Batch 4)
+- Server and Channel menus modelled on LimeChat (Batch 4)
+- Chat window: channels, private conversations, topic bar, member list, unread badges, highlights (Batch 3)
+- Commands: /join, /part, /msg, /query, /me, /notice, /nick, /topic, /whois, /away, /quit (Batch 3)
+- Instant reconnect when Wi-Fi returns or the Mac wakes; detects dead connections (Batch 3)
+- Server settings window, remembered between launches (Batch 3)
+- TLS connection, IRCv3 capability negotiation (14 capabilities), automatic reconnect with backoff (Batch 2)
+- IRC message parser with IRCv3 message tags and server-time (Batch 1)
+
+### Changed
+- Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
+- Error messages are in plain English instead of network error codes (Batch 3)
+
+### Fixed
+- Duplicate SASL lines in the server window (Batch 6)
+- Status dot stayed green while still connecting (Batch 5c)
+- Sidebar rows couldn't be selected with two servers connected (Batch 5a)
+- CTCP VERSION reported version 1.0 instead of 0.0.1 (Batch 5)
+- Save & Connect didn't switch to the joined channel, and changed settings weren't applied while connected (Batch 4)
