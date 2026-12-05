@@ -87,4 +87,6 @@ public struct ChannelListProgress: Sendable, Equatable {
     public internal(set) var receivedCount = 0
     /// Goes up by one each time a list finishes; watch it to pick up `NetworkState.lastChannelList`.
     public internal(set) var completedCount = 0
+
+    public init() {}
 }

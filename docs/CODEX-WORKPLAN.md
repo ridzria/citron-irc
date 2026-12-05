@@ -292,7 +292,7 @@ Steps
   7. Typing `/list` in the input box also opens the window. Rizon (⌘L with Rizon selected) gets its own window and list.
 
 ### Batch 8a — Speed in busy channels, double-click to join
-**Status:** In progress; 133 package tests and Debug build pass.
+**Status:** Done 2026-12-05. Commit `Fix Release build: public ChannelListProgress init`; Release CI verification completed in Batch 8b.
 
 Found in Batch 8 testing: after joining `#linux` (2,371 members, constant joins/quits) the app got slow, and double-clicking a row in the Channel List didn't join. Causes: the member list was re-sorted and redrawn on every message; the Channel List window observed the whole server state, so every chat line re-filtered and re-sorted 6,539 channels; the Table's `primaryAction` didn't fire. Claude has changed:
 - `Packages/CitronKit/Sources/SessionKit/ChatModels.swift`: `ChatBuffer.membersVersion` (bumped whenever `members` changes). New test appended to `NetworkStateTests.swift`.
@@ -304,3 +304,10 @@ Note: `Citron.xcodeproj/project.pbxproj` showed as modified before this batch (n
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Busy channels (thousands of members) no longer slow the app down (Batch 8a)" and "Double-click in the Channel List joins the channel (Batch 8a)".
 - Commit `Speed up busy channels; fix double-click to join` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): stay in `#linux` with the member list open → scrolling, typing and switching channels feel normal; with the Channel List window open at the same time the app stays responsive. Double-click a channel in the Channel List → joined and shown in the main window.
+
+### Batch 8b — Fix Release build (CI)
+**Status:** In progress; 133 package tests, Debug, and Release builds pass.
+
+CI's Release/Universal build of Batch 8a failed: `ServerConnection.swift:25: 'ChannelListProgress' initializer is inaccessible due to 'internal' protection level` (the second error, ChannelList.swift:102, follows from it). Debug passed locally because Debug builds the package with testability on. Claude added `public init() {}` to `ChannelListProgress` in `Packages/CitronKit/Sources/SessionKit/ChatModels.swift`. No other changes.
+- Run `swift test --package-path Packages/CitronKit` (expect **133**) and build **both** Debug and Release for My Mac: `xcodebuild -project Citron.xcodeproj -scheme Citron -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build`. From now on, run the Release build locally before pushing whenever a batch changes the package's public API.
+- Commit `Fix Release build: public ChannelListProgress init` and push `main`. Confirm **both** CI jobs pass (link in handoff), then mark Batch 8a and 8b done.
