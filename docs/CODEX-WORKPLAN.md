@@ -245,7 +245,7 @@ Two fixes from Batch 6 testing. Claude has changed:
 - User checks in Xcode (⌘R): with Citron in the background, a mention or private message puts a red number on the Dock icon; opening that conversation clears it. Server window and private conversations show no member panel; channels still do.
 
 ### Batch 7 — "/" command helper, formatting keys, LimeChat right-click Server menu
-**Status:** In progress; 129 package tests and Debug build pass.
+**Status:** Done 2026-12-05. Commit `3a0d6ea`; CI run [47506482555](https://github.com/ridzria/citron-irc/actions/runs/47506482555) passed both jobs.
 
 Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
 - Package (no project change): new `Sources/SessionKit/CommandCatalog.swift` (every command with aliases, usage, summary); `InputParser.swift` (`helpLines` now built from the catalog, plus formatting-key help). New test file `Tests/SessionKitTests/CommandCatalogTests.swift`.
