@@ -402,7 +402,7 @@ Your part:
 - User checks in Xcode (⌘R): Settings → Export… a custom theme to the Desktop; in Finder (Get Info) its Kind is "Citron Theme"; Delete… it; Import… → the file is selectable and the theme comes back. Picking some other file (e.g. a .txt) shows "That file isn't a Citron theme".
 
 ### Batch 10 — Saved logs, search, restore on launch, remembered channels
-**Status:** In progress; 141 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `36f9a4a`; CI run [47524793791](https://github.com/ridzria/citron-irc/actions/runs/47524793791) passed both jobs.
 
 Spec: PLAN.md §9 Batch 10. Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
 - Package: new library **`LogKit`** (`Sources/LogKit/LogStore.swift`: SQLite via the system `SQLite3` module, `linkerSettings: [.linkedLibrary("sqlite3")]`, FTS5 search with a LIKE fallback) and `Tests/LogKitTests/LogStoreTests.swift`. `SessionKit`: `ChatLine.Kind` now has `String` raw values (stored in logs), `AppendedLine`, `NetworkState.drainAppendedLines()` and `restoreHistory(bufferName:isChannel:lines:)`; tests appended to `NetworkStateTests.swift`. Public API changed → build Release locally before pushing.
