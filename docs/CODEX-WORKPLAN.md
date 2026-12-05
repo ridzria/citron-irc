@@ -143,9 +143,20 @@ Bug (found in Batch 5 testing): with Libera.Chat and Rizon both in the sidebar, 
 - User checks in Xcode (⌘R): with both servers connected, click Libera's **Server** row → Libera server messages; click Rizon's **Server** row → Rizon server messages; click `#citron-test` under each server → the right server's channel (window subtitle names the server).
 
 ### Batch 5b — Channel icon in the sidebar
-**Status:** In progress; Debug build passes.
+**Status:** Done 2026-12-05. Commit `011a6f0`; CI run [47500150226](https://github.com/ridzria/citron-irc/actions/runs/47500150226) passed both jobs.
 
 The sidebar showed `# #citron` (a `number` icon plus the channel name, which already starts with `#`). The user chose SF Symbol `dot.radiowaves.left.and.right` for channel rows. Claude changed one line in `App/Citron/ContentView.swift` (`BufferRow.icon`). Server rows keep `server.rack`, private conversations keep `person`.
 - Build Debug for My Mac. No new warnings. (No test run needed; no package changes.)
-- Commit `Use radio-waves icon for channels in the sidebar` and push `main`. Confirm CI passes (link in handoff).
-- User checks in Xcode (⌘R): channel rows show the radio-waves icon followed by `#channel`; no double `#`.
+- Commit `Fix status dot timing; radio-waves icon for channels` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): Server → Connect → the dot is **orange** while connecting/signing in and turns **green** only when the subtitle says "Online as …". Channel rows show the radio-waves icon followed by `#channel`; no double `#`.
+
+### Batch 5c — Status dot: orange until signed in
+**Status:** Not started
+
+Bug (found in Batch 5 testing): the server's status dot went green the moment connecting started, so orange ("connecting") never showed. Claude has changed:
+- `App/Citron/ServerConnection.swift`: new `isOnline` (true from the server's 001 welcome until disconnect); `isConnected` now means "signed in" (`isRunning && isOnline`), so typing before sign-in gets the "Not connected" note instead of being sent early.
+- `App/Citron/CitronCommands.swift`: Server → Disconnect is also enabled while connecting/signing in.
+Note: these two files were edited while Batch 5b was running. If Batch 5b's commit already included them, just say so and mark this batch done.
+- Build Debug for My Mac. No new warnings.
+- Commit `Show orange status dot until signed in` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): Server → Connect → dot is **orange** while connecting/signing in, turns **green** when the subtitle says "Online as …". Server → Disconnect works while it is still orange.
