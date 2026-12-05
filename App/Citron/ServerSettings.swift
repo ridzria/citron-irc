@@ -39,8 +39,13 @@ struct ServerSettings: Codable, Equatable {
             nickname: nick,
             username: nick.lowercased(),
             realname: realname.isEmpty ? nick : realname,
-            autojoin: channelList
+            autojoin: channelList,
+            clientVersion: "Citron \(Self.appVersion)"
         )
+    }
+
+    static var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     }
 
     // MARK: - Storage

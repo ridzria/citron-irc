@@ -50,7 +50,7 @@ struct InputParserTests {
     }
 
     @Test func queryQuitAndRaw() {
-        #expect(InputParser.parse("/query Zoe", target: nil, isChannel: false) == .openQuery("Zoe"))
+        #expect(InputParser.parse("/query Zoe", target: nil, isChannel: false) == .openQuery("Zoe", messages: []))
         #expect(InputParser.parse("/quit", target: nil, isChannel: false) == .disconnect(reason: nil))
         #expect(InputParser.parse("/quit gone fishing", target: nil, isChannel: false) == .disconnect(reason: "gone fishing"))
         #expect(lines(InputParser.parse("/mode #c +m", target: nil, isChannel: false)) == ["MODE #c +m"])

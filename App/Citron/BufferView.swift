@@ -4,11 +4,9 @@ import SessionKit
 /// One conversation: topic, messages and the input box.
 struct BufferView: View {
     let buffer: ChatBuffer
-    let nickname: String
-    let onSubmit: (String) -> Void
+    let model: ChatModel
 
     @State private var input = ""
-    @FocusState private var inputFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,21 +35,26 @@ struct BufferView: View {
             }
             Divider()
             HStack(spacing: 8) {
-                Text(nickname)
+                Text(model.state.nickname)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(.secondary)
-                TextField(placeholder, text: $input)
-                    .textFieldStyle(.plain)
-                    .focused($inputFocused)
-                    .onSubmit {
-                        onSubmit(input)
+                ChatInputField(
+                    text: $input,
+                    placeholder: placeholder,
+                    onSubmit: {
+                        model.submit(input)
                         input = ""
-                    }
+                    },
+                    onHistory: { up, current in
+                        up ? model.historyPrevious(current: current) : model.historyNext()
+                    },
+                    onComplete: { current in model.complete(current) },
+                    onEdit: { model.inputChanged() }
+                )
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
-        .onAppear { inputFocused = true }
     }
 
     private var placeholder: String {

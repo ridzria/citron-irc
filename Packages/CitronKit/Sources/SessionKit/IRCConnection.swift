@@ -100,7 +100,7 @@ public actor IRCConnection {
             return "Couldn't find the server. Check the address and your internet connection."
         case .tls:
             return "The secure (TLS) connection failed. Check that the port supports TLS (usually 6697)."
-        @unknown default:
+        default: // .wifiAware and future cases
             return error.localizedDescription
         }
     }

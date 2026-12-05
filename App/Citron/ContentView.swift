@@ -4,9 +4,7 @@ import SessionKit
 /// Main window: buffers in the sidebar, the selected buffer in the middle,
 /// channel members in the inspector on the right.
 struct ContentView: View {
-    @State private var model = ChatModel()
-    @State private var showMembers = true
-    @State private var showSettings = false
+    @Bindable var model: ChatModel
 
     var body: some View {
         NavigationSplitView {
@@ -15,22 +13,28 @@ struct ContentView: View {
                     ForEach(model.state.sortedBuffers) { buffer in
                         BufferRow(buffer: buffer)
                             .tag(buffer.id as String?)
+                            .contextMenu {
+                                if buffer.kind != .server {
+                                    Button(buffer.kind == .channel ? "Leave and Close" : "Close") {
+                                        model.selectedBufferID = buffer.id
+                                        model.closeSelectedBuffer()
+                                    }
+                                }
+                            }
                     }
                 }
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 210)
         } detail: {
             if let buffer = model.selectedBuffer {
-                BufferView(buffer: buffer, nickname: model.state.nickname) { input in
-                    model.submit(input)
-                }
-                .id(buffer.id)
-                .navigationTitle(buffer.name)
-                .navigationSubtitle(model.status)
-                .inspector(isPresented: $showMembers) {
-                    MemberListView(members: model.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
-                        .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
-                }
+                BufferView(buffer: buffer, model: model)
+                    .id(buffer.id)
+                    .navigationTitle(buffer.name)
+                    .navigationSubtitle(model.status)
+                    .inspector(isPresented: $model.isShowingMembers) {
+                        MemberListView(members: model.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
+                            .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
+                    }
             } else {
                 ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
             }
@@ -38,34 +42,29 @@ struct ContentView: View {
         .toolbar {
             ToolbarItemGroup {
                 if model.isRunning {
-                    Button("Disconnect", systemImage: "bolt.slash") { model.disconnect() }
-                } else {
-                    Button("Connect", systemImage: "bolt") {
-                        if model.settings.isComplete {
-                            model.connect()
-                        } else {
-                            showSettings = true
-                        }
+                    Button(model.isReconnecting ? "Cancel Reconnecting" : "Disconnect", systemImage: "bolt.slash") {
+                        model.disconnect()
                     }
+                } else {
+                    Button("Connect", systemImage: "bolt") { model.connect() }
                 }
-                Button("Server Settings", systemImage: "gearshape") { showSettings = true }
-                Button("Members", systemImage: "person.2") { showMembers.toggle() }
+                Button("Server Properties", systemImage: "gearshape") { model.isShowingSettings = true }
+                Button("Members", systemImage: "person.2") { model.isShowingMembers.toggle() }
             }
         }
-        .sheet(isPresented: $showSettings) {
+        .sheet(isPresented: $model.isShowingSettings) {
             ServerSettingsView(settings: model.settings) { updated, connectNow in
-                model.settings = updated
-                showSettings = false
-                if connectNow, !model.isRunning {
-                    model.connect()
-                }
+                model.applySettings(updated, connectNow: connectNow)
             } onCancel: {
-                showSettings = false
+                model.isShowingSettings = false
             }
+        }
+        .sheet(item: $model.prompt) { prompt in
+            PromptView(prompt: prompt, model: model)
         }
         .onAppear {
             if !model.settings.isComplete {
-                showSettings = true
+                model.isShowingSettings = true
             }
         }
     }
@@ -98,6 +97,67 @@ private struct BufferRow: View {
     }
 }
 
-#Preview {
-    ContentView()
+/// One-field sheet for Nickname…, Join Channel… and Topic… (LimeChat style).
+private struct PromptView: View {
+    let prompt: ChatModel.Prompt
+    let model: ChatModel
+    @State private var text = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.headline)
+            TextField(placeholder, text: $text)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 320)
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { model.prompt = nil }
+                    .keyboardShortcut(.cancelAction)
+                Button(actionTitle, action: commit)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty && prompt != .topic)
+            }
+        }
+        .padding(20)
+        .onAppear {
+            switch prompt {
+            case .nickname: text = model.state.nickname
+            case .topic: text = model.selectedBuffer?.topic ?? ""
+            case .join: text = "#"
+            }
+        }
+    }
+
+    private var title: String {
+        switch prompt {
+        case .nickname: "Change Nickname"
+        case .join: "Join Channel"
+        case .topic: "Change Topic of \(model.selectedBuffer?.name ?? "")"
+        }
+    }
+
+    private var placeholder: String {
+        switch prompt {
+        case .nickname: "New nickname"
+        case .join: "#channel (several: #a,#b)"
+        case .topic: "New topic"
+        }
+    }
+
+    private var actionTitle: String {
+        switch prompt {
+        case .nickname: "Change"
+        case .join: "Join"
+        case .topic: "Set Topic"
+        }
+    }
+
+    private func commit() {
+        switch prompt {
+        case .nickname: model.changeNickname(to: text)
+        case .join: model.join(text)
+        case .topic: model.setTopic(text)
+        }
+        model.prompt = nil
+    }
 }

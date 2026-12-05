@@ -181,8 +181,31 @@ struct MessageStateTests {
         let line = state.buffer(id: "#citron")?.lines.last
         #expect(line?.isSelf == true)
         #expect(state.buffer(id: "#citron")?.unreadCount == 0)
+        state.openQuery("Zoe")
         state.apply(incoming(":me!m@h PRIVMSG Zoe :hi zoe"))
         #expect(state.buffer(id: "zoe")?.lines.last?.isSelf == true)
+    }
+
+    @Test func ownMessageWithoutQueryStaysInActiveWindow() {
+        var state = joinedState()
+        state.activeBufferID = "#citron"
+        state.apply(incoming(":me!m@h PRIVMSG Zoe :psst"))
+        #expect(state.buffer(id: "zoe") == nil)
+        #expect(state.buffer(id: "#citron")?.lines.last?.text == "→ *Zoe* psst")
+    }
+
+    @Test func clearAndRemove() {
+        var state = joinedState()
+        state.apply(incoming(":alice!a@h PRIVMSG #citron :one"))
+        state.clear(bufferID: "#citron")
+        #expect(state.buffer(id: "#citron")?.lines.isEmpty == true)
+        #expect(state.buffer(id: "#citron")?.unreadCount == 0)
+        state.activeBufferID = "#citron"
+        state.removeBuffer(id: "#citron")
+        #expect(state.buffer(id: "#citron") == nil)
+        #expect(state.activeBufferID == NetworkState.serverBufferID)
+        state.removeBuffer(id: NetworkState.serverBufferID)
+        #expect(state.buffers.count == 1)
     }
 
     @Test func sentIsShownOnlyWithoutEchoMessage() {

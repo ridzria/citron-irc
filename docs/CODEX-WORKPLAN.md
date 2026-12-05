@@ -90,3 +90,24 @@ Steps
   5. Unread: with another channel selected, messages arriving in `#citron-test` show a number badge in the sidebar (test with a second client, e.g. web.libera.chat).
   6. Turn Wi-Fi off ~10 s and back on: red "Disconnected: Connection lost (network unavailable). Reconnecting in 2s." line in the server window, then it reconnects **as soon as Wi-Fi returns** (no long wait) and rejoins `#citron-test` and `#citron-test2` if you were in it.
   7. Toolbar: **Disconnect** → "Not connected"; gear opens Server Settings; people icon hides/shows the member list. Quit and relaunch: settings are remembered.
+
+### Batch 4 — mIRC commands, ↑/↓ history, Tab completion, LimeChat menus, autojoin fixes
+**Status:** In progress; 108 tests and the Debug build pass.
+
+Spec: PLAN.md §4 v0.1; mIRC basic commands (https://www.mirc.com/help/html/basic_irc_commands.html); LimeChat Server/Channel menus. Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
+- Package (no project change): new `Sources/SessionKit/InputHistory.swift`, `NickCompleter.swift`; changed `InputParser.swift`, `SessionCore.swift` (CTCP replies), `NetworkState.swift`, `IRCServerConfig.swift` (`clientVersion`), `IRCConnection.swift` (`default:` replaces `@unknown default:`, fixes the `.wifiAware` warning from Batch 3). New test file `Tests/SessionKitTests/MircCommandTests.swift`; `InputParserTests.swift` and `NetworkStateTests.swift` updated.
+- App: new `App/Citron/ChatInputField.swift`, `CitronCommands.swift`; changed `CitronApp.swift` (now a single `Window` scene with `.commands`), `ChatModel.swift`, `ContentView.swift`, `BufferView.swift`, `ServerSettings.swift`.
+
+Steps
+- Add `ChatInputField.swift` and `CitronCommands.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **108 tests** (22 IRCKit + 86 SessionKit). Report failures in full; don't edit tests or logic. One-line obvious compile fixes only, and say exactly what you changed.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- Commit `Add mIRC commands, input history, Tab completion and Server/Channel menus` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. **Autojoin:** Server → Connect (or Save & Connect in Server Properties). After sign-in the window switches to `#citron-test` by itself.
+  2. **Settings change while connected:** open Server Properties (⌘U), change the channel list to `#citron-test #citron-test2`, Save & Connect → Citron reconnects and joins both.
+  3. **History:** type `hello`, `/me waves`, `test` (Return after each). Press ↑ three times → `test`, `/me waves`, `hello`; ↓ goes forward and finally back to what you had typed.
+  4. **Tab:** in `#citron-test` type the first 3 letters of your nick and press Tab → `YourNick: `. Type `/join #citron-t` + Tab → completes a channel name.
+  5. **mIRC commands** in `#citron-test` (you are `@` there): `/help` lists commands; `/topic Citron test` sets the topic; `/op YourNick` (server replies); `/kick nobody` → a red error line in the server window; `/msg NickServ help` → shows `→ *NickServ* help` in the current window without opening a new one; `/query NickServ` opens the conversation; from a second client (e.g. web.libera.chat) send `/ctcp YourNick version` → that client shows Citron's reply "Citron 0.0.1 (macOS)…" (Citron ignores CTCP from itself); `/clear` empties the window; `/close` on the NickServ window closes it.
+  6. **Menus:** menu bar has **Server** (Connect, Disconnect, Cancel Reconnecting, Nickname… ⌘N, Channel List, Server Properties… ⌘U) and **Channel** (Join Channel… ⌘J, Leave Channel, Topic…, Clear Window ⇧⌘K, Close Window, Show/Hide Members ⌥⌘M). Try ⌘N → change nickname; ⌘J → join a channel.
+  7. Right-click a channel or conversation in the sidebar → **Leave and Close** / **Close**.

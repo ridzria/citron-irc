@@ -64,6 +64,10 @@ public struct SessionCore: Sendable {
 
     private var pendingLS: [String] = []
     private var nicknameRetries = 0
+    private var lastCTCPReply: Date?
+
+    /// Minimum time between automatic CTCP replies (protects against CTCP floods).
+    static let ctcpReplyInterval: TimeInterval = 2
 
     public init(config: IRCServerConfig) {
         self.config = config
@@ -90,11 +94,16 @@ public struct SessionCore: Sendable {
     }
 
     /// Handles one message from the server.
-    public mutating func handle(_ message: IRCMessage) -> SessionOutput {
+    public mutating func handle(_ message: IRCMessage, now: Date = Date()) -> SessionOutput {
         var output = SessionOutput()
         switch message.command {
         case "PING":
             output.send.append(IRCMessage(command: "PONG", params: message.params))
+
+        case "PRIVMSG":
+            if let reply = ctcpReply(to: message, now: now) {
+                output.send.append(reply)
+            }
 
         case "CAP":
             handleCap(message, into: &output)
@@ -162,6 +171,43 @@ public struct SessionCore: Sendable {
             break
         }
         return output
+    }
+
+    // MARK: - CTCP
+
+    /// Answers CTCP VERSION, PING, TIME and CLIENTINFO like mIRC does.
+    /// ACTION is a normal message and gets no reply.
+    private mutating func ctcpReply(to message: IRCMessage, now: Date) -> IRCMessage? {
+        guard phase == .registered,
+              let sender = message.source?.nick,
+              sender.lowercased() != nickname.lowercased(),
+              message.params.count >= 2 else { return nil }
+        var text = message.params[message.params.count - 1]
+        guard text.hasPrefix("\u{1}") else { return nil }
+        text.removeFirst()
+        if text.hasSuffix("\u{1}") { text.removeLast() }
+        let parts = text.split(separator: " ", maxSplits: 1)
+        guard let verb = parts.first?.uppercased(), verb != "ACTION" else { return nil }
+        let argument = parts.count > 1 ? String(parts[1]) : ""
+
+        let payload: String
+        switch verb {
+        case "VERSION":
+            payload = "VERSION \(config.clientVersion) (macOS) — https://github.com/ridzria/citron-irc"
+        case "PING":
+            payload = argument.isEmpty ? "PING" : "PING \(argument)"
+        case "TIME":
+            payload = "TIME \(now.formatted(.dateTime.weekday().day().month().year().hour().minute().second().timeZone()))"
+        case "CLIENTINFO":
+            payload = "CLIENTINFO ACTION CLIENTINFO PING TIME VERSION"
+        default:
+            return nil
+        }
+        if let last = lastCTCPReply, now.timeIntervalSince(last) < Self.ctcpReplyInterval {
+            return nil
+        }
+        lastCTCPReply = now
+        return IRCMessage(command: "NOTICE", params: [sender, "\u{1}\(payload)\u{1}"])
     }
 
     // MARK: - Capability negotiation

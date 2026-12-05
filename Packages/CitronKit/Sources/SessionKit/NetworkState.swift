@@ -79,6 +79,23 @@ public struct NetworkState: Sendable {
         return buffers[index].id
     }
 
+    /// Removes all lines from a buffer.
+    public mutating func clear(bufferID: String?) {
+        guard let index = index(of: bufferID) else { return }
+        buffers[index].lines.removeAll()
+        buffers[index].unreadCount = 0
+        buffers[index].highlightCount = 0
+    }
+
+    /// Closes a channel or query window. The server window can't be closed.
+    public mutating func removeBuffer(id: String) {
+        guard id != Self.serverBufferID, let index = index(of: id) else { return }
+        buffers.remove(at: index)
+        if activeBufferID == id {
+            activeBufferID = Self.serverBufferID
+        }
+    }
+
     /// Adds a local note (help text, errors) to a buffer, or the server window.
     public mutating func appendNote(_ text: String, isError: Bool = false, bufferID: String?, at date: Date = Date()) {
         append(isError ? .error : .info, text, to: index(of: bufferID) ?? 0, date: date)
@@ -333,7 +350,13 @@ public struct NetworkState: Sendable {
         if isChannelName(channelName) {
             index = channelIndex(channelName, create: false) ?? 0
         } else if isSelf {
-            index = queryIndex(target, create: kind != .notice) ?? 0
+            guard let query = queryIndex(target, create: false) else {
+                // Like mIRC's /msg: no new window, show it where the user is.
+                let shown = kind == .action ? "* \(nickname) \(text)" : text
+                append(.info, "→ *\(target)* \(shown)", isSelf: true, to: self.index(of: activeBufferID) ?? 0, date: date)
+                return
+            }
+            index = query
         } else if let source, !fromServer, target != "*" {
             if kind == .notice {
                 // Notices from services (NickServ…) go to the server window
