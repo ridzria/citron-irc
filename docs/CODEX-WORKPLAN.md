@@ -365,7 +365,7 @@ Spec: PLAN.md v1.0 "themes"; user request for mIRC-style customisation and pre-b
   6. Quit and relaunch → the chosen theme and settings are kept.
 
 ### Batch 9b — Custom themes, whole-window theming, consistent nick colours
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `c37d5e4`; CI run [47521486283](https://github.com/ridzria/citron-irc/actions/runs/47521486283) passed both jobs.
 
 From Batch 9a testing: nickname colours in the member list didn't match the messages; topic bar and input box weren't themed. Plus custom themes (plan §9). Claude has changed (app only):
 - `App/Citron/Theme.swift`: custom themes in `AppearanceStore` (`customThemes`, saved under UserDefaults `themes.custom.v1`; duplicate, save, delete, import/export `.citrontheme` JSON, `previewStyle(for:)`), `Theme.fileType`, `Color.hexString`. Imports `UniformTypeIdentifiers`.
