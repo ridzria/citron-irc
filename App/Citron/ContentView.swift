@@ -15,9 +15,9 @@ struct ContentView: View {
                         // Row IDs include the server: every server has a "*" window
                         // and channels like #citron-test can exist on several servers.
                         ForEach(server.state.sortedBuffers.map { SidebarItem(serverID: server.id, buffer: $0) }) { item in
-                            BufferRow(buffer: item.buffer, server: server)
+                            BufferRow(item: item, isServerConnected: server.isConnected)
                                 .tag(item.id as BufferRef?)
-                                .contextMenu { rowMenu(buffer: item.buffer, server: server) }
+                                .contextMenu { rowMenu(item: item, server: server) }
                         }
                     } header: {
                         ServerHeader(server: server)
@@ -36,33 +36,38 @@ struct ContentView: View {
                 }
             }
         } detail: {
-            if let server = model.selectedServer, let buffer = model.selectedBuffer {
-                BufferView(
-                    ref: BufferRef(serverID: server.id, bufferID: buffer.id),
-                    buffer: buffer,
-                    nickname: server.state.nickname,
-                    model: model
-                )
+            Group {
+                if let server = model.selectedServer, let buffer = model.selectedBuffer {
+                    BufferView(
+                        ref: BufferRef(serverID: server.id, bufferID: buffer.id),
+                        buffer: buffer,
+                        nickname: server.state.nickname,
+                        model: model
+                    )
                     .id(BufferRef(serverID: server.id, bufferID: buffer.id))
                     .navigationTitle(buffer.kind == .server ? server.settings.displayName : buffer.name)
                     .navigationSubtitle("\(server.settings.displayName) — \(server.status)")
-                    // Members only make sense in channels.
-                    .inspector(isPresented: Binding(
-                        get: { model.isShowingMembers && buffer.kind == .channel },
-                        // Hiding it outside channels is not the user's choice: only
-                        // remember show/hide changes made while in a channel.
-                        set: { if buffer.kind == .channel { model.isShowingMembers = $0 } }
-                    )) {
-                        MemberListView(
-                            members: server.sortedMembers(in: buffer.id),
-                            version: buffer.membersVersion,
-                            isChannel: buffer.kind == .channel
-                        )
-                        .equatable()
-                            .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
-                    }
-            } else {
-                ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
+                } else {
+                    ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
+                }
+            }
+            // The member panel sits outside the per-channel view, so switching
+            // channels swaps its names instead of rebuilding it.
+            .inspector(isPresented: Binding(
+                get: { model.isShowingMembers && model.selectedBuffer?.kind == .channel },
+                // Hiding it outside channels is not the user's choice: only
+                // remember show/hide changes made while in a channel.
+                set: { if model.selectedBuffer?.kind == .channel { model.isShowingMembers = $0 } }
+            )) {
+                if let server = model.selectedServer, let buffer = model.selectedBuffer, buffer.kind == .channel {
+                    MemberListView(
+                        members: server.sortedMembers(in: buffer.id),
+                        version: buffer.membersVersion,
+                        bufferKey: BufferRef(serverID: server.id, bufferID: buffer.id)
+                    )
+                    .equatable()
+                    .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
+                }
             }
         }
         .toolbar {
@@ -116,12 +121,12 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func rowMenu(buffer: ChatBuffer, server: ServerConnection) -> some View {
-        if buffer.kind == .server {
+    private func rowMenu(item: SidebarItem, server: ServerConnection) -> some View {
+        if item.kind == .server {
             ServerMenu(server: server, model: model)
         } else {
-            Button(buffer.kind == .channel ? "Leave and Close" : "Close") {
-                server.close(bufferID: buffer.id)
+            Button(item.kind == .channel ? "Leave and Close" : "Close") {
+                server.close(bufferID: item.bufferID)
             }
         }
     }
@@ -163,10 +168,26 @@ private struct ServerMenu: View {
 }
 
 /// A sidebar row: one window of one server, identified by both.
-private struct SidebarItem: Identifiable {
+/// Only what the row shows, so rows don't carry (and compare) whole logs.
+private struct SidebarItem: Identifiable, Equatable {
     let serverID: UUID
-    let buffer: ChatBuffer
-    var id: BufferRef { BufferRef(serverID: serverID, bufferID: buffer.id) }
+    let bufferID: String
+    let name: String
+    let kind: ChatBuffer.Kind
+    let unreadCount: Int
+    let highlightCount: Int
+    let isJoined: Bool
+    var id: BufferRef { BufferRef(serverID: serverID, bufferID: bufferID) }
+
+    init(serverID: UUID, buffer: ChatBuffer) {
+        self.serverID = serverID
+        bufferID = buffer.id
+        name = buffer.name
+        kind = buffer.kind
+        unreadCount = buffer.unreadCount
+        highlightCount = buffer.highlightCount
+        isJoined = buffer.isJoined
+    }
 }
 
 /// Section header: server name with a status dot.
@@ -191,26 +212,22 @@ private struct ServerHeader: View {
 }
 
 private struct BufferRow: View {
-    let buffer: ChatBuffer
-    let server: ServerConnection
+    let item: SidebarItem
+    let isServerConnected: Bool
 
     var body: some View {
         Label {
-            Text(title)
+            Text(item.kind == .server ? "Server" : item.name)
                 .foregroundStyle(isInactive ? .secondary : .primary)
-                .fontWeight(buffer.highlightCount > 0 ? .semibold : .regular)
+                .fontWeight(item.highlightCount > 0 ? .semibold : .regular)
         } icon: {
             Image(systemName: icon)
         }
-        .badge(buffer.unreadCount)
-    }
-
-    private var title: String {
-        buffer.kind == .server ? "Server" : buffer.name
+        .badge(item.unreadCount)
     }
 
     private var icon: String {
-        switch buffer.kind {
+        switch item.kind {
         case .server: "server.rack"
         case .channel: "dot.radiowaves.left.and.right"
         case .query: "person"
@@ -218,9 +235,9 @@ private struct BufferRow: View {
     }
 
     private var isInactive: Bool {
-        switch buffer.kind {
-        case .server: !server.isConnected
-        case .channel: !buffer.isJoined
+        switch item.kind {
+        case .server: !isServerConnected
+        case .channel: !item.isJoined
         case .query: false
         }
     }

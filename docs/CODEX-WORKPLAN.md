@@ -322,3 +322,14 @@ Found in Batch 8a testing: switching to `#linux` freezes briefly every time. Cau
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)" and "Hostmasks in join/quit lines are no longer shown as email links (Batch 8c)".
 - Commit `Keep formatted logs per channel for fast switching` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): click back and forth between `#linux` and `#citron` several times → after the first visit, switching is immediate; new `#linux` lines that arrived while away are there; scroll, select, ⌘F still work; join lines show `user@host` as plain text.
+
+### Batch 8d — Member list on NSTableView; no rebuild on channel switch
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+Found in Batch 8c testing (screen recording): switching to or from `#linux` (2,371 members) lags 1–2 s — the sidebar selection moves at once but the main area keeps showing the previous window. Cause: the member panel was inside the per-channel view (`.id(buffer)`), so every switch tore down and rebuilt a SwiftUI `List` of 2,371 rows. Claude has changed (app only):
+- `App/Citron/MemberListView.swift`: rewritten on an `NSTableView` (`MemberTableView`, cell reuse; only visible rows are created; `reloadData` only when members or channel change).
+- `App/Citron/ContentView.swift`: `.inspector` moved from `BufferView` to the detail column (outside `.id`), so switching channels swaps the names instead of rebuilding the panel; sidebar rows now get a small `SidebarItem` (name, kind, counts) instead of the whole `ChatBuffer`.
+- Build **Debug and Release** for My Mac. Run `swift test` (expect 133). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)".
+- Commit `Use NSTableView for members; keep member panel across channel switches` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): click quickly between `#linux`, `#citron` and the Server rows — the main area changes at the same moment as the sidebar highlight. The member panel shows "2,371 members" for `#linux` and scrolls smoothly; operators (`@`) at the top. Show/Hide Members (⌥⌘M) still works and still stays open after visiting the server window.

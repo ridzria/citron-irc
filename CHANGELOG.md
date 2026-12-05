@@ -35,6 +35,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)
 - Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)
 - Hostmasks in join/quit lines are no longer shown as email links (Batch 8c)
 - Busy channels (thousands of members) no longer slow the app down (Batch 8a)
