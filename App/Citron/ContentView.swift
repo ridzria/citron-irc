@@ -11,10 +11,12 @@ struct ContentView: View {
             List(selection: $model.selection) {
                 ForEach(model.servers) { server in
                     Section {
-                        ForEach(server.state.sortedBuffers) { buffer in
-                            BufferRow(buffer: buffer, server: server)
-                                .tag(BufferRef(serverID: server.id, bufferID: buffer.id) as BufferRef?)
-                                .contextMenu { rowMenu(buffer: buffer, server: server) }
+                        // Row IDs include the server: every server has a "*" window
+                        // and channels like #citron-test can exist on several servers.
+                        ForEach(server.state.sortedBuffers.map { SidebarItem(serverID: server.id, buffer: $0) }) { item in
+                            BufferRow(buffer: item.buffer, server: server)
+                                .tag(item.id as BufferRef?)
+                                .contextMenu { rowMenu(buffer: item.buffer, server: server) }
                         }
                     } header: {
                         ServerHeader(server: server)
@@ -110,6 +112,13 @@ struct ContentView: View {
             }
         }
     }
+}
+
+/// A sidebar row: one window of one server, identified by both.
+private struct SidebarItem: Identifiable {
+    let serverID: UUID
+    let buffer: ChatBuffer
+    var id: BufferRef { BufferRef(serverID: serverID, bufferID: buffer.id) }
 }
 
 /// Section header: server name with a status dot.

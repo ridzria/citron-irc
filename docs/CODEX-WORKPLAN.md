@@ -133,3 +133,11 @@ Steps
   5. **SASL (Libera, if registered):** same on Libera with "Log in with SASL" on → server window shows "Logged in as …" before joining.
   6. **Auto-connect:** tick "Connect when Citron starts" for both, quit (⌘Q) and relaunch → both connect by themselves.
   7. **Copy / Delete:** Server → Copy Server → a "… copy" section appears with its properties open; Cancel, then Server → Delete Server… on the copy → confirmation → it disappears (and its Keychain items).
+
+### Batch 5a — Fix: server windows can't be selected with two servers
+**Status:** In progress; 113 tests and the Debug build pass.
+
+Bug (found in Batch 5 testing): with Libera.Chat and Rizon both in the sidebar, clicking a "Server" row does nothing. Cause: sidebar rows used the buffer ID as their identity, and every server has a `*` server window (and both had `#citron-test`), so the list had duplicate row IDs. Claude has fixed `App/Citron/ContentView.swift` (new private `SidebarItem` whose ID is server + buffer). No other files changed.
+- Run `swift test --package-path Packages/CitronKit` (expect 113) and build Debug for My Mac. No new warnings.
+- Commit `Fix sidebar selection with several servers` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): with both servers connected, click Libera's **Server** row → Libera server messages; click Rizon's **Server** row → Rizon server messages; click `#citron-test` under each server → the right server's channel (window subtitle names the server).
