@@ -113,7 +113,7 @@ Steps
   7. Right-click a channel or conversation in the sidebar → **Leave and Close** / **Close**.
 
 ### Batch 5 — Multiple servers (LimeChat server list), Keychain passwords, NickServ/SASL login
-**Status:** In progress; 113 tests and the Debug build pass.
+**Status:** Done 2026-12-05. Commit `a63ffb7`; CI run `47498594096` passed both jobs.
 
 Spec: PLAN.md §4 v0.1/v0.2 (multi-network, SASL, Keychain); LimeChat Server menu (Add Server…, Copy Server, Delete Server…, Server Properties…). Claude has written all Swift code; your job is project wiring, version fix, tests, build and commit. Code (read, don't redesign):
 - Package (no project change): `IRCServerConfig.swift` (`nickServPassword`), `SessionCore.swift` (IDENTIFY after 001 unless SASL succeeded). New test file `Tests/SessionKitTests/NickServIdentifyTests.swift`.
