@@ -1,38 +1,44 @@
 import SwiftUI
 import SessionKit
 
-/// Main window: buffers in the sidebar, the selected buffer in the middle,
-/// channel members in the inspector on the right.
+/// Main window: every server and its windows in the sidebar, the selected
+/// window in the middle, channel members in the inspector on the right.
 struct ContentView: View {
-    @Bindable var model: ChatModel
+    @Bindable var model: AppModel
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $model.selectedBufferID) {
-                Section(model.state.networkName) {
-                    ForEach(model.state.sortedBuffers) { buffer in
-                        BufferRow(buffer: buffer)
-                            .tag(buffer.id as String?)
-                            .contextMenu {
-                                if buffer.kind != .server {
-                                    Button(buffer.kind == .channel ? "Leave and Close" : "Close") {
-                                        model.selectedBufferID = buffer.id
-                                        model.closeSelectedBuffer()
-                                    }
-                                }
-                            }
+            List(selection: $model.selection) {
+                ForEach(model.servers) { server in
+                    Section {
+                        ForEach(server.state.sortedBuffers) { buffer in
+                            BufferRow(buffer: buffer, server: server)
+                                .tag(BufferRef(serverID: server.id, bufferID: buffer.id) as BufferRef?)
+                                .contextMenu { rowMenu(buffer: buffer, server: server) }
+                        }
+                    } header: {
+                        ServerHeader(server: server)
                     }
                 }
             }
-            .navigationSplitViewColumnWidth(min: 170, ideal: 210)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 220)
+            .overlay {
+                if model.servers.isEmpty {
+                    ContentUnavailableView {
+                        Label("No servers", systemImage: "server.rack")
+                    } actions: {
+                        Button("Add Server…") { model.addServer() }
+                    }
+                }
+            }
         } detail: {
-            if let buffer = model.selectedBuffer {
-                BufferView(buffer: buffer, model: model)
-                    .id(buffer.id)
-                    .navigationTitle(buffer.name)
-                    .navigationSubtitle(model.status)
+            if let server = model.selectedServer, let buffer = model.selectedBuffer {
+                BufferView(buffer: buffer, nickname: server.state.nickname, model: model)
+                    .id(BufferRef(serverID: server.id, bufferID: buffer.id))
+                    .navigationTitle(buffer.kind == .server ? server.settings.displayName : buffer.name)
+                    .navigationSubtitle("\(server.settings.displayName) — \(server.status)")
                     .inspector(isPresented: $model.isShowingMembers) {
-                        MemberListView(members: model.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
+                        MemberListView(members: server.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
                             .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
                     }
             } else {
@@ -41,47 +47,109 @@ struct ContentView: View {
         }
         .toolbar {
             ToolbarItemGroup {
-                if model.isRunning {
-                    Button(model.isReconnecting ? "Cancel Reconnecting" : "Disconnect", systemImage: "bolt.slash") {
-                        model.disconnect()
+                if let server = model.selectedServer {
+                    if server.isRunning {
+                        Button(server.isReconnecting ? "Cancel Reconnecting" : "Disconnect", systemImage: "bolt.slash") {
+                            model.disconnectSelected()
+                        }
+                    } else {
+                        Button("Connect", systemImage: "bolt") { model.connectSelected() }
                     }
-                } else {
-                    Button("Connect", systemImage: "bolt") { model.connect() }
                 }
-                Button("Server Properties", systemImage: "gearshape") { model.isShowingSettings = true }
+                Button("Server Properties", systemImage: "gearshape") { model.editSelectedServer() }
+                    .disabled(model.selectedServer == nil)
                 Button("Members", systemImage: "person.2") { model.isShowingMembers.toggle() }
             }
         }
-        .sheet(isPresented: $model.isShowingSettings) {
-            ServerSettingsView(settings: model.settings) { updated, connectNow in
-                model.applySettings(updated, connectNow: connectNow)
+        .sheet(item: $model.editor) { editor in
+            ServerSettingsView(editor: editor) { settings, serverPassword, nicknamePassword, connectNow in
+                model.saveEditor(settings, serverPassword: serverPassword, nicknamePassword: nicknamePassword, connectNow: connectNow)
             } onCancel: {
-                model.isShowingSettings = false
+                model.editor = nil
             }
         }
         .sheet(item: $model.prompt) { prompt in
             PromptView(prompt: prompt, model: model)
         }
-        .onAppear {
-            if !model.settings.isComplete {
-                model.isShowingSettings = true
+        .confirmationDialog(
+            "Delete \(model.serverPendingDeletion?.settings.displayName ?? "server")?",
+            isPresented: Binding(
+                get: { model.serverPendingDeletion != nil },
+                set: { if !$0 { model.serverPendingDeletion = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Server", role: .destructive) {
+                if let server = model.serverPendingDeletion {
+                    model.deleteServer(server)
+                }
+            }
+        } message: {
+            Text("This removes the server, its windows and its saved passwords. You can't undo this.")
+        }
+    }
+
+    @ViewBuilder
+    private func rowMenu(buffer: ChatBuffer, server: ServerConnection) -> some View {
+        if buffer.kind == .server {
+            if server.isRunning {
+                Button("Disconnect") { server.disconnect() }
+            } else {
+                Button("Connect") {
+                    model.selection = BufferRef(serverID: server.id, bufferID: buffer.id)
+                    model.connectSelected()
+                }
+            }
+            Button("Server Properties…") {
+                model.selection = BufferRef(serverID: server.id, bufferID: buffer.id)
+                model.editSelectedServer()
+            }
+        } else {
+            Button(buffer.kind == .channel ? "Leave and Close" : "Close") {
+                server.close(bufferID: buffer.id)
             }
         }
     }
 }
 
+/// Section header: server name with a status dot.
+private struct ServerHeader: View {
+    let server: ServerConnection
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(server.settings.displayName)
+        }
+        .help(server.status)
+    }
+
+    private var color: Color {
+        if server.isConnected { return .green }
+        if server.isRunning { return .orange }
+        return .secondary.opacity(0.5)
+    }
+}
+
 private struct BufferRow: View {
     let buffer: ChatBuffer
+    let server: ServerConnection
 
     var body: some View {
         Label {
-            Text(buffer.name)
+            Text(title)
                 .foregroundStyle(isInactive ? .secondary : .primary)
                 .fontWeight(buffer.highlightCount > 0 ? .semibold : .regular)
         } icon: {
             Image(systemName: icon)
         }
         .badge(buffer.unreadCount)
+    }
+
+    private var title: String {
+        buffer.kind == .server ? "Server" : buffer.name
     }
 
     private var icon: String {
@@ -93,14 +161,18 @@ private struct BufferRow: View {
     }
 
     private var isInactive: Bool {
-        buffer.kind == .channel && !buffer.isJoined
+        switch buffer.kind {
+        case .server: !server.isConnected
+        case .channel: !buffer.isJoined
+        case .query: false
+        }
     }
 }
 
 /// One-field sheet for Nickname…, Join Channel… and Topic… (LimeChat style).
 private struct PromptView: View {
-    let prompt: ChatModel.Prompt
-    let model: ChatModel
+    let prompt: AppModel.Prompt
+    let model: AppModel
     @State private var text = ""
 
     var body: some View {
@@ -121,7 +193,7 @@ private struct PromptView: View {
         .padding(20)
         .onAppear {
             switch prompt {
-            case .nickname: text = model.state.nickname
+            case .nickname: text = model.selectedServer?.state.nickname ?? ""
             case .topic: text = model.selectedBuffer?.topic ?? ""
             case .join: text = "#"
             }
@@ -129,10 +201,11 @@ private struct PromptView: View {
     }
 
     private var title: String {
+        let server = model.selectedServer?.settings.displayName ?? ""
         switch prompt {
-        case .nickname: "Change Nickname"
-        case .join: "Join Channel"
-        case .topic: "Change Topic of \(model.selectedBuffer?.name ?? "")"
+        case .nickname: return "Change Nickname on \(server)"
+        case .join: return "Join Channel on \(server)"
+        case .topic: return "Change Topic of \(model.selectedBuffer?.name ?? "")"
         }
     }
 

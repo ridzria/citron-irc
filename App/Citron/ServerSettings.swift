@@ -1,19 +1,44 @@
 import Foundation
 import SessionKit
 
-/// Connection settings, saved in UserDefaults. No passwords here: SASL and
-/// server passwords arrive with Keychain storage in a later batch.
-struct ServerSettings: Codable, Equatable {
+/// One server in the server list. Saved in UserDefaults; passwords are kept
+/// separately in the Keychain (see `Keychain`), never in this struct.
+struct ServerSettings: Codable, Equatable, Identifiable {
+    var id = UUID()
+    /// Name shown in the sidebar, e.g. "Rizon".
+    var name = "Libera.Chat"
     var host = "irc.libera.chat"
     var port: UInt16 = 6697
     var useTLS = true
     var nickname = ""
     var realname = "Citron user"
     /// Channels to join on connect, separated by spaces or commas.
-    var channels = "#citron-test"
+    var channels = ""
+    /// Log in with SASL when the server supports it (otherwise NickServ IDENTIFY).
+    var useSASL = true
+    /// Connect when Citron starts.
+    var autoConnect = false
+
+    init() {}
+
+    // MARK: - Presets (Server → Add Server…)
+
+    static let libera = ServerSettings(name: "Libera.Chat", host: "irc.libera.chat")
+    static let rizon = ServerSettings(name: "Rizon", host: "irc.rizon.net")
+    static let oftc = ServerSettings(name: "OFTC", host: "irc.oftc.net")
+    static let custom = ServerSettings(name: "", host: "")
+    static let presets: [ServerSettings] = [.libera, .rizon, .oftc, .custom]
+
+    private init(name: String, host: String) {
+        self.name = name
+        self.host = host
+    }
+
+    // MARK: - Derived
 
     var displayName: String {
-        host.lowercased() == "irc.libera.chat" ? "Libera.Chat" : host
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? host : trimmed
     }
 
     var isComplete: Bool {
@@ -30,8 +55,18 @@ struct ServerSettings: Codable, Equatable {
             }
     }
 
-    func makeConfig() -> IRCServerConfig {
+    /// A copy with a new identity, for Server → Copy Server.
+    func duplicated() -> ServerSettings {
+        var copy = self
+        copy.id = UUID()
+        copy.name = "\(displayName) copy"
+        copy.autoConnect = false
+        return copy
+    }
+
+    func makeConfig(serverPassword: String?, nicknamePassword: String?) -> IRCServerConfig {
         let nick = nickname.trimmingCharacters(in: .whitespaces)
+        let password = nicknamePassword.flatMap { $0.isEmpty ? nil : $0 }
         return IRCServerConfig(
             host: host.trimmingCharacters(in: .whitespaces),
             port: port,
@@ -39,6 +74,9 @@ struct ServerSettings: Codable, Equatable {
             nickname: nick,
             username: nick.lowercased(),
             realname: realname.isEmpty ? nick : realname,
+            serverPassword: serverPassword.flatMap { $0.isEmpty ? nil : $0 },
+            sasl: useSASL ? password.map { SASLCredentials(account: nick, password: $0) } : nil,
+            nickServPassword: password,
             autojoin: channelList,
             clientVersion: "Citron \(Self.appVersion)"
         )
@@ -48,21 +86,58 @@ struct ServerSettings: Codable, Equatable {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
     }
 
-    // MARK: - Storage
+    // MARK: - Keychain account names
 
-    private static let defaultsKey = "serverSettings.v1"
+    var serverPasswordKey: String { "\(id.uuidString).server-password" }
+    var nicknamePasswordKey: String { "\(id.uuidString).nickname-password" }
 
-    static func load() -> ServerSettings {
-        guard let data = UserDefaults.standard.data(forKey: defaultsKey),
-              let settings = try? JSONDecoder().decode(ServerSettings.self, from: data) else {
-            return ServerSettings()
-        }
-        return settings
+    // MARK: - Codable (tolerates settings saved by older versions)
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, host, port, useTLS, nickname, realname, channels, useSASL, autoConnect
     }
 
-    func save() {
-        if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: Self.defaultsKey)
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = ServerSettings()
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        host = try container.decodeIfPresent(String.self, forKey: .host) ?? defaults.host
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+            ?? (host.lowercased() == "irc.libera.chat" ? "Libera.Chat" : host)
+        port = try container.decodeIfPresent(UInt16.self, forKey: .port) ?? defaults.port
+        useTLS = try container.decodeIfPresent(Bool.self, forKey: .useTLS) ?? defaults.useTLS
+        nickname = try container.decodeIfPresent(String.self, forKey: .nickname) ?? ""
+        realname = try container.decodeIfPresent(String.self, forKey: .realname) ?? defaults.realname
+        channels = try container.decodeIfPresent(String.self, forKey: .channels) ?? ""
+        useSASL = try container.decodeIfPresent(Bool.self, forKey: .useSASL) ?? true
+        autoConnect = try container.decodeIfPresent(Bool.self, forKey: .autoConnect) ?? false
+    }
+}
+
+/// The saved server list.
+enum ServerStore {
+    private static let key = "servers.v1"
+    /// Batch 3–4 stored a single server here.
+    private static let legacyKey = "serverSettings.v1"
+
+    static func load() -> [ServerSettings] {
+        let defaults = UserDefaults.standard
+        if let data = defaults.data(forKey: key),
+           let servers = try? JSONDecoder().decode([ServerSettings].self, from: data) {
+            return servers
+        }
+        if let data = defaults.data(forKey: legacyKey),
+           let server = try? JSONDecoder().decode(ServerSettings.self, from: data) {
+            let migrated = [server]
+            save(migrated)
+            return migrated
+        }
+        return []
+    }
+
+    static func save(_ servers: [ServerSettings]) {
+        if let data = try? JSONEncoder().encode(servers) {
+            UserDefaults.standard.set(data, forKey: key)
         }
     }
 }

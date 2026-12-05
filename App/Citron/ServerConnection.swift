@@ -1,0 +1,244 @@
+import Foundation
+import Observation
+import IRCKit
+import SessionKit
+
+/// One server in the list: its settings, live session and chat state.
+@MainActor
+@Observable
+final class ServerConnection: Identifiable {
+    let id: UUID
+    private(set) var settings: ServerSettings
+    private(set) var state: NetworkState
+    private(set) var status = "Not connected"
+    private(set) var isRunning = false
+    /// True while waiting to reconnect (enables "Cancel Reconnecting").
+    private(set) var isReconnecting = false
+
+    /// Called when settings change (to save the server list).
+    @ObservationIgnored var onSettingsChange: ((ServerSettings) -> Void)?
+    /// Asks the app to show a buffer. `onlyFromServerWindow`: only if the user
+    /// is looking at this server's server window (used for automatic joins).
+    @ObservationIgnored var onFocusRequest: ((_ bufferID: String, _ onlyFromServerWindow: Bool) -> Void)?
+
+    @ObservationIgnored private var session: IRCSession?
+    @ObservationIgnored private var connectedHost: String?
+    @ObservationIgnored private var pendingFocus: String?
+    @ObservationIgnored private var restartAfterStop = false
+
+    init(settings: ServerSettings) {
+        self.id = settings.id
+        self.settings = settings
+        var state = NetworkState(networkName: settings.displayName, nickname: settings.nickname)
+        state.activeBufferID = nil
+        self.state = state
+    }
+
+    var isConnected: Bool { isRunning && !isReconnecting }
+
+    /// Which buffer the user is looking at in this server (nil if another server).
+    func setActiveBuffer(_ bufferID: String?) {
+        if state.activeBufferID != bufferID {
+            state.activeBufferID = bufferID
+        }
+    }
+
+    // MARK: - Connecting
+
+    func connect() {
+        guard session == nil, settings.isComplete else { return }
+        let config = settings.makeConfig(
+            serverPassword: Keychain.password(for: settings.serverPasswordKey),
+            nicknamePassword: Keychain.password(for: settings.nicknamePasswordKey)
+        )
+        if connectedHost != config.host {
+            let active = state.activeBufferID
+            state = NetworkState(networkName: settings.displayName, nickname: config.nickname)
+            state.activeBufferID = active == nil ? nil : NetworkState.serverBufferID
+            if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
+            connectedHost = config.host
+        }
+        let session = IRCSession(config: config)
+        self.session = session
+        isRunning = true
+
+        Task {
+            for await event in session.events {
+                handle(event, from: session)
+            }
+            if self.session === session {
+                sessionEnded()
+            }
+        }
+        Task { await session.start() }
+    }
+
+    /// Disconnects, or cancels a pending reconnect.
+    func disconnect(reason: String? = nil) {
+        guard let session else { return }
+        status = "Disconnecting…"
+        Task { await session.stop(quitMessage: reason ?? "Citron — https://github.com/ridzria/citron-irc") }
+    }
+
+    /// Replaces the settings. With `connectNow`, connects — or reconnects if
+    /// already connected and something changed.
+    func update(_ newSettings: ServerSettings, connectNow: Bool) {
+        let changed = newSettings != settings
+        settings = newSettings
+        if changed { onSettingsChange?(newSettings) }
+        guard connectNow else { return }
+        if isRunning {
+            if changed {
+                restartAfterStop = true
+                disconnect(reason: "Reconnecting")
+            }
+        } else {
+            connect()
+        }
+    }
+
+    /// Connects, or disconnects and connects again with fresh passwords.
+    func reconnect() {
+        if isRunning {
+            restartAfterStop = true
+            disconnect(reason: "Reconnecting")
+        } else {
+            connect()
+        }
+    }
+
+    /// Called by Wi-Fi/wake handling.
+    func networkMayHaveChanged() {
+        guard let session else { return }
+        Task { await session.networkMayHaveChanged() }
+    }
+
+    // MARK: - Input
+
+    /// Runs a typed line in `bufferID` of this server.
+    func execute(_ input: String, in bufferID: String?) {
+        let buffer = state.buffer(id: bufferID)
+        let target = buffer?.kind == .server ? nil : buffer?.name
+        guard let command = InputParser.parse(input, target: target, isChannel: buffer?.kind == .channel) else { return }
+
+        switch command {
+        case .send(let messages):
+            send(messages, noteIn: bufferID)
+        case .openQuery(let nick, let messages):
+            let id = state.openQuery(nick)
+            onFocusRequest?(id, false)
+            send(messages, noteIn: id)
+        case .disconnect(let reason):
+            disconnect(reason: reason)
+        case .clear:
+            state.clear(bufferID: bufferID)
+        case .close:
+            close(bufferID: bufferID)
+        case .help:
+            for line in InputParser.helpLines {
+                state.appendNote(line, bufferID: bufferID)
+            }
+        case .error(let text):
+            state.appendNote(text, isError: true, bufferID: bufferID)
+        }
+    }
+
+    func changeNickname(to nickname: String) {
+        let nick = nickname.trimmingCharacters(in: .whitespaces)
+        guard !nick.isEmpty else { return }
+        if isConnected {
+            send([IRCMessage(command: "NICK", params: [nick])], noteIn: nil)
+        }
+        var updated = settings
+        updated.nickname = nick
+        update(updated, connectNow: false)
+    }
+
+    /// Leaves (if needed) and closes a channel or query window.
+    func close(bufferID: String?) {
+        guard let buffer = state.buffer(id: bufferID), buffer.kind != .server else { return }
+        if buffer.kind == .channel, buffer.isJoined {
+            send([IRCMessage(command: "PART", params: [buffer.name])], noteIn: nil)
+        }
+        state.removeBuffer(id: buffer.id)
+        onFocusRequest?(NetworkState.serverBufferID, false)
+    }
+
+    func clear(bufferID: String?) {
+        state.clear(bufferID: bufferID)
+    }
+
+    // MARK: - Private
+
+    private func send(_ messages: [IRCMessage], noteIn bufferID: String?) {
+        guard !messages.isEmpty else { return }
+        guard let session, isConnected else {
+            state.appendNote("Not connected to \(settings.displayName). Use Server → Connect first.", isError: true, bufferID: bufferID)
+            return
+        }
+        for message in messages where message.command == "JOIN" {
+            pendingFocus = message.params.first?.split(separator: ",").first.map(String.init)
+        }
+        Task {
+            for message in messages {
+                await session.send(message)
+            }
+        }
+    }
+
+    private func handle(_ event: SessionEvent, from session: IRCSession) {
+        state.apply(event)
+
+        switch event {
+        case .connecting(let attempt):
+            status = attempt > 1 ? "Reconnecting…" : "Connecting…"
+            isReconnecting = false
+        case .connected:
+            status = "Connected, signing in…"
+        case .registered(let nickname):
+            status = "Online as \(nickname)"
+            rejoinChannels(using: session)
+        case .nicknameChanged(let nickname):
+            status = "Online as \(nickname)"
+        case .disconnected(_, let retryIn):
+            isReconnecting = retryIn != nil
+            status = retryIn.map { "Offline, retrying in \($0.components.seconds)s" } ?? "Not connected"
+        case .fatal(let reason):
+            status = reason
+        case .message(let message):
+            if message.command == "JOIN",
+               let channel = message.params.first,
+               let nick = message.source?.nick,
+               IRCCase.fold(nick) == IRCCase.fold(state.nickname) {
+                onFocusRequest?(IRCCase.fold(channel), true)
+            }
+        default:
+            break
+        }
+
+        if let focus = pendingFocus, state.buffer(id: IRCCase.fold(focus)) != nil {
+            onFocusRequest?(IRCCase.fold(focus), false)
+            pendingFocus = nil
+        }
+    }
+
+    /// After a reconnect, join the channels the user was in (autojoin ones are
+    /// already handled by the session).
+    private func rejoinChannels(using session: IRCSession) {
+        let autojoin = Set(session.config.autojoin.map(IRCCase.fold))
+        let channels = state.channelsToRejoin.filter { !autojoin.contains(IRCCase.fold($0)) }
+        guard !channels.isEmpty else { return }
+        Task { await session.send(IRCMessage(command: "JOIN", params: [channels.joined(separator: ",")])) }
+    }
+
+    private func sessionEnded() {
+        session = nil
+        isRunning = false
+        isReconnecting = false
+        status = "Not connected"
+        if restartAfterStop {
+            restartAfterStop = false
+            connect()
+        }
+    }
+}

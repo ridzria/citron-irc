@@ -4,7 +4,8 @@ import SessionKit
 /// One conversation: topic, messages and the input box.
 struct BufferView: View {
     let buffer: ChatBuffer
-    let model: ChatModel
+    let nickname: String
+    let model: AppModel
 
     @State private var input = ""
 
@@ -35,7 +36,7 @@ struct BufferView: View {
             }
             Divider()
             HStack(spacing: 8) {
-                Text(model.state.nickname)
+                Text(nickname)
                     .font(.callout.weight(.medium))
                     .foregroundStyle(.secondary)
                 ChatInputField(

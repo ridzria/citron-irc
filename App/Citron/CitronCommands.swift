@@ -1,36 +1,45 @@
 import SwiftUI
 
 /// Menu bar, laid out like LimeChat's Server and Channel menus.
+/// Server items act on the server selected in the sidebar.
 struct CitronCommands: Commands {
-    let model: ChatModel
+    let model: AppModel
 
     var body: some Commands {
-        // One window per app for now (multiple networks come later),
-        // which also frees ⌘N for Nickname… as in LimeChat.
+        // One main window; ⌘N is Nickname… as in LimeChat.
         CommandGroup(replacing: .newItem) {}
 
         CommandMenu("Server") {
-            Button("Connect") { model.connect() }
-                .disabled(model.isRunning)
-            Button("Disconnect") { model.disconnect() }
-                .disabled(!model.isRunning || model.isReconnecting)
-            Button("Cancel Reconnecting") { model.disconnect() }
-                .disabled(!model.isReconnecting)
+            let server = model.selectedServer
+            Button("Connect") { model.connectSelected() }
+                .disabled(server == nil || server?.isRunning == true)
+            Button("Disconnect") { model.disconnectSelected() }
+                .disabled(server?.isConnected != true)
+            Button("Cancel Reconnecting") { model.disconnectSelected() }
+                .disabled(server?.isReconnecting != true)
             Divider()
             Button("Nickname…") { model.prompt = .nickname }
                 .keyboardShortcut("n", modifiers: .command)
+                .disabled(server == nil)
             Divider()
             Button("Channel List") { model.requestChannelList() }
-                .disabled(!model.isRunning || model.isReconnecting)
+                .disabled(server?.isConnected != true)
             Divider()
-            Button("Server Properties…") { model.isShowingSettings = true }
+            Button("Add Server…") { model.addServer() }
+            Button("Copy Server") { model.copySelectedServer() }
+                .disabled(server == nil)
+            Button("Delete Server…") { model.serverPendingDeletion = server }
+                .disabled(server == nil)
+            Divider()
+            Button("Server Properties…") { model.editSelectedServer() }
                 .keyboardShortcut("u", modifiers: .command)
+                .disabled(server == nil)
         }
 
         CommandMenu("Channel") {
             Button("Join Channel…") { model.prompt = .join }
                 .keyboardShortcut("j", modifiers: .command)
-                .disabled(!model.isRunning || model.isReconnecting)
+                .disabled(!model.canSend)
             Button("Leave Channel") { model.leaveSelectedChannel() }
                 .disabled(!model.isInChannel)
             Button("Topic…") { model.prompt = .topic }
@@ -39,7 +48,7 @@ struct CitronCommands: Commands {
             Button("Clear Window") { model.clearSelectedBuffer() }
                 .keyboardShortcut("k", modifiers: [.command, .shift])
             Button("Close Window") { model.closeSelectedBuffer() }
-                .disabled(model.selectedBuffer?.kind == .server || model.selectedBuffer == nil)
+                .disabled(model.selectedBuffer == nil || model.selectedBuffer?.kind == .server)
             Divider()
             Button(model.isShowingMembers ? "Hide Members" : "Show Members") { model.isShowingMembers.toggle() }
                 .keyboardShortcut("m", modifiers: [.command, .option])

@@ -111,3 +111,25 @@ Steps
   5. **mIRC commands** in `#citron-test` (you are `@` there): `/help` lists commands; `/topic Citron test` sets the topic; `/op YourNick` (server replies); `/kick nobody` → a red error line in the server window; `/msg NickServ help` → shows `→ *NickServ* help` in the current window without opening a new one; `/query NickServ` opens the conversation; from a second client (e.g. web.libera.chat) send `/ctcp YourNick version` → that client shows Citron's reply "Citron 0.0.1 (macOS)…" (Citron ignores CTCP from itself); `/clear` empties the window; `/close` on the NickServ window closes it.
   6. **Menus:** menu bar has **Server** (Connect, Disconnect, Cancel Reconnecting, Nickname… ⌘N, Channel List, Server Properties… ⌘U) and **Channel** (Join Channel… ⌘J, Leave Channel, Topic…, Clear Window ⇧⌘K, Close Window, Show/Hide Members ⌥⌘M). Try ⌘N → change nickname; ⌘J → join a channel.
   7. Right-click a channel or conversation in the sidebar → **Leave and Close** / **Close**.
+
+### Batch 5 — Multiple servers (LimeChat server list), Keychain passwords, NickServ/SASL login
+**Status:** In progress; 113 tests and the Debug build pass.
+
+Spec: PLAN.md §4 v0.1/v0.2 (multi-network, SASL, Keychain); LimeChat Server menu (Add Server…, Copy Server, Delete Server…, Server Properties…). Claude has written all Swift code; your job is project wiring, version fix, tests, build and commit. Code (read, don't redesign):
+- Package (no project change): `IRCServerConfig.swift` (`nickServPassword`), `SessionCore.swift` (IDENTIFY after 001 unless SASL succeeded). New test file `Tests/SessionKitTests/NickServIdentifyTests.swift`.
+- App: `ChatModel.swift` was **renamed** to `AppModel.swift` (new contents). New files `ServerConnection.swift`, `Keychain.swift`. Rewritten `ServerSettings.swift` (now also holds `ServerStore`), `ServerSettingsView.swift`, `ContentView.swift`, `CitronCommands.swift`, `CitronApp.swift`; small change in `BufferView.swift`.
+
+Steps
+- In `Citron.xcodeproj`: remove the stale `ChatModel.swift` reference; add `AppModel.swift`, `ServerConnection.swift`, `Keychain.swift` to the `Citron` target. `Keychain.swift` imports `Security` (system framework, autolinked; no entitlement needed because the app is not sandboxed).
+- **Version fix:** set `MARKETING_VERSION` to `0.0.1` for the Citron target (Debug and Release) and make sure `Info.plist` uses `$(MARKETING_VERSION)` for `CFBundleShortVersionString` (CTCP VERSION currently reports "1.0").
+- Run `swift test --package-path Packages/CitronKit`. Expect **113 tests** (22 IRCKit + 91 SessionKit). Report failures in full; don't edit tests or logic. One-line obvious compile fixes only, and say exactly what you changed.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- Commit `Add multiple servers, Keychain passwords and NickServ/SASL login` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. **Migration:** the sidebar shows a **Libera.Chat** section (grey dot) with a "Server" row — your existing settings carried over. Server → Connect (or right-click "Server" → Connect): dot turns orange, then green; `#citron-test` joins as before.
+  2. **Add Rizon:** Server → Add Server… → Network: **Rizon** (fills irc.rizon.net, 6697, TLS on). Nickname is pre-filled from Libera; channels e.g. `#citron-test`. **Add & Connect** → a second **Rizon** section appears and connects while Libera stays connected.
+  3. **Both at once:** chat in a Libera channel and a Rizon channel; unread badges count per channel in each section; the window subtitle shows "Rizon — Online as …" or "Libera.Chat — Online as …" for the selected server. Menus (Join ⌘J, Nickname ⌘N, Disconnect) act on the server you selected.
+  4. **Nickname password (Rizon, if your nick is registered there):** Server Properties… (⌘U) on Rizon → Nickname password → **Save & Connect** → Citron reconnects; Rizon's NickServ replies "Password accepted" in the Rizon server window. Keychain Access shows an item labelled "Citron IRC".
+  5. **SASL (Libera, if registered):** same on Libera with "Log in with SASL" on → server window shows "Logged in as …" before joining.
+  6. **Auto-connect:** tick "Connect when Citron starts" for both, quit (⌘Q) and relaunch → both connect by themselves.
+  7. **Copy / Delete:** Server → Copy Server → a "… copy" section appears with its properties open; Cancel, then Server → Delete Server… on the copy → confirmation → it disappears (and its Keychain items).

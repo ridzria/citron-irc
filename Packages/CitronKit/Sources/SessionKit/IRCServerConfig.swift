@@ -14,6 +14,9 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
     /// Server password sent with `PASS` (often used for bouncers).
     public var serverPassword: String?
     public var sasl: SASLCredentials?
+    /// Sent as `PRIVMSG NickServ :IDENTIFY <password>` after registering,
+    /// unless SASL already logged us in. Covers networks without SASL (e.g. Rizon).
+    public var nickServPassword: String?
     /// Channels joined after registration.
     public var autojoin: [String]
     /// Sent in reply to CTCP VERSION, e.g. "Citron 0.1".
@@ -29,6 +32,7 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         realname: String? = nil,
         serverPassword: String? = nil,
         sasl: SASLCredentials? = nil,
+        nickServPassword: String? = nil,
         autojoin: [String] = [],
         clientVersion: String = "Citron"
     ) {
@@ -41,6 +45,7 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         self.realname = realname ?? nickname
         self.serverPassword = serverPassword
         self.sasl = sasl
+        self.nickServPassword = nickServPassword
         self.autojoin = autojoin
         self.clientVersion = clientVersion
     }

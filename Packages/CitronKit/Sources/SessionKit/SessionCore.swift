@@ -65,6 +65,8 @@ public struct SessionCore: Sendable {
     private var pendingLS: [String] = []
     private var nicknameRetries = 0
     private var lastCTCPReply: Date?
+    /// True once SASL logged us in on this connection.
+    public private(set) var isLoggedInWithSASL = false
 
     /// Minimum time between automatic CTCP replies (protects against CTCP floods).
     static let ctcpReplyInterval: TimeInterval = 2
@@ -79,6 +81,7 @@ public struct SessionCore: Sendable {
         phase = .negotiating
         nickname = config.nickname
         nicknameRetries = 0
+        isLoggedInWithSASL = false
         availableCapabilities = [:]
         enabledCapabilities = []
         pendingLS = []
@@ -119,6 +122,7 @@ public struct SessionCore: Sendable {
             output.events.append(.saslSucceeded(account: account))
 
         case "903", "907": // RPL_SASLSUCCESS, ERR_SASLALREADY
+            isLoggedInWithSASL = true
             if phase == .authenticating {
                 endNegotiation(into: &output)
             }
@@ -141,6 +145,9 @@ public struct SessionCore: Sendable {
                 nickname = assigned
             }
             output.events.append(.registered(nickname: nickname))
+            if !isLoggedInWithSASL, let password = config.nickServPassword, !password.isEmpty {
+                output.send.append(IRCMessage(command: "PRIVMSG", params: ["NickServ", "IDENTIFY \(password)"]))
+            }
             if !config.autojoin.isEmpty {
                 output.send.append(IRCMessage(command: "JOIN", params: [config.autojoin.joined(separator: ",")]))
             }

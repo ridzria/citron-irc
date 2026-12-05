@@ -1,0 +1,290 @@
+import AppKit
+import Foundation
+import Observation
+import IRCKit
+import SessionKit
+
+/// Identifies one window in the sidebar: a buffer of a server.
+struct BufferRef: Hashable {
+    let serverID: UUID
+    let bufferID: String
+}
+
+/// App state: the server list, what's selected, input history, and the
+/// window/menu state. Each server's chat lives in its `ServerConnection`.
+@MainActor
+@Observable
+final class AppModel {
+    /// Small text prompts opened from the menus (LimeChat style).
+    enum Prompt: String, Identifiable {
+        case nickname, join, topic
+        var id: String { rawValue }
+    }
+
+    /// The server properties sheet: adding a new server or editing one.
+    struct Editor: Identifiable {
+        var settings: ServerSettings
+        var isNew: Bool
+        var id: UUID { settings.id }
+    }
+
+    private(set) var servers: [ServerConnection] = []
+    var selection: BufferRef? {
+        didSet { syncActiveBuffers() }
+    }
+
+    // Window state, shared with the menu bar.
+    var isShowingMembers = true
+    var prompt: Prompt?
+    var editor: Editor?
+    var serverPendingDeletion: ServerConnection?
+
+    @ObservationIgnored private var history = InputHistory()
+    @ObservationIgnored private var completer = NickCompleter()
+    @ObservationIgnored private let pathWatcher = NetworkPathWatcher()
+    @ObservationIgnored private var networkAvailable: Bool?
+    @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+
+    init() {
+        for settings in ServerStore.load() {
+            servers.append(makeConnection(settings))
+        }
+        if let first = servers.first {
+            selection = BufferRef(serverID: first.id, bufferID: NetworkState.serverBufferID)
+        } else {
+            addServer()
+        }
+        syncActiveBuffers() // didSet doesn't run inside init
+        watchSystem()
+        for server in servers where server.settings.autoConnect && server.settings.isComplete {
+            server.connect()
+        }
+    }
+
+    // MARK: - Selection
+
+    var selectedServer: ServerConnection? {
+        guard let selection else { return nil }
+        return servers.first { $0.id == selection.serverID }
+    }
+
+    var selectedBuffer: ChatBuffer? {
+        selectedServer?.state.buffer(id: selection?.bufferID)
+    }
+
+    var isInChannel: Bool {
+        selectedBuffer?.kind == .channel && selectedBuffer?.isJoined == true
+    }
+
+    var canSend: Bool {
+        selectedServer?.isConnected == true
+    }
+
+    // MARK: - Servers
+
+    func connectSelected() {
+        guard let server = selectedServer else { return }
+        if server.settings.isComplete {
+            server.connect()
+        } else {
+            editSelectedServer()
+        }
+    }
+
+    func disconnectSelected() {
+        selectedServer?.disconnect()
+    }
+
+    func addServer(from preset: ServerSettings = .libera) {
+        var settings = preset
+        settings.id = UUID()
+        if let nick = servers.first?.settings.nickname, settings.nickname.isEmpty {
+            settings.nickname = nick
+        }
+        editor = Editor(settings: settings, isNew: true)
+    }
+
+    func editSelectedServer() {
+        guard let server = selectedServer else { return }
+        editor = Editor(settings: server.settings, isNew: false)
+    }
+
+    func copySelectedServer() {
+        guard let server = selectedServer else { return }
+        let copy = server.settings.duplicated()
+        Keychain.setPassword(Keychain.password(for: server.settings.serverPasswordKey), for: copy.serverPasswordKey)
+        Keychain.setPassword(Keychain.password(for: server.settings.nicknamePasswordKey), for: copy.nicknamePasswordKey)
+        let connection = makeConnection(copy)
+        servers.append(connection)
+        saveServers()
+        selection = BufferRef(serverID: connection.id, bufferID: NetworkState.serverBufferID)
+        editor = Editor(settings: copy, isNew: false)
+    }
+
+    /// Server → Delete Server… asks first; this does the deleting.
+    func deleteServer(_ server: ServerConnection) {
+        server.disconnect(reason: nil)
+        Keychain.setPassword(nil, for: server.settings.serverPasswordKey)
+        Keychain.setPassword(nil, for: server.settings.nicknamePasswordKey)
+        servers.removeAll { $0.id == server.id }
+        saveServers()
+        if selection?.serverID == server.id {
+            selection = servers.first.map { BufferRef(serverID: $0.id, bufferID: NetworkState.serverBufferID) }
+        }
+        serverPendingDeletion = nil
+    }
+
+    /// Saves the server properties sheet.
+    func saveEditor(_ settings: ServerSettings, serverPassword: String, nicknamePassword: String, connectNow: Bool) {
+        let passwordsChanged = serverPassword != (Keychain.password(for: settings.serverPasswordKey) ?? "")
+            || nicknamePassword != (Keychain.password(for: settings.nicknamePasswordKey) ?? "")
+        Keychain.setPassword(serverPassword, for: settings.serverPasswordKey)
+        Keychain.setPassword(nicknamePassword, for: settings.nicknamePasswordKey)
+        editor = nil
+
+        if let server = servers.first(where: { $0.id == settings.id }) {
+            if passwordsChanged, connectNow, settings == server.settings {
+                // Only a password changed: (re)connect so it is used.
+                server.reconnect()
+            } else {
+                server.update(settings, connectNow: connectNow)
+            }
+            selection = BufferRef(serverID: server.id, bufferID: selection?.serverID == server.id ? (selection?.bufferID ?? NetworkState.serverBufferID) : NetworkState.serverBufferID)
+        } else {
+            let connection = makeConnection(settings)
+            servers.append(connection)
+            saveServers()
+            selection = BufferRef(serverID: connection.id, bufferID: NetworkState.serverBufferID)
+            if connectNow { connection.connect() }
+        }
+    }
+
+    // MARK: - Input
+
+    /// Text typed in the input box: remembered for ↑/↓, then run.
+    func submit(_ input: String) {
+        history.add(input)
+        completer.reset()
+        selectedServer?.execute(input, in: selection?.bufferID)
+    }
+
+    func historyPrevious(current: String) -> String? {
+        history.previous(current: current)
+    }
+
+    func historyNext() -> String? {
+        history.next()
+    }
+
+    func complete(_ text: String) -> String? {
+        guard let server = selectedServer else { return nil }
+        let members = server.state.sortedMembers(in: selection?.bufferID).map(\.nick)
+        let channels = server.state.buffers.filter { $0.kind == .channel }.map(\.name)
+        let queryNick = selectedBuffer?.kind == .query ? [selectedBuffer?.name ?? ""] : []
+        return completer.complete(text, candidates: members + channels + queryNick)
+    }
+
+    func inputChanged() {
+        completer.reset()
+    }
+
+    // MARK: - Channel menu
+
+    func changeNickname(to nickname: String) {
+        selectedServer?.changeNickname(to: nickname)
+    }
+
+    func join(_ channels: String) {
+        selectedServer?.execute("/join \(channels)", in: selection?.bufferID)
+    }
+
+    func setTopic(_ topic: String) {
+        guard isInChannel else { return }
+        selectedServer?.execute("/topic \(topic)", in: selection?.bufferID)
+    }
+
+    func leaveSelectedChannel() {
+        guard isInChannel else { return }
+        selectedServer?.execute("/part", in: selection?.bufferID)
+    }
+
+    func requestChannelList() {
+        guard let server = selectedServer else { return }
+        server.execute("/list", in: NetworkState.serverBufferID)
+        selection = BufferRef(serverID: server.id, bufferID: NetworkState.serverBufferID)
+    }
+
+    func clearSelectedBuffer() {
+        selectedServer?.clear(bufferID: selection?.bufferID)
+    }
+
+    func closeSelectedBuffer() {
+        selectedServer?.close(bufferID: selection?.bufferID)
+    }
+
+    // MARK: - Private
+
+    private func makeConnection(_ settings: ServerSettings) -> ServerConnection {
+        let connection = ServerConnection(settings: settings)
+        let serverID = connection.id
+        connection.onSettingsChange = { [weak self] _ in
+            self?.saveServers()
+        }
+        connection.onFocusRequest = { [weak self] bufferID, onlyFromServerWindow in
+            self?.focus(serverID: serverID, bufferID: bufferID, onlyFromServerWindow: onlyFromServerWindow)
+        }
+        return connection
+    }
+
+    private func focus(serverID: UUID, bufferID: String, onlyFromServerWindow: Bool) {
+        if onlyFromServerWindow {
+            guard selection == BufferRef(serverID: serverID, bufferID: NetworkState.serverBufferID) else { return }
+        }
+        selection = BufferRef(serverID: serverID, bufferID: bufferID)
+    }
+
+    private func saveServers() {
+        ServerStore.save(servers.map(\.settings))
+    }
+
+    private func syncActiveBuffers() {
+        for server in servers {
+            server.setActiveBuffer(server.id == selection?.serverID ? selection?.bufferID : nil)
+        }
+    }
+
+    // MARK: - Network and sleep
+
+    private func watchSystem() {
+        let watcher = pathWatcher
+        Task {
+            for await available in watcher.availability {
+                networkAvailabilityChanged(available)
+            }
+        }
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.checkConnectionsSoon()
+            }
+        }
+    }
+
+    private func networkAvailabilityChanged(_ available: Bool) {
+        let cameBack = available && networkAvailable == false
+        networkAvailable = available
+        if cameBack {
+            checkConnectionsSoon()
+        }
+    }
+
+    /// Wi-Fi back or Mac awake: reconnect waiting servers now, verify the rest.
+    private func checkConnectionsSoon() {
+        for server in servers {
+            server.networkMayHaveChanged()
+        }
+    }
+}

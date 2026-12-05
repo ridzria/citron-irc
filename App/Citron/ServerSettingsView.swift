@@ -1,17 +1,21 @@
 import SwiftUI
 
-/// Edit the server and nickname. Shown on first launch and from the toolbar.
+/// Server → Add Server… / Server Properties… (LimeChat style).
 struct ServerSettingsView: View {
     @State private var draft: ServerSettings
-    let onSave: (ServerSettings, _ connectNow: Bool) -> Void
+    @State private var serverPassword = ""
+    @State private var nicknamePassword = ""
+    private let isNew: Bool
+    let onSave: (ServerSettings, _ serverPassword: String, _ nicknamePassword: String, _ connectNow: Bool) -> Void
     let onCancel: () -> Void
 
     init(
-        settings: ServerSettings,
-        onSave: @escaping (ServerSettings, Bool) -> Void,
+        editor: AppModel.Editor,
+        onSave: @escaping (ServerSettings, String, String, Bool) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        _draft = State(initialValue: settings)
+        _draft = State(initialValue: editor.settings)
+        isNew = editor.isNew
         self.onSave = onSave
         self.onCancel = onCancel
     }
@@ -19,36 +23,71 @@ struct ServerSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Form {
+                if isNew {
+                    Section {
+                        Picker("Network", selection: presetBinding) {
+                            ForEach(ServerSettings.presets.indices, id: \.self) { index in
+                                Text(ServerSettings.presets[index].name.isEmpty ? "Other…" : ServerSettings.presets[index].name)
+                                    .tag(index)
+                            }
+                        }
+                    }
+                }
                 Section("Server") {
-                    TextField("Address", text: $draft.host, prompt: Text("irc.libera.chat"))
+                    TextField("Name", text: $draft.name, prompt: Text("Shown in the sidebar"))
+                    TextField("Address", text: $draft.host, prompt: Text("irc.example.net"))
                     TextField("Port", value: $draft.port, format: .number.grouping(.never))
                     Toggle("Use secure connection (TLS)", isOn: $draft.useTLS)
+                    SecureField("Server password", text: $serverPassword, prompt: Text("Usually empty (bouncers use it)"))
                 }
                 Section("You") {
                     TextField("Nickname", text: $draft.nickname, prompt: Text("Required"))
                     TextField("Real name", text: $draft.realname)
+                    SecureField("Nickname password", text: $nicknamePassword, prompt: Text("Your NickServ password, if registered"))
+                    Toggle("Log in with SASL when available", isOn: $draft.useSASL)
                 }
-                Section("Channels") {
-                    TextField("Join on connect", text: $draft.channels, prompt: Text("#citron-test #swift"))
+                Section("On connect") {
+                    TextField("Join channels", text: $draft.channels, prompt: Text("#channel #another"))
+                    Toggle("Connect when Citron starts", isOn: $draft.autoConnect)
                 }
             }
             .formStyle(.grouped)
 
             HStack {
-                Text("Passwords and SASL login are coming soon.")
+                Text("Passwords are stored in your Keychain.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button("Save") { onSave(draft, false) }
+                Button(isNew ? "Add" : "Save") { onSave(draft, serverPassword, nicknamePassword, false) }
                     .disabled(!draft.isComplete)
-                Button("Save & Connect") { onSave(draft, true) }
+                Button(isNew ? "Add & Connect" : "Save & Connect") { onSave(draft, serverPassword, nicknamePassword, true) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!draft.isComplete)
             }
             .padding()
         }
-        .frame(width: 440)
+        .frame(width: 460)
+        .onAppear {
+            serverPassword = Keychain.password(for: draft.serverPasswordKey) ?? ""
+            nicknamePassword = Keychain.password(for: draft.nicknamePasswordKey) ?? ""
+        }
+    }
+
+    /// Picking a preset fills in name, address and port but keeps the nickname.
+    private var presetBinding: Binding<Int> {
+        Binding(
+            get: {
+                ServerSettings.presets.firstIndex { $0.host == draft.host && !$0.host.isEmpty } ?? ServerSettings.presets.count - 1
+            },
+            set: { index in
+                let preset = ServerSettings.presets[index]
+                draft.name = preset.name
+                draft.host = preset.host
+                draft.port = preset.port
+                draft.useTLS = preset.useTLS
+            }
+        )
     }
 }
