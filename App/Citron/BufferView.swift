@@ -8,6 +8,10 @@ struct BufferView: View {
     let model: AppModel
 
     @State private var input = ""
+    /// Highlighted row in the command helper.
+    @State private var commandSelection = 0
+    /// Esc hides the helper until the text changes.
+    @State private var helperDismissed = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,6 +20,22 @@ struct BufferView: View {
                 Divider()
             }
             MessageLogView(lines: buffer.lines, findCommand: model.findCommand)
+                .overlay(alignment: .bottomLeading) {
+                    if !visibleMatches.isEmpty {
+                        CommandHelper(
+                            commands: visibleMatches,
+                            selection: min(commandSelection, visibleMatches.count - 1)
+                        ) { command in
+                            input = "/\(command.name) "
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 6)
+                    } else if let usage = usageHint {
+                        UsageHint(command: usage)
+                            .padding(.horizontal, 10)
+                            .padding(.bottom, 6)
+                    }
+                }
             Divider()
             HStack(spacing: 8) {
                 Text(nickname)
@@ -32,20 +52,119 @@ struct BufferView: View {
                         up ? model.historyPrevious(current: current) : model.historyNext()
                     },
                     onComplete: { current in model.complete(current) },
-                    onEdit: { model.inputChanged() }
+                    onEdit: { model.inputChanged() },
+                    onSpecialKey: handleSpecialKey
                 )
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
         }
+        .onChange(of: input) { _, _ in
+            commandSelection = 0
+            helperDismissed = false
+        }
+    }
+
+    // MARK: - Command helper
+
+    /// "/jo" → matching commands, while the first word is still being typed.
+    private var visibleMatches: [CommandInfo] {
+        guard !helperDismissed, input.hasPrefix("/"), !input.hasPrefix("//"), !input.contains(" ") else { return [] }
+        return Array(CommandCatalog.matches(String(input.dropFirst())).prefix(8))
+    }
+
+    /// "/kick " → the usage line for /kick.
+    private var usageHint: CommandInfo? {
+        guard input.hasPrefix("/"), !input.hasPrefix("//"), let space = input.firstIndex(of: " ") else { return nil }
+        return CommandCatalog.info(for: String(input[input.index(after: input.startIndex)..<space]))
+    }
+
+    private func handleSpecialKey(_ key: InputSpecialKey, _ current: String) -> InputKeyResult {
+        let matches = visibleMatches
+        guard !matches.isEmpty else { return .notHandled }
+        let selected = min(commandSelection, matches.count - 1)
+        switch key {
+        case .up:
+            commandSelection = max(0, selected - 1)
+            return .handled
+        case .down:
+            commandSelection = min(matches.count - 1, selected + 1)
+            return .handled
+        case .tab:
+            return .replace("/\(matches[selected].name) ")
+        case .enter:
+            // A complete command name (e.g. "/clear") runs; a partial one completes.
+            let typed = String(current.dropFirst()).lowercased()
+            if CommandCatalog.info(for: typed) != nil { return .notHandled }
+            return .replace("/\(matches[selected].name) ")
+        case .escape:
+            helperDismissed = true
+            return .handled
+        }
     }
 
     private var placeholder: String {
         switch buffer.kind {
-        case .server: "Type a command, e.g. /join #channel"
+        case .server: "Type a command, e.g. /join #channel  (type / to see all)"
         case .channel: "Message \(buffer.name)"
         case .query: "Message \(buffer.name)"
         }
+    }
+}
+
+/// The popup above the input box while typing "/…" (like web.libera.chat).
+private struct CommandHelper: View {
+    let commands: [CommandInfo]
+    let selection: Int
+    let onPick: (CommandInfo) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(commands.enumerated()), id: \.element.id) { index, command in
+                Button { onPick(command) } label: {
+                    HStack(spacing: 12) {
+                        Text("/\(command.name)")
+                            .font(.body.monospaced().weight(.semibold))
+                            .frame(width: 96, alignment: .leading)
+                        Text(command.summary)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .contentShape(Rectangle())
+                    .background(index == selection ? Color.accentColor.opacity(0.25) : Color.clear)
+                }
+                .buttonStyle(.plain)
+            }
+            Text("↑↓ choose · Tab or Return to pick · Esc to hide")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+        }
+        .frame(maxWidth: 460, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+        .shadow(radius: 6, y: 2)
+    }
+}
+
+/// One line above the input box showing how to use the command being typed.
+private struct UsageHint: View {
+    let command: CommandInfo
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(command.usage)
+                .font(.callout.monospaced())
+            Text("— \(command.summary)")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

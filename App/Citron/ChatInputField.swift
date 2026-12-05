@@ -1,8 +1,24 @@
 import AppKit
 import SwiftUI
 
+/// Keys the input box lets its owner handle first (for the command helper).
+enum InputSpecialKey {
+    case up, down, tab, enter, escape
+}
+
+/// What the owner did with a special key.
+enum InputKeyResult {
+    /// Not handled: the input box does its normal thing (history, completion, send).
+    case notHandled
+    /// Handled, nothing else to do.
+    case handled
+    /// Handled: replace the text (cursor goes to the end).
+    case replace(String)
+}
+
 /// The message box. A plain NSTextField so the keys behave like mIRC/LimeChat:
-/// Return sends, ↑/↓ browse what you typed before, Tab completes nicknames.
+/// Return sends, ↑/↓ browse what you typed before, Tab completes nicknames,
+/// Ctrl+B/K/U/I/R/O insert mIRC formatting codes.
 struct ChatInputField: NSViewRepresentable {
     @Binding var text: String
     var placeholder: String
@@ -13,6 +29,18 @@ struct ChatInputField: NSViewRepresentable {
     var onComplete: (_ current: String) -> String?
     /// Any other edit.
     var onEdit: () -> Void
+    /// Asked first for ↑ ↓ Tab Return Esc (used by the command helper).
+    var onSpecialKey: (_ key: InputSpecialKey, _ current: String) -> InputKeyResult = { _, _ in .notHandled }
+
+    /// mIRC formatting shortcuts (Ctrl + key → control code).
+    nonisolated static let formattingKeys: [String: String] = [
+        "b": "\u{02}", // bold
+        "k": "\u{03}", // colour
+        "u": "\u{1F}", // underline
+        "i": "\u{1D}", // italic
+        "r": "\u{16}", // reverse
+        "o": "\u{0F}", // plain
+    ]
 
     func makeNSView(context: Context) -> NSTextField {
         let field = NSTextField()
@@ -41,6 +69,20 @@ struct ChatInputField: NSViewRepresentable {
                 (field.currentEditor() as? NSTextView)?.insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0))
             }
         }
+        // Ctrl+B/K/U/I/R/O while typing here insert formatting codes.
+        context.coordinator.keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak field] event in
+            let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
+            guard flags == .control, let code = ChatInputField.formattingKeys[key] else { return event }
+            let inserted = MainActor.assumeIsolated { () -> Bool in
+                guard let field,
+                      let editor = field.currentEditor() as? NSTextView,
+                      field.window?.firstResponder === editor else { return false }
+                editor.insertText(code, replacementRange: NSRange(location: NSNotFound, length: 0))
+                return true
+            }
+            return inserted ? nil : event
+        }
         return field
     }
 
@@ -48,12 +90,20 @@ struct ChatInputField: NSViewRepresentable {
         if let observer = coordinator.typingObserver {
             NotificationCenter.default.removeObserver(observer)
         }
+        if let monitor = coordinator.keyMonitor {
+            NSEvent.removeMonitor(monitor)
+        }
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
         context.coordinator.parent = self
         if field.stringValue != text {
-            field.stringValue = text
+            if let editor = field.currentEditor() as? NSTextView {
+                editor.string = text
+                editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
+            } else {
+                field.stringValue = text
+            }
         }
         field.placeholderString = placeholder
     }
@@ -65,6 +115,7 @@ struct ChatInputField: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: ChatInputField
         var typingObserver: NSObjectProtocol?
+        var keyMonitor: Any?
 
         init(parent: ChatInputField) {
             self.parent = parent
@@ -77,23 +128,40 @@ struct ChatInputField: NSViewRepresentable {
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            switch selector {
-            case #selector(NSResponder.insertNewline(_:)):
+            let special: InputSpecialKey? = switch selector {
+            case #selector(NSResponder.insertNewline(_:)): .enter
+            case #selector(NSResponder.moveUp(_:)): .up
+            case #selector(NSResponder.moveDown(_:)): .down
+            case #selector(NSResponder.insertTab(_:)): .tab
+            case #selector(NSResponder.cancelOperation(_:)): .escape
+            default: nil
+            }
+            guard let special else { return false }
+
+            switch parent.onSpecialKey(special, textView.string) {
+            case .handled:
+                return true
+            case .replace(let value):
+                replace(textView, with: value)
+                return true
+            case .notHandled:
+                break
+            }
+
+            switch special {
+            case .enter:
                 parent.text = textView.string
                 parent.onSubmit()
-                return true
-            case #selector(NSResponder.moveUp(_:)):
+            case .up:
                 if let value = parent.onHistory(true, textView.string) { replace(textView, with: value) }
-                return true
-            case #selector(NSResponder.moveDown(_:)):
+            case .down:
                 if let value = parent.onHistory(false, textView.string) { replace(textView, with: value) }
-                return true
-            case #selector(NSResponder.insertTab(_:)):
+            case .tab:
                 if let value = parent.onComplete(textView.string) { replace(textView, with: value) }
-                return true
-            default:
+            case .escape:
                 return false
             }
+            return true
         }
 
         private func replace(_ textView: NSTextView, with value: String) {

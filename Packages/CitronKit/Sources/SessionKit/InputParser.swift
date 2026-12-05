@@ -26,28 +26,15 @@ public enum InputParser {
     /// Status modes per MODE line (/op a b c d → two lines).
     static let modesPerLine = 3
 
-    public static let helpLines: [String] = [
-        "Commands (mIRC style):",
-        "/join #channel [key] — join a channel",
-        "/part [#channel] [reason] — leave a channel",
-        "/cycle [#channel] — leave and rejoin",
-        "/msg nick text — private message (no new window)",
-        "/query nick [text] — open a conversation",
-        "/me action — action message",
-        "/notice nick text — send a notice",
-        "/nick newnick — change your nickname",
-        "/topic [#channel] [text] — show or change the topic",
-        "/kick [#channel] nick [reason], /kickban nick [reason]",
-        "/ban nick|mask, /unban mask",
-        "/op, /deop, /voice, /devoice nick [nick …]",
-        "/invite nick [#channel], /mode [+/-modes] [args]",
-        "/whois nick, /away [message], /list",
-        "/ns text, /cs text — talk to NickServ, ChanServ",
-        "/ctcp nick VERSION|PING|TIME",
-        "/clear, /close, /quit [message]",
-        "//text — send text that starts with /",
-        "Any other /command is sent to the server as typed.",
-    ]
+    public static var helpLines: [String] {
+        ["Commands (mIRC style):"]
+            + CommandCatalog.commands.map { "\($0.usage) — \($0.summary)" }
+            + [
+                "//text — send text that starts with /",
+                "Any other /command is sent to the server as typed.",
+                "Formatting: Ctrl+B bold, Ctrl+K colour (then a number 0–15), Ctrl+U underline, Ctrl+I italic, Ctrl+R reverse, Ctrl+O plain.",
+            ]
+    }
 
     /// - Parameters:
     ///   - input: The typed text.

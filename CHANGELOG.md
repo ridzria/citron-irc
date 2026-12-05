@@ -7,6 +7,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Command helper: typing / shows matching commands with descriptions; ↑↓ to choose, Tab or Return to pick; usage hint while typing a command (Batch 7)
+- Formatting keys in the input box: Ctrl+B bold, Ctrl+K colour, Ctrl+U underline, Ctrl+I italic, Ctrl+R reverse, Ctrl+O plain (Batch 7)
+- LimeChat-style right-click menu on servers, including Add Channel… (Batch 7)
 - Message area built on NSTextView: select across lines, ⌘A / ⌘C, Find (⌘F, ⌘G, ⇧⌘G), clickable links, stays put while you read older lines (Batch 6)
 - mIRC formatting: bold, italic, underline, strikethrough, colours (16 classic + hex) (Batch 6)
 - Notifications for mentions and private messages, and an unread badge on the Dock icon (Batch 6)
@@ -30,6 +33,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Member list stayed closed after visiting the server window (Batch 7)
 - Dock badge now shows unread mentions and private messages (Batch 6b)
 - Member list is hidden for the server window and private conversations (Batch 6b)
 - Duplicate SASL lines in the server window (Batch 6)

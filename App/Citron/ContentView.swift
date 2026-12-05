@@ -20,6 +20,7 @@ struct ContentView: View {
                         }
                     } header: {
                         ServerHeader(server: server)
+                            .contextMenu { ServerMenu(server: server, model: model) }
                     }
                 }
             }
@@ -42,7 +43,9 @@ struct ContentView: View {
                     // Members only make sense in channels.
                     .inspector(isPresented: Binding(
                         get: { model.isShowingMembers && buffer.kind == .channel },
-                        set: { model.isShowingMembers = $0 }
+                        // Hiding it outside channels is not the user's choice: only
+                        // remember show/hide changes made while in a channel.
+                        set: { if buffer.kind == .channel { model.isShowingMembers = $0 } }
                     )) {
                         MemberListView(members: server.state.sortedMembers(in: buffer.id), isChannel: buffer.kind == .channel)
                             .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
@@ -99,23 +102,47 @@ struct ContentView: View {
     @ViewBuilder
     private func rowMenu(buffer: ChatBuffer, server: ServerConnection) -> some View {
         if buffer.kind == .server {
-            if server.isRunning {
-                Button("Disconnect") { server.disconnect() }
-            } else {
-                Button("Connect") {
-                    model.selection = BufferRef(serverID: server.id, bufferID: buffer.id)
-                    model.connectSelected()
-                }
-            }
-            Button("Server Properties…") {
-                model.selection = BufferRef(serverID: server.id, bufferID: buffer.id)
-                model.editSelectedServer()
-            }
+            ServerMenu(server: server, model: model)
         } else {
             Button(buffer.kind == .channel ? "Leave and Close" : "Close") {
                 server.close(bufferID: buffer.id)
             }
         }
+    }
+}
+
+/// Right-click menu on a server, the same as LimeChat's.
+private struct ServerMenu: View {
+    let server: ServerConnection
+    let model: AppModel
+
+    var body: some View {
+        Button("Connect") { run { model.connectSelected() } }
+            .disabled(server.isRunning)
+        Button("Disconnect") { run { model.disconnectSelected() } }
+            .disabled(!server.isRunning || server.isReconnecting)
+        Button("Cancel Reconnecting") { run { model.disconnectSelected() } }
+            .disabled(!server.isReconnecting)
+        Divider()
+        Button("Nickname…") { run { model.prompt = .nickname } }
+        Divider()
+        Button("Channel List…") { run { model.requestChannelList() } }
+            .disabled(!server.isConnected)
+        Divider()
+        Button("Add Server…") { model.addServer() }
+        Button("Copy Server") { run { model.copySelectedServer() } }
+        Button("Delete Server…") { run { model.serverPendingDeletion = server } }
+        Divider()
+        Button("Add Channel…") { run { model.prompt = .join } }
+            .disabled(!server.isConnected)
+        Divider()
+        Button("Server Properties…") { run { model.editSelectedServer() } }
+    }
+
+    /// Selects this server first, so the action applies to it.
+    private func run(_ action: () -> Void) {
+        model.selection = BufferRef(serverID: server.id, bufferID: NetworkState.serverBufferID)
+        action()
     }
 }
 

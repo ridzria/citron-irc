@@ -243,3 +243,26 @@ Two fixes from Batch 6 testing. Claude has changed:
 - Add to `CHANGELOG.md` under Fixed: "Dock badge now shows unread mentions and private messages (Batch 6b)" and "Member list is hidden for the server window and private conversations (Batch 6b)".
 - Commit `Fix Dock badge; show member list only in channels` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): with Citron in the background, a mention or private message puts a red number on the Dock icon; opening that conversation clears it. Server window and private conversations show no member panel; channels still do.
+
+### Batch 7 — "/" command helper, formatting keys, LimeChat right-click Server menu
+**Status:** In progress; 129 package tests and Debug build pass.
+
+Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
+- Package (no project change): new `Sources/SessionKit/CommandCatalog.swift` (every command with aliases, usage, summary); `InputParser.swift` (`helpLines` now built from the catalog, plus formatting-key help). New test file `Tests/SessionKitTests/CommandCatalogTests.swift`.
+- App: `ChatInputField.swift` rewritten (special keys for the helper; Ctrl+B/K/U/I/R/O insert mIRC codes via a local key monitor removed in `dismantleNSView`); `BufferView.swift` (command helper popup + usage hint over the bottom of the log); `ContentView.swift` (LimeChat-style `ServerMenu` on right-click of a server row and of the server section header; member panel no longer remembers "hidden" when you visit the server window or a private chat). No new app files.
+
+Steps
+- Run `swift test --package-path Packages/CitronKit`. Expect **129 tests** (30 IRCKit + 99 SessionKit). Report failures in full; don't edit tests or logic. One-line obvious compile fixes only, and say exactly what you changed.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased]:
+  - Added: "Command helper: typing / shows matching commands with descriptions; ↑↓ to choose, Tab or Return to pick; usage hint while typing a command (Batch 7)"
+  - Added: "Formatting keys in the input box: Ctrl+B bold, Ctrl+K colour, Ctrl+U underline, Ctrl+I italic, Ctrl+R reverse, Ctrl+O plain (Batch 7)"
+  - Added: "LimeChat-style right-click menu on servers, including Add Channel… (Batch 7)"
+  - Fixed: "Member list stayed closed after visiting the server window (Batch 7)"
+- Commit `Add command helper, formatting keys and server right-click menu` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. **Helper:** in a channel type `/` → a popup over the bottom of the log lists commands with descriptions. Type `/jo` → only `/join`. ↑/↓ move the highlight; Tab (or Return) turns it into `/join ` and the popup becomes a one-line usage hint `/join #channel [key] — Join a channel`. Esc hides the popup. `/clear` + Return runs immediately (complete name).
+  2. **History still works:** with no `/` typed, ↑/↓ browse earlier lines as before; Tab still completes nicknames.
+  3. **Formatting:** in `#citron` type Ctrl+B `bold` Ctrl+B ` and ` Ctrl+K `4red` and send → Citron shows **bold** and red text (this is Batch 6's colour test). Ctrl+O resets.
+  4. **Right-click a server** (its "Server" row or the server name heading): Connect, Disconnect, Cancel Reconnecting, Nickname…, Channel List…, Add Server…, Copy Server, Delete Server…, Add Channel…, Server Properties…. "Add Channel…" opens the Join prompt for that server.
+  5. **Member list:** open it in a channel, click the server window, come back → it's still open.
