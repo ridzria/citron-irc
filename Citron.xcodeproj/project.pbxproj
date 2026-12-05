@@ -24,6 +24,8 @@
 		C3D4E5F6A7B8091A2B3C4D5E /* ChannelList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3E4F5A6B7C8091A2B3C4D5E /* ChannelList.swift */; };
 		C4D5E6F7A8B901A2B3C4D5E6 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F6A7B8C901A2B3C4D5E6 /* Theme.swift */; };
 		C5D6E7F8A9B012A3B4C5D6E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E6F7A8B9C012A3B4C5D6E7 /* SettingsView.swift */; };
+		C6D7E8F9A0B123A4B5C6D7E8 /* LogSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */; };
+		E1F2A3B4C5D60718293A4B5C /* LogKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9A0B1C2D3E4F5061728394A5 /* LogKit */; };
 		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
 /* End PBXBuildFile section */
 
@@ -47,6 +49,7 @@
 		D3E4F5A6B7C8091A2B3C4D5E /* ChannelList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelList.swift; sourceTree = "<group>"; };
 		D4E5F6A7B8C901A2B3C4D5E6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D5E6F7A8B9C012A3B4C5D6E7 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogSearch.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -57,6 +60,7 @@
 			files = (
 				6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */,
 				7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */,
+				E1F2A3B4C5D60718293A4B5C /* LogKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -116,6 +120,7 @@
 				D3E4F5A6B7C8091A2B3C4D5E /* ChannelList.swift */,
 				D4E5F6A7B8C901A2B3C4D5E6 /* Theme.swift */,
 				D5E6F7A8B9C012A3B4C5D6E7 /* SettingsView.swift */,
+				D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */,
 				A52007761CBBDA88E1870AFA /* Info.plist */,
 			);
 			path = Citron;
@@ -209,6 +214,7 @@
 				C3D4E5F6A7B8091A2B3C4D5E /* ChannelList.swift in Sources */,
 				C4D5E6F7A8B901A2B3C4D5E6 /* Theme.swift in Sources */,
 				C5D6E7F8A9B012A3B4C5D6E7 /* SettingsView.swift in Sources */,
+				C6D7E8F9A0B123A4B5C6D7E8 /* LogSearch.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,6 +425,10 @@
 		8F9A0B1C2D3E4F5061728394 /* SessionKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SessionKit;
+		};
+		9A0B1C2D3E4F5061728394A5 /* LogKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LogKit;
 		};
 		BCF06A7EA7338255D32CD428 /* IRCKit */ = {
 			isa = XCSwiftPackageProductDependency;

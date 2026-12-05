@@ -100,6 +100,11 @@ struct ContentView: View {
                 model.editor = nil
             }
         }
+        .onChange(of: model.logSearchRequested) { _, requested in
+            guard requested else { return }
+            openWindow(id: "log-search")
+            model.logSearchRequested = false
+        }
         .onChange(of: model.channelListToOpen) { _, serverID in
             guard let serverID else { return }
             openWindow(id: "channel-list", value: serverID)

@@ -7,6 +7,11 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Chat logs: every channel and private conversation is saved on this Mac (SQLite), with a per-server on/off switch (Batch 10)
+- Search All Logs (⇧⌘F): search every server and conversation, see the conversation around a result, double-click to open it (Batch 10)
+- Earlier messages are shown after a restart (Settings → Logs: none / 100 / 300 / 1000 lines) (Batch 10)
+- Citron remembers the channels you were in and rejoins them next time, like LimeChat (Batch 10)
+- Settings → Logs: Open Logs Folder, Delete All Logs (Batch 10)
 - Custom themes: duplicate any theme, edit every colour and the nickname palette, choose its font; import and export .citrontheme files (Batch 9b)
 - Settings window (⌘,) with Appearance: 8 built-in themes (Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast), font and size, line spacing, timestamp format, nickname style, nickname colours on/off, show/hide joins, parts and quits, with a live preview (Batch 9a)
 - Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)

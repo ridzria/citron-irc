@@ -17,6 +17,11 @@ struct CitronApp: App {
             SettingsView()
         }
 
+        Window("Search All Logs", id: "log-search") {
+            LogSearchView(model: model)
+        }
+        .defaultSize(width: 900, height: 620)
+
         WindowGroup("Channel List", id: "channel-list", for: UUID.self) { $serverID in
             ChannelListView(model: model, serverID: serverID)
         }

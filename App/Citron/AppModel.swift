@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import Observation
 import IRCKit
+import LogKit
 import SessionKit
 
 /// Identifies one window in the sidebar: a buffer of a server.
@@ -50,6 +51,10 @@ final class AppModel {
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
     @ObservationIgnored private var activeObservers: [NSObjectProtocol] = []
     @ObservationIgnored private let notifier = Notifier()
+    /// Chat logs (nil if the database couldn't be opened; Citron still works).
+    @ObservationIgnored let logStore: LogStore? = AppLogStore.shared
+    /// Set to true to open the Search All Logs window (ContentView opens it).
+    var logSearchRequested = false
     /// While Citron is in the background nothing counts as "being read".
     @ObservationIgnored private var isAppActive = true
 
@@ -149,7 +154,12 @@ final class AppModel {
     }
 
     /// Saves the server properties sheet.
-    func saveEditor(_ settings: ServerSettings, serverPassword: String, nicknamePassword: String, connectNow: Bool) {
+    func saveEditor(_ edited: ServerSettings, serverPassword: String, nicknamePassword: String, connectNow: Bool) {
+        // Channels remembered while the sheet was open aren't in the edited copy.
+        var settings = edited
+        if let current = servers.first(where: { $0.id == edited.id }) {
+            settings.rememberedChannels = current.settings.rememberedChannels
+        }
         let passwordsChanged = serverPassword != (Keychain.password(for: settings.serverPasswordKey) ?? "")
             || nicknamePassword != (Keychain.password(for: settings.nicknamePasswordKey) ?? "")
         Keychain.setPassword(serverPassword, for: settings.serverPasswordKey)
@@ -278,6 +288,7 @@ final class AppModel {
     private func makeConnection(_ settings: ServerSettings) -> ServerConnection {
         let connection = ServerConnection(settings: settings)
         let serverID = connection.id
+        connection.logStore = logStore
         connection.onSettingsChange = { [weak self] _ in
             self?.saveServers()
         }

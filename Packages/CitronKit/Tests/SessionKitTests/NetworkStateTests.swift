@@ -341,3 +341,44 @@ struct MemberVersionTests {
         #expect(state.buffer(id: "#c")?.membersVersion != version)
     }
 }
+
+@Suite("Network state: logging hooks")
+struct LoggingHookTests {
+    @Test func drainReturnsNewLinesOnce() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :hello")))
+        let drained = state.drainAppendedLines()
+        #expect(drained.map(\.line.text) == ["You joined #c.", "hello"])
+        #expect(drained.last?.bufferID == "#c")
+        #expect(drained.last?.bufferKind == .channel)
+        #expect(state.drainAppendedLines().isEmpty)
+    }
+
+    @Test func restoreHistoryIntoFreshBuffer() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        let old = [
+            ChatLine(id: 0, date: Date(timeIntervalSince1970: 1), kind: .message, nick: "alice", text: "yesterday"),
+            ChatLine(id: 0, date: Date(timeIntervalSince1970: 2), kind: .action, nick: "bob", text: "waves"),
+        ]
+        state.restoreHistory(bufferName: "#c", isChannel: true, lines: old)
+        let buffer = state.buffer(id: "#c")
+        #expect(buffer?.lines.map(\.text) == ["yesterday", "waves", "— Earlier messages from your logs —"])
+        #expect(buffer?.isJoined == false)
+        #expect(buffer?.unreadCount == 0)
+        #expect(state.drainAppendedLines().isEmpty)
+        // Joining afterwards appends after the history, with higher IDs.
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        let lines = state.buffer(id: "#c")?.lines ?? []
+        #expect(lines.last?.text == "You joined #c.")
+        #expect(lines.map(\.id) == lines.map(\.id).sorted())
+        // A buffer that already has lines is left alone.
+        state.restoreHistory(bufferName: "#c", isChannel: true, lines: old)
+        #expect(state.buffer(id: "#c")?.lines.count == lines.count)
+    }
+
+    @Test func kindRawValuesAreStable() {
+        #expect(ChatLine.Kind.message.rawValue == "message")
+        #expect(ChatLine.Kind(rawValue: "action") == .action)
+    }
+}

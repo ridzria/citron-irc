@@ -17,6 +17,10 @@ struct CitronCommands: Commands {
                 .keyboardShortcut("g", modifiers: .command)
             Button("Find Previous") { model.find(.previousMatch) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
+            Divider()
+            Button("Search All Logs…") { model.logSearchRequested = true }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+            Button("Open Logs Folder") { LogSettings.openFolder() }
         }
 
         CommandMenu("Server") {

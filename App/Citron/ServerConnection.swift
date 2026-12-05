@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import IRCKit
+import LogKit
 import SessionKit
 
 /// One server in the list: its settings, live session and chat state.
@@ -37,6 +38,9 @@ final class ServerConnection: Identifiable {
     @ObservationIgnored private var pendingFocus: String?
     @ObservationIgnored private var restartAfterStop = false
     @ObservationIgnored private var savedChannelListLoaded = false
+    /// Where chat lines are saved (set by AppModel; nil if the log database couldn't open).
+    @ObservationIgnored var logStore: LogStore?
+    @ObservationIgnored private var historyRestored = false
     /// Sorted member lists per buffer, reused until the members change.
     @ObservationIgnored private var memberCache: [String: (version: Int, members: [ChatMember])] = [:]
 
@@ -74,6 +78,7 @@ final class ServerConnection: Identifiable {
             state.activeBufferID = active == nil ? nil : NetworkState.serverBufferID
             if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
             connectedHost = config.host
+            historyRestored = false
         }
         let session = IRCSession(config: config)
         self.session = session
@@ -87,7 +92,11 @@ final class ServerConnection: Identifiable {
                 sessionEnded()
             }
         }
-        Task { await session.start() }
+        Task {
+            // Show earlier messages from the logs before the first JOIN arrives.
+            await restoreHistoryIfNeeded()
+            await session.start()
+        }
     }
 
     /// Disconnects, or cancels a pending reconnect.
@@ -207,6 +216,7 @@ final class ServerConnection: Identifiable {
             send([IRCMessage(command: "PART", params: [buffer.name])], noteIn: nil)
         }
         state.removeBuffer(id: buffer.id)
+        rememberOpenChannels()
         memberCache[buffer.id] = nil
         MessageLogCache.removeLog(for: BufferRef(serverID: id, bufferID: buffer.id))
         onFocusRequest?(NetworkState.serverBufferID, false)
@@ -234,6 +244,64 @@ final class ServerConnection: Identifiable {
         }
     }
 
+    // MARK: - Logs
+
+    /// On the first connect: fill channels you'll join, and conversations from
+    /// the last 3 days, with their last lines from the logs.
+    private func restoreHistoryIfNeeded() async {
+        guard !historyRestored else { return }
+        historyRestored = true
+        let count = LogSettings.restoreCount
+        guard count > 0, settings.saveLogs, let logStore else { return }
+        let server = id.uuidString
+        var buffers: [(name: String, isChannel: Bool)] = settings.joinList.map { ($0, true) }
+        let recent = await logStore.recentBuffers(server: server, since: Date().addingTimeInterval(-3 * 86_400), limit: 20)
+        for summary in recent where !state.isChannelName(summary.bufferName) {
+            buffers.append((summary.bufferName, false))
+        }
+        for (name, isChannel) in buffers {
+            let entries = await logStore.recent(server: server, buffer: IRCCase.fold(name), limit: count)
+            let lines = entries.compactMap { entry -> ChatLine? in
+                guard let kind = ChatLine.Kind(rawValue: entry.kind) else { return nil }
+                return ChatLine(id: 0, date: entry.date, kind: kind, nick: entry.nick, text: entry.text, isSelf: entry.isSelf)
+            }
+            state.restoreHistory(bufferName: name, isChannel: isChannel, lines: lines)
+        }
+    }
+
+    /// Saves lines added since the last event (not the server window, not local notes).
+    private func saveNewLines() {
+        let appended = state.drainAppendedLines()
+        guard settings.saveLogs, let logStore, !appended.isEmpty else { return }
+        let server = id.uuidString
+        let entries = appended.compactMap { item -> LogEntry? in
+            guard item.bufferKind != .server, item.line.kind != .info, item.line.kind != .error else { return nil }
+            return LogEntry(
+                server: server,
+                buffer: item.bufferID,
+                bufferName: item.bufferName,
+                date: item.line.date,
+                kind: item.line.kind.rawValue,
+                nick: item.line.nick,
+                text: item.line.text,
+                isSelf: item.line.isSelf,
+                isHighlight: item.line.isHighlight
+            )
+        }
+        guard !entries.isEmpty else { return }
+        Task { await logStore.append(entries) }
+    }
+
+    /// Remembers which channels are open, so the next launch rejoins them.
+    private func rememberOpenChannels() {
+        let open = state.channelsToRejoin
+        guard Set(open.map(IRCCase.fold)) != Set(settings.rememberedChannels.map(IRCCase.fold)) else { return }
+        var updated = settings
+        updated.rememberedChannels = open
+        settings = updated
+        onSettingsChange?(updated)
+    }
+
     private func handle(_ event: SessionEvent, from session: IRCSession) {
         let previousHighlight = state.lastHighlight?.sequence
         let previousLists = state.channelListProgress.completedCount
@@ -256,6 +324,10 @@ final class ServerConnection: Identifiable {
         }
         if let highlight = state.lastHighlight, highlight.sequence != previousHighlight {
             onHighlight?(highlight)
+        }
+        saveNewLines()
+        if case .message(let message) = event, ["JOIN", "PART", "KICK"].contains(message.command) {
+            rememberOpenChannels()
         }
 
         switch event {

@@ -400,3 +400,29 @@ Your part:
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)".
 - Commit `Register .citrontheme file type; commit launch roadmap` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): Settings → Export… a custom theme to the Desktop; in Finder (Get Info) its Kind is "Citron Theme"; Delete… it; Import… → the file is selectable and the theme comes back. Picking some other file (e.g. a .txt) shows "That file isn't a Citron theme".
+
+### Batch 10 — Saved logs, search, restore on launch, remembered channels
+**Status:** In progress; 141 package tests and Debug/Release builds pass.
+
+Spec: PLAN.md §9 Batch 10. Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
+- Package: new library **`LogKit`** (`Sources/LogKit/LogStore.swift`: SQLite via the system `SQLite3` module, `linkerSettings: [.linkedLibrary("sqlite3")]`, FTS5 search with a LIKE fallback) and `Tests/LogKitTests/LogStoreTests.swift`. `SessionKit`: `ChatLine.Kind` now has `String` raw values (stored in logs), `AppendedLine`, `NetworkState.drainAppendedLines()` and `restoreHistory(bufferName:isChannel:lines:)`; tests appended to `NetworkStateTests.swift`. Public API changed → build Release locally before pushing.
+- App: new `App/Citron/LogSearch.swift` (`LogSettings`, `AppLogStore.shared` — database at `~/Library/Application Support/Citron/Logs/citron-logs.sqlite`, `LogSearchView`). Changed `ServerConnection.swift` (saves new lines, restores history before the first connect, remembers open channels), `ServerSettings.swift` (`saveLogs`, `rememberedChannels`, `joinList`), `AppModel.swift` (`logStore`, `logSearchRequested`, keeps remembered channels when saving the editor), `ContentView.swift` (opens the search window), `CitronApp.swift` (`Window("Search All Logs", id: "log-search")`), `CitronCommands.swift` (Edit → Search All Logs… ⇧⌘F, Open Logs Folder), `SettingsView.swift` (Logs tab), `ServerSettingsView.swift` ("Save chat logs" toggle).
+
+Steps
+- Link the new package product **`LogKit`** to the `Citron` app target (next to IRCKit and SessionKit). Add `LogSearch.swift` to the target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **141 tests** (30 IRCKit + 106 SessionKit + 5 LogKit; report the exact number). Report failures in full; don't edit tests or logic.
+- Build **Debug and Release** for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line). CI's `swift test` job must also run LogKit tests.
+- `CHANGELOG.md` under [Unreleased] → Added:
+  - "Chat logs: every channel and private conversation is saved on this Mac (SQLite), with a per-server on/off switch (Batch 10)"
+  - "Search All Logs (⇧⌘F): search every server and conversation, see the conversation around a result, double-click to open it (Batch 10)"
+  - "Earlier messages are shown after a restart (Settings → Logs: none / 100 / 300 / 1000 lines) (Batch 10)"
+  - "Citron remembers the channels you were in and rejoins them next time, like LimeChat (Batch 10)"
+  - "Settings → Logs: Open Logs Folder, Delete All Logs (Batch 10)"
+- Commit `Add chat logs, log search and restore on launch` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Chat a little in `#citron` (Libera) and Rizon `#citron`; `/join #citron-test3` by hand.
+  2. Quit (⌘Q) and run again → each channel shows its last messages above a grey "— Earlier messages from your logs —" line, then the new join; `#citron-test3` is rejoined automatically.
+  3. ⇧⌘F → Search All Logs. Search a word you typed → results with date, where (channel · server), who, message. Select one → the conversation around it below, the line highlighted. Double-click → the main window shows that channel. "All servers" / one server filter works.
+  4. Settings → Logs: change "Show earlier messages" to None → after restart, no history. Open Logs Folder shows `citron-logs.sqlite`. Saved lines count is shown.
+  5. Server Properties → untick "Save chat logs" for Rizon → new Rizon lines aren't found by search.
+  6. Delete All Logs… (confirm) → search finds nothing; count 0.

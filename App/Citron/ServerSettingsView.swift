@@ -49,6 +49,7 @@ struct ServerSettingsView: View {
                 Section("On connect") {
                     TextField("Join channels", text: $draft.channels, prompt: Text("#channel #another"))
                     Toggle("Connect when Citron starts", isOn: $draft.autoConnect)
+                    Toggle("Save chat logs", isOn: $draft.saveLogs)
                 }
             }
             .formStyle(.grouped)

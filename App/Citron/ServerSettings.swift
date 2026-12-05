@@ -18,6 +18,10 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     var useSASL = true
     /// Connect when Citron starts.
     var autoConnect = false
+    /// Save this server's channels and conversations to the chat logs.
+    var saveLogs = true
+    /// Channels you were in last time (rejoined on the next launch, like LimeChat).
+    var rememberedChannels: [String] = []
 
     init() {}
 
@@ -55,12 +59,19 @@ struct ServerSettings: Codable, Equatable, Identifiable {
             }
     }
 
+    /// "Join channels" plus the channels you had open last time, without duplicates.
+    var joinList: [String] {
+        var seen = Set<String>()
+        return (channelList + rememberedChannels).filter { seen.insert(IRCCase.fold($0)).inserted }
+    }
+
     /// A copy with a new identity, for Server → Copy Server.
     func duplicated() -> ServerSettings {
         var copy = self
         copy.id = UUID()
         copy.name = "\(displayName) copy"
         copy.autoConnect = false
+        copy.rememberedChannels = []
         return copy
     }
 
@@ -77,7 +88,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
             serverPassword: serverPassword.flatMap { $0.isEmpty ? nil : $0 },
             sasl: useSASL ? password.map { SASLCredentials(account: nick, password: $0) } : nil,
             nickServPassword: password,
-            autojoin: channelList,
+            autojoin: joinList,
             clientVersion: "Citron \(Self.appVersion)"
         )
     }
@@ -95,6 +106,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, host, port, useTLS, nickname, realname, channels, useSASL, autoConnect
+        case saveLogs, rememberedChannels
     }
 
     init(from decoder: Decoder) throws {
@@ -111,6 +123,8 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         channels = try container.decodeIfPresent(String.self, forKey: .channels) ?? ""
         useSASL = try container.decodeIfPresent(Bool.self, forKey: .useSASL) ?? true
         autoConnect = try container.decodeIfPresent(Bool.self, forKey: .autoConnect) ?? false
+        saveLogs = try container.decodeIfPresent(Bool.self, forKey: .saveLogs) ?? true
+        rememberedChannels = try container.decodeIfPresent([String].self, forKey: .rememberedChannels) ?? []
     }
 }
 

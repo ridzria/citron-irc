@@ -1,4 +1,5 @@
 import AppKit
+import LogKit
 import SessionKit
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct SettingsView: View {
         TabView {
             AppearanceSettingsView()
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
+            LogsSettingsView()
+                .tabItem { Label("Logs", systemImage: "archivebox") }
         }
         .frame(width: 620, height: 640)
     }
@@ -316,5 +319,54 @@ private struct ColorRow: View {
             Button("System") { hex = nil }
                 .disabled(hex == nil)
         }
+    }
+}
+
+/// Settings → Logs.
+private struct LogsSettingsView: View {
+    @AppStorage(LogSettings.restoreCountKey) private var restoreCount = 300
+    @State private var confirmingDelete = false
+    @State private var lineCount: Int?
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Citron saves every channel and private conversation on this Mac, so you can search them (⇧⌘F) and see earlier messages after a restart. Turn logging off for a server in its Server Properties.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Section("When Citron starts") {
+                Picker("Show earlier messages", selection: $restoreCount) {
+                    ForEach(LogSettings.restoreChoices, id: \.self) { count in
+                        Text(count == 0 ? "None" : "Last \(count) lines").tag(count)
+                    }
+                }
+            }
+            Section("Storage") {
+                LabeledContent("Saved lines", value: lineCount.map { $0.formatted() } ?? "…")
+                LabeledContent("Location", value: LogSettings.folder.path(percentEncoded: false))
+                HStack {
+                    Button("Open Logs Folder") { LogSettings.openFolder() }
+                    Spacer()
+                    Button("Delete All Logs…", role: .destructive) { confirmingDelete = true }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .task { await refreshCount() }
+        .confirmationDialog("Delete all chat logs?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete All Logs", role: .destructive) {
+                Task {
+                    await AppLogStore.shared?.deleteAll()
+                    await refreshCount()
+                }
+            }
+        } message: {
+            Text("Every saved line from every server will be removed from this Mac. You can't undo this.")
+        }
+    }
+
+    private func refreshCount() async {
+        lineCount = await AppLogStore.shared?.count()
     }
 }

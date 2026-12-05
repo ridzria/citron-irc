@@ -21,6 +21,8 @@ public struct NetworkState: Sendable {
     public private(set) var channelListProgress = ChannelListProgress()
     public private(set) var lastChannelList: [ChannelListing] = []
     private var collectingChannelList: [ChannelListing] = []
+    /// Lines added since the last `drainAppendedLines()` (restored history excluded).
+    private var appendedLines: [AppendedLine] = []
 
     /// The buffer the user is looking at. Its unread counts stay at zero.
     public var activeBufferID: String? {
@@ -84,6 +86,33 @@ public struct NetworkState: Sendable {
     public mutating func openQuery(_ nick: String) -> String {
         let index = queryIndex(nick, create: true) ?? 0
         return buffers[index].id
+    }
+
+    /// Lines added since the last call, for saving to the logs.
+    public mutating func drainAppendedLines() -> [AppendedLine] {
+        defer { appendedLines.removeAll(keepingCapacity: true) }
+        return appendedLines
+    }
+
+    /// Puts saved lines into a buffer that has none yet (on launch), followed
+    /// by a separator. Creates the buffer (not joined) if needed. Restored
+    /// lines don't count as unread and aren't reported for logging.
+    public mutating func restoreHistory(bufferName: String, isChannel: Bool, lines: [ChatLine]) {
+        guard !lines.isEmpty,
+              let index = isChannel ? channelIndex(bufferName, create: true) : queryIndex(bufferName, create: true),
+              buffers[index].lines.isEmpty else { return }
+        for line in lines.suffix(Self.maximumLinesPerBuffer - 1) {
+            nextLineID += 1
+            buffers[index].lines.append(ChatLine(
+                id: nextLineID, date: line.date, kind: line.kind, nick: line.nick,
+                text: line.text, isSelf: line.isSelf, isHighlight: false
+            ))
+        }
+        nextLineID += 1
+        buffers[index].lines.append(ChatLine(
+            id: nextLineID, date: lines.last?.date ?? Date(), kind: .info, nick: nil,
+            text: "— Earlier messages from your logs —", isSelf: false, isHighlight: false
+        ))
     }
 
     /// Removes all lines from a buffer.
@@ -456,6 +485,14 @@ public struct NetworkState: Sendable {
             id: nextLineID, date: date, kind: kind, nick: nick,
             text: text, isSelf: isSelf, isHighlight: highlight
         ))
+        if let line = buffers[index].lines.last {
+            appendedLines.append(AppendedLine(
+                bufferID: buffers[index].id,
+                bufferName: buffers[index].name,
+                bufferKind: buffers[index].kind,
+                line: line
+            ))
+        }
         let overflow = buffers[index].lines.count - Self.maximumLinesPerBuffer
         if overflow > 0 {
             buffers[index].lines.removeFirst(overflow)

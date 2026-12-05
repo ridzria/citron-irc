@@ -2,7 +2,8 @@ import Foundation
 
 /// One line shown in a buffer.
 public struct ChatLine: Identifiable, Sendable, Hashable {
-    public enum Kind: Sendable, Hashable {
+    /// Raw values are stored in the chat logs; don't rename them.
+    public enum Kind: String, Sendable, Hashable {
         case message, action, notice
         case join, part, quit, kick, nick, topic, mode
         case info, error
@@ -108,4 +109,12 @@ public struct ChannelListProgress: Sendable, Equatable {
     public internal(set) var completedCount = 0
 
     public init() {}
+}
+
+/// A line just added to a buffer (for saving to the logs).
+public struct AppendedLine: Sendable, Equatable {
+    public let bufferID: String
+    public let bufferName: String
+    public let bufferKind: ChatBuffer.Kind
+    public let line: ChatLine
 }
