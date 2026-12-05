@@ -71,7 +71,7 @@ Spec: PLAN.md §3 (SessionKit) and §4 v0.1. Claude has already written all Swif
   6. Optional: while connected, turn Wi-Fi off for ~10 s and back on → a red "Disconnected … Retrying in 2s" line, then it reconnects by itself.
 
 ### Batch 3 — Real chat window, instant reconnect, friendly errors
-**Status:** In progress; 89 tests pass and the Debug build succeeds with one supplied-code warning about unhandled `.wifiAware(_)`.
+**Status:** Done 2026-12-05. Commits `503549d` and `045d596`; CI run `47493562946` passed both jobs. One supplied-code warning remains about unhandled `.wifiAware(_)`.
 
 Spec: PLAN.md §4 v0.1 (channels, nick list, notifications later, sleep/wake handling). Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
 - Package (picked up by SwiftPM automatically, no project change): new `Sources/SessionKit/` files `ChatModels.swift`, `IRCCase.swift`, `InputParser.swift`, `NetworkPathWatcher.swift`, `NetworkState.swift`; changed `IRCConnection.swift`, `IRCSession.swift`. New tests `Tests/SessionKitTests/NetworkStateTests.swift`, `InputParserTests.swift`, `ConnectionHealthTests.swift`.
