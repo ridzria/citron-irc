@@ -335,7 +335,7 @@ Found in Batch 8c testing (screen recording): switching to or from `#linux` (2,3
 - User checks in Xcode (⌘R): click quickly between `#linux`, `#citron` and the Server rows — the main area changes at the same moment as the sidebar highlight. The member panel shows "2,371 members" for `#linux` and scrolls smoothly; operators (`@`) at the top. Show/Hide Members (⌥⌘M) still works and still stays open after visiting the server window.
 
 ### Batch 8e — Member list: double-click to chat, right-click menu
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `c8ea47a`; CI run [47512313005](https://github.com/ridzria/citron-irc/actions/runs/47512313005) passed both jobs.
 
 User request: open a private chat from the member list. Claude has changed (app only):
 - `App/Citron/MemberListView.swift`: `MemberAction` enum; double-click a name → `.query`; right-click → menu with the nick as title, Open Conversation, Whois, Copy Nickname, Insert Name into Message, CTCP ▸ (Version, Ping, Time), Op, Deop, Voice, Devoice, Kick, Ban, Kick + Ban (moderation items greyed out unless we are `~ & @ %` in that channel).
