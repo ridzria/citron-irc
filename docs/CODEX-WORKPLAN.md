@@ -347,7 +347,7 @@ User request: open a private chat from the member list. Claude has changed (app 
 - User checks in Xcode (⌘R): in `#citron`, double-click a name → a private conversation opens and is selected. Right-click a name → the menu above; "Insert Name into Message" puts `nick: ` in the input box; Whois shows the reply in the server window (or the open conversation). In `#linux` (not op) Op/Kick/Ban are greyed out; in your own channel (op) they work.
 
 ### Batch 9a — Themes and appearance (Settings ⌘,)
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `79655dc`; CI run [47516616786](https://github.com/ridzria/citron-irc/actions/runs/47516616786) passed both jobs.
 
 Spec: PLAN.md v1.0 "themes"; user request for mIRC-style customisation and pre-built themes (incl. Matrix). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
 - Package: `Sources/SessionKit/ChatModels.swift` — `ChatLine` gets a **public** init (used by the theme preview). Public API changed → build Release locally before pushing.
