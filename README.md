@@ -32,14 +32,14 @@ See the full [plan and roadmap](docs/PLAN.md).
 
 ## Building from source
 
-You need Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need Xcode 27.
 
 ```sh
-brew install xcodegen
 git clone https://github.com/ridzria/citron-irc.git
 cd citron-irc
-xcodegen            # generates Citron.xcodeproj
 open Citron.xcodeproj
+
+Press Run in Xcode to build and launch Citron.
 ```
 
 Run the protocol library tests on their own:
@@ -56,7 +56,7 @@ Packages/CitronKit/     Swift package
   Sources/IRCKit/       IRC protocol: message parsing, IRCv3 tags (no UI)
   Tests/IRCKitTests/    Unit tests
 docs/PLAN.md            Roadmap and decisions
-project.yml             XcodeGen project definition
+Citron.xcodeproj        Xcode project
 ```
 
 ## Contributing
