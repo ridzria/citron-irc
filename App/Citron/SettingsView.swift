@@ -20,7 +20,7 @@ private struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             Section {
-                ThemePreview(style: store.style, showJoinsParts: store.showJoinsParts)
+                ThemePreview(key: ThemePreview.settingsKey, style: store.style, showJoinsParts: store.showJoinsParts)
                     .frame(height: 210)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
@@ -31,6 +31,27 @@ private struct AppearanceSettingsView: View {
                     ForEach(Theme.builtIn) { theme in
                         Text(theme.name).tag(theme.id)
                     }
+                    if !store.customThemes.isEmpty {
+                        Divider()
+                        ForEach(store.customThemes) { theme in
+                            Text(theme.name).tag(theme.id)
+                        }
+                    }
+                }
+                HStack {
+                    Button("Duplicate") { editing = store.duplicateCurrentTheme() }
+                    Button("Edit…") { editing = store.theme }
+                        .disabled(!store.isCustom(store.themeID))
+                    Button("Delete…") { confirmingDelete = true }
+                        .disabled(!store.isCustom(store.themeID))
+                    Spacer()
+                    Button("Import…", action: importTheme)
+                    Button("Export…", action: exportTheme)
+                }
+                if !store.isCustom(store.themeID) {
+                    Text("Built-in themes can't be changed. Click Duplicate to make your own copy, then Edit… its colours.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -65,13 +86,56 @@ private struct AppearanceSettingsView: View {
                 Toggle("Show joins, parts and quits", isOn: $store.showJoinsParts)
             }
 
-            Section {
-                Text("Your own themes with custom colours, and importing/exporting themes, are coming next.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
         }
         .formStyle(.grouped)
+        .sheet(item: $editing) { theme in
+            ThemeEditorView(theme: theme) { edited in
+                store.saveTheme(edited)
+                editing = nil
+            } onCancel: {
+                editing = nil
+            }
+        }
+        .confirmationDialog(
+            "Delete the theme “\(store.theme.name)”?",
+            isPresented: $confirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Theme", role: .destructive) { store.deleteTheme(id: store.themeID) }
+        } message: {
+            Text("You can't undo this. Export it first if you want to keep a copy.")
+        }
+        .alert("Couldn't import theme", isPresented: Binding(get: { importError != nil }, set: { if !$0 { importError = nil } })) {
+            Button("OK") { importError = nil }
+        } message: {
+            Text(importError ?? "")
+        }
+    }
+
+    @State private var editing: Theme?
+    @State private var confirmingDelete = false
+    @State private var importError: String?
+
+    private func importTheme() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [Theme.fileType, .json]
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose a Citron theme (.citrontheme)"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try store.importTheme(from: url)
+        } catch {
+            importError = "That file isn't a Citron theme (\(error.localizedDescription))."
+        }
+    }
+
+    private func exportTheme() {
+        let theme = store.theme
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [Theme.fileType]
+        panel.nameFieldStringValue = theme.name.replacingOccurrences(of: "/", with: "-") + ".citrontheme"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        try? store.exportTheme(theme, to: url)
     }
 
     private var themeFontName: String {
@@ -105,13 +169,16 @@ private struct AppearanceSettingsView: View {
 
 /// A few sample lines in the current style.
 private struct ThemePreview: View {
+    let key: BufferRef
     let style: RenderStyle
     let showJoinsParts: Bool
 
-    private static let key = BufferRef(serverID: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, bufferID: "#preview")
+    static let settingsKey = BufferRef(serverID: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, bufferID: "#preview")
+    static let editorKey = BufferRef(serverID: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, bufferID: "#preview")
 
     var body: some View {
-        MessageLogView(cacheKey: Self.key, lines: lines, findCommand: nil, style: style)
+        MessageLogView(cacheKey: key, lines: lines, findCommand: nil, style: style)
+            .background(style.background.map { Color(nsColor: $0) } ?? .clear)
     }
 
     private var lines: [ChatLine] {
@@ -128,5 +195,124 @@ private struct ThemePreview: View {
             ChatLine(id: 9, date: now, kind: .error, nick: nil, text: "Cannot send to channel (+m)."),
         ]
         return showJoinsParts ? all : all.filter { $0.kind != .join && $0.kind != .quit && $0.kind != .part }
+    }
+}
+
+/// Edit a custom theme: name, every colour, nickname colours, font.
+private struct ThemeEditorView: View {
+    @State private var draft: Theme
+    let onSave: (Theme) -> Void
+    let onCancel: () -> Void
+
+    init(theme: Theme, onSave: @escaping (Theme) -> Void, onCancel: @escaping () -> Void) {
+        _draft = State(initialValue: theme)
+        self.onSave = onSave
+        self.onCancel = onCancel
+    }
+
+    /// Citron's own nickname colours, as a starting point for a custom list.
+    private static let defaultNickColors = [
+        "#007AFF", "#34C759", "#FF9500", "#FF2D55", "#AF52DE", "#30B0C7", "#5856D6", "#00C7BE", "#32ADE6", "#A2845E",
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ThemePreview(
+                key: ThemePreview.editorKey,
+                style: AppearanceStore.shared.previewStyle(for: draft),
+                showJoinsParts: true
+            )
+            .frame(height: 190)
+            Divider()
+            Form {
+                TextField("Name", text: $draft.name)
+                Section("Colours (System = follow macOS Light/Dark)") {
+                    ColorRow(title: "Background", hex: $draft.background, fallback: .textBackgroundColor)
+                    ColorRow(title: "Text", hex: $draft.text, fallback: .labelColor)
+                    ColorRow(title: "Joins, parts, info", hex: $draft.events, fallback: .secondaryLabelColor)
+                    ColorRow(title: "Timestamps", hex: $draft.timestamp, fallback: .tertiaryLabelColor)
+                    ColorRow(title: "Links", hex: $draft.link, fallback: .linkColor)
+                    ColorRow(title: "Mention highlight", hex: $draft.highlight, fallback: .systemYellow)
+                    ColorRow(title: "Your nickname", hex: $draft.ownNick, fallback: .controlAccentColor)
+                    ColorRow(title: "Notices", hex: $draft.notice, fallback: .systemOrange)
+                    ColorRow(title: "Errors", hex: $draft.error, fallback: .systemRed)
+                }
+                Section("Nickname colours") {
+                    Toggle("Use Citron's nickname colours", isOn: Binding(
+                        get: { draft.nickColors == nil },
+                        set: { draft.nickColors = $0 ? nil : (draft.nickColors ?? Self.defaultNickColors) }
+                    ))
+                    if let colors = draft.nickColors {
+                        ScrollView(.horizontal) {
+                            HStack {
+                                ForEach(colors.indices, id: \.self) { index in
+                                    ColorPicker("", selection: Binding(
+                                        get: { Color(nsColor: NSColor(hex: colors[index]) ?? .labelColor) },
+                                        set: { if let hex = $0.hexString, index < (draft.nickColors?.count ?? 0) { draft.nickColors?[index] = hex } }
+                                    ), supportsOpacity: false)
+                                    .labelsHidden()
+                                }
+                            }
+                        }
+                        HStack {
+                            Button("Add Colour") { draft.nickColors?.append("#888888") }
+                            Button("Remove Last") { _ = draft.nickColors?.popLast() }
+                                .disabled(colors.count <= 1)
+                        }
+                    }
+                }
+                Section("Font") {
+                    Picker("Font", selection: Binding(
+                        get: { draft.fontName ?? "" },
+                        set: { draft.fontName = $0.isEmpty ? nil : $0 }
+                    )) {
+                        Text("System").tag("")
+                        Text("System Monospaced").tag("monospaced")
+                        Divider()
+                        ForEach(NSFontManager.shared.availableFontFamilies.filter { !$0.hasPrefix(".") }, id: \.self) {
+                            Text($0).tag($0)
+                        }
+                    }
+                    Stepper(value: $draft.fontSize, in: 9...32, step: 1) {
+                        LabeledContent("Size", value: "\(Int(draft.fontSize)) pt")
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel, action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") { onSave(draft) }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .padding()
+        }
+        .frame(width: 560, height: 700)
+    }
+}
+
+/// One colour: picker, plus "System" to follow macOS.
+private struct ColorRow: View {
+    let title: String
+    @Binding var hex: String?
+    let fallback: NSColor
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            if hex == nil {
+                Text("System").foregroundStyle(.secondary)
+            }
+            ColorPicker("", selection: Binding(
+                get: { Color(nsColor: NSColor(hex: hex) ?? fallback) },
+                set: { hex = $0.hexString }
+            ), supportsOpacity: false)
+            .labelsHidden()
+            Button("System") { hex = nil }
+                .disabled(hex == nil)
+        }
     }
 }

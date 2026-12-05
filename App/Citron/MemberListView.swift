@@ -46,20 +46,28 @@ struct MemberListView: View, Equatable {
     let bufferKey: BufferRef
     /// We are a channel operator here (enables Op/Kick/Ban…).
     let canModerate: Bool
+    /// Our nickname (shown in our own colour).
+    let ownNickname: String
+    /// Theme colours, so nicknames match the messages.
+    let style: RenderStyle
     let onAction: (MemberAction, String) -> Void
 
     nonisolated static func == (lhs: MemberListView, rhs: MemberListView) -> Bool {
-        lhs.version == rhs.version
-            && lhs.bufferKey == rhs.bufferKey
-            && lhs.members.count == rhs.members.count
-            && lhs.canModerate == rhs.canModerate
+        MainActor.assumeIsolated {
+            lhs.version == rhs.version
+                && lhs.bufferKey == rhs.bufferKey
+                && lhs.members.count == rhs.members.count
+                && lhs.canModerate == rhs.canModerate
+                && lhs.ownNickname == rhs.ownNickname
+                && lhs.style.version == rhs.style.version
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("\(members.count.formatted()) \(members.count == 1 ? "member" : "members")")
                 .font(.headline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color(nsColor: style.events))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             Divider()
@@ -68,9 +76,12 @@ struct MemberListView: View, Equatable {
                 version: version,
                 bufferKey: bufferKey,
                 canModerate: canModerate,
+                ownNickname: ownNickname,
+                style: style,
                 onAction: onAction
             )
         }
+        .background(style.background.map { Color(nsColor: $0) } ?? .clear)
     }
 }
 
@@ -79,6 +90,8 @@ private struct MemberTableView: NSViewRepresentable {
     let version: Int
     let bufferKey: BufferRef
     let canModerate: Bool
+    let ownNickname: String
+    let style: RenderStyle
     let onAction: (MemberAction, String) -> Void
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -109,20 +122,21 @@ private struct MemberTableView: NSViewRepresentable {
         context.coordinator.table = table
         context.coordinator.onAction = onAction
         context.coordinator.canModerate = canModerate
-        context.coordinator.apply(members, version: version, key: bufferKey)
+        context.coordinator.apply(members, version: version, key: bufferKey, style: style, ownNickname: ownNickname)
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.onAction = onAction
         context.coordinator.canModerate = canModerate
-        context.coordinator.apply(members, version: version, key: bufferKey)
+        context.coordinator.apply(members, version: version, key: bufferKey, style: style, ownNickname: ownNickname)
     }
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
 
+    @MainActor
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
         weak var table: NSTableView?
         var onAction: ((MemberAction, String) -> Void)?
@@ -133,9 +147,21 @@ private struct MemberTableView: NSViewRepresentable {
         private var key: BufferRef?
         private static let cellID = NSUserInterfaceItemIdentifier("memberCell")
 
-        func apply(_ members: [ChatMember], version: Int, key: BufferRef) {
-            guard version != self.version || key != self.key || members.count != self.members.count else { return }
+        private var style: RenderStyle = .placeholder
+        private var ownNickname = ""
+
+        func apply(_ members: [ChatMember], version: Int, key: BufferRef, style: RenderStyle, ownNickname: String) {
+            let styleChanged = style.version != self.style.version || ownNickname != self.ownNickname
+            guard styleChanged || version != self.version || key != self.key || members.count != self.members.count else { return }
             let channelChanged = key != self.key
+            self.style = style
+            self.ownNickname = ownNickname
+            if let table {
+                let background = style.background ?? .clear
+                table.backgroundColor = background
+                table.enclosingScrollView?.drawsBackground = style.background != nil
+                table.enclosingScrollView?.backgroundColor = background
+            }
             self.members = members
             self.version = version
             self.key = key
@@ -156,12 +182,15 @@ private struct MemberTableView: NSViewRepresentable {
                 string: (member.prefix.first.map(String.init) ?? " ") + " ",
                 attributes: [
                     .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular),
-                    .foregroundColor: NSColor.secondaryLabelColor,
+                    .foregroundColor: style.events,
                 ]
             )
+            // Same colour as the nickname in the messages (theme palette,
+            // "Colour nicknames" setting, own colour for yourself).
+            let isSelf = IRCCase.fold(member.nick) == IRCCase.fold(ownNickname)
             text.append(NSAttributedString(string: member.nick, attributes: [
                 .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
-                .foregroundColor: NSColor(NickColor.color(for: member.nick)),
+                .foregroundColor: style.nickColor(member.nick, isSelf: isSelf),
             ]))
             cell.textField?.attributedStringValue = text
             return cell

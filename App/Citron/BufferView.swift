@@ -17,7 +17,7 @@ struct BufferView: View {
     var body: some View {
         VStack(spacing: 0) {
             if buffer.kind == .channel {
-                TopicBar(topic: buffer.topic)
+                TopicBar(topic: buffer.topic, style: appearance.style)
                 Divider()
             }
             MessageLogView(
@@ -46,7 +46,7 @@ struct BufferView: View {
             HStack(spacing: 8) {
                 Text(nickname)
                     .font(.callout.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color(nsColor: appearance.style.ownNick))
                 ChatInputField(
                     text: $input,
                     placeholder: placeholder,
@@ -59,11 +59,14 @@ struct BufferView: View {
                     },
                     onComplete: { current in model.complete(current) },
                     onEdit: { model.inputChanged() },
-                    onSpecialKey: handleSpecialKey
+                    onSpecialKey: handleSpecialKey,
+                    textColor: appearance.style.background == nil ? nil : appearance.style.text,
+                    font: appearance.style.background == nil ? nil : appearance.style.font
                 )
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
+            .background(themeBackground)
         }
         .onChange(of: input) { _, _ in
             commandSelection = 0
@@ -72,6 +75,11 @@ struct BufferView: View {
     }
 
     private var appearance: AppearanceStore { AppearanceStore.shared }
+
+    /// Theme background for the topic bar and input box (none for the system theme).
+    private var themeBackground: Color {
+        appearance.style.background.map { Color(nsColor: $0) } ?? .clear
+    }
 
     /// Settings → Appearance → "Show joins, parts and quits".
     private var visibleLines: [ChatLine] {
@@ -184,16 +192,18 @@ private struct UsageHint: View {
 
 private struct TopicBar: View {
     let topic: String?
+    let style: RenderStyle
 
     var body: some View {
         Text(topic.map(IRCTextStripper.strip) ?? "No topic")
             .font(.callout)
-            .foregroundStyle(topic == nil ? .tertiary : .secondary)
+            .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
             .lineLimit(2)
             .textSelection(.enabled)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
+            .background(style.background.map { Color(nsColor: $0) } ?? .clear)
     }
 }
 

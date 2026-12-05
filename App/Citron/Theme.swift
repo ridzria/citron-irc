@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import Observation
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - Theme
 
@@ -26,6 +27,9 @@ struct Theme: Codable, Equatable, Identifiable {
     /// nil = system font, "monospaced" = system monospaced, otherwise a font family name.
     var fontName: String? = nil
     var fontSize: Double = 13
+
+    /// `.citrontheme` files (JSON) for Settings → Import / Export.
+    static let fileType = UTType(filenameExtension: "citrontheme", conformingTo: .json) ?? .json
 
     static let citron = Theme(id: "citron", name: "Citron (follows macOS)")
 
@@ -158,6 +162,8 @@ final class AppearanceStore {
     var nickStyle: NickStyle { didSet { changed() } }
     var colorNicknames: Bool { didSet { changed() } }
     var showJoinsParts: Bool { didSet { changed() } }
+    /// Themes the user made (Duplicate / Import), saved separately.
+    var customThemes: [Theme] { didSet { saveCustomThemes(); changed() } }
 
     /// Everything the message area needs, resolved to fonts and colours.
     private(set) var style: RenderStyle
@@ -165,7 +171,13 @@ final class AppearanceStore {
     @ObservationIgnored private var version = 0
 
     var theme: Theme {
-        Theme.builtIn.first { $0.id == themeID } ?? .citron
+        allThemes.first { $0.id == themeID } ?? .citron
+    }
+
+    var allThemes: [Theme] { Theme.builtIn + customThemes }
+
+    func isCustom(_ id: String) -> Bool {
+        customThemes.contains { $0.id == id }
     }
 
     private struct Saved: Codable {
@@ -180,6 +192,7 @@ final class AppearanceStore {
     }
 
     private static let defaultsKey = "appearance.v1"
+    private static let customThemesKey = "themes.custom.v1"
 
     private init() {
         let saved = UserDefaults.standard.data(forKey: Self.defaultsKey)
@@ -192,6 +205,8 @@ final class AppearanceStore {
         nickStyle = saved.nickStyle
         colorNicknames = saved.colorNicknames
         showJoinsParts = saved.showJoinsParts
+        customThemes = UserDefaults.standard.data(forKey: Self.customThemesKey)
+            .flatMap { try? JSONDecoder().decode([Theme].self, from: $0) } ?? []
         style = RenderStyle.placeholder
         style = makeStyle()
     }
@@ -200,6 +215,68 @@ final class AppearanceStore {
     func resetFont() {
         fontName = nil
         fontSize = nil
+    }
+
+    // MARK: Custom themes
+
+    /// Copies the current theme into a new custom theme and selects it.
+    @discardableResult
+    func duplicateCurrentTheme() -> Theme {
+        var copy = theme
+        copy.id = "custom-\(UUID().uuidString)"
+        copy.name = "\(theme.name.replacingOccurrences(of: " (follows macOS)", with: "")) copy"
+        customThemes.append(copy)
+        themeID = copy.id
+        return copy
+    }
+
+    func saveTheme(_ theme: Theme) {
+        guard let index = customThemes.firstIndex(where: { $0.id == theme.id }) else { return }
+        customThemes[index] = theme
+    }
+
+    func deleteTheme(id: String) {
+        customThemes.removeAll { $0.id == id }
+        if themeID == id { themeID = Theme.citron.id }
+    }
+
+    /// Reads a `.citrontheme` file (JSON) and adds it as a custom theme.
+    @discardableResult
+    func importTheme(from url: URL) throws -> Theme {
+        var theme = try JSONDecoder().decode(Theme.self, from: Data(contentsOf: url))
+        if allThemes.contains(where: { $0.id == theme.id }) {
+            theme.id = "custom-\(UUID().uuidString)"
+        }
+        customThemes.append(theme)
+        themeID = theme.id
+        return theme
+    }
+
+    func exportTheme(_ theme: Theme, to url: URL) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try encoder.encode(theme).write(to: url, options: .atomic)
+    }
+
+    /// The style a theme would have with the current settings (editor preview).
+    func previewStyle(for theme: Theme) -> RenderStyle {
+        version += 1
+        return RenderStyle(
+            version: version,
+            theme: theme,
+            fontName: theme.fontName,
+            fontSize: theme.fontSize,
+            lineSpacing: lineSpacing.rawValue,
+            timestampFormat: timestampFormat,
+            nickStyle: nickStyle,
+            colorNicknames: colorNicknames
+        )
+    }
+
+    private func saveCustomThemes() {
+        if let data = try? JSONEncoder().encode(customThemes) {
+            UserDefaults.standard.set(data, forKey: Self.customThemesKey)
+        }
     }
 
     private func changed() {
@@ -348,6 +425,19 @@ extension NSColor {
             green: CGFloat((rgb >> 8) & 0xFF) / 255,
             blue: CGFloat(rgb & 0xFF) / 255,
             alpha: 1
+        )
+    }
+}
+
+extension Color {
+    /// "#RRGGBB" in sRGB, for saving theme colours.
+    var hexString: String? {
+        guard let color = NSColor(self).usingColorSpace(.sRGB) else { return nil }
+        return String(
+            format: "#%02X%02X%02X",
+            Int((color.redComponent * 255).rounded()),
+            Int((color.greenComponent * 255).rounded()),
+            Int((color.blueComponent * 255).rounded())
         )
     }
 }

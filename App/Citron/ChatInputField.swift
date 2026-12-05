@@ -31,6 +31,9 @@ struct ChatInputField: NSViewRepresentable {
     var onEdit: () -> Void
     /// Asked first for ↑ ↓ Tab Return Esc (used by the command helper).
     var onSpecialKey: (_ key: InputSpecialKey, _ current: String) -> InputKeyResult = { _, _ in .notHandled }
+    /// Theme text colour and font (nil = system).
+    var textColor: NSColor? = nil
+    var font: NSFont? = nil
 
     /// mIRC formatting shortcuts (Ctrl + key → control code).
     nonisolated static let formattingKeys: [String: String] = [
@@ -106,6 +109,16 @@ struct ChatInputField: NSViewRepresentable {
             }
         }
         field.placeholderString = placeholder
+        let color = textColor ?? .labelColor
+        if field.textColor != color {
+            field.textColor = color
+        }
+        let font = font ?? .preferredFont(forTextStyle: .body)
+        if field.font != font {
+            field.font = font
+        }
+        // The caret must be visible on dark theme backgrounds.
+        (field.currentEditor() as? NSTextView)?.insertionPointColor = color
     }
 
     func makeCoordinator() -> Coordinator {
@@ -119,6 +132,11 @@ struct ChatInputField: NSViewRepresentable {
 
         init(parent: ChatInputField) {
             self.parent = parent
+        }
+
+        func controlTextDidBeginEditing(_ notification: Notification) {
+            guard let field = notification.object as? NSTextField else { return }
+            (field.currentEditor() as? NSTextView)?.insertionPointColor = parent.textColor ?? .labelColor
         }
 
         func controlTextDidChange(_ notification: Notification) {

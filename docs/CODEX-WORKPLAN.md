@@ -363,3 +363,26 @@ Spec: PLAN.md v1.0 "themes"; user request for mIRC-style customisation and pre-b
   4. Timestamps Off / 14:05 / 14:05:09; Nicknames `nick` / `<nick>` / `nick:`; Line spacing Compact/Normal/Relaxed — all visible in the preview and channels.
   5. Turn off "Show joins, parts and quits" → `#linux` shows only conversation; turn on → they come back.
   6. Quit and relaunch → the chosen theme and settings are kept.
+
+### Batch 9b — Custom themes, whole-window theming, consistent nick colours
+**Status:** In progress; 133 package tests and Debug/Release builds pass.
+
+From Batch 9a testing: nickname colours in the member list didn't match the messages; topic bar and input box weren't themed. Plus custom themes (plan §9). Claude has changed (app only):
+- `App/Citron/Theme.swift`: custom themes in `AppearanceStore` (`customThemes`, saved under UserDefaults `themes.custom.v1`; duplicate, save, delete, import/export `.citrontheme` JSON, `previewStyle(for:)`), `Theme.fileType`, `Color.hexString`. Imports `UniformTypeIdentifiers`.
+- `App/Citron/SettingsView.swift`: theme buttons Duplicate / Edit… / Delete… / Import… / Export…; new `ThemeEditorView` (name, 9 colours with System reset, nickname colour list, font, size, live preview); `ThemePreview` takes a cache key.
+- `App/Citron/MemberListView.swift`: nickname colours come from `RenderStyle.nickColor` (same as messages, own colour for yourself, follows "Colour nicknames"); theme background and colours.
+- `App/Citron/BufferView.swift`, `App/Citron/ChatInputField.swift`: topic bar, input box (text colour, font, caret colour) and your nickname use the theme.
+- `App/Citron/ContentView.swift`: passes `ownNickname` and `style` to the member list.
+- **Compile fix (after first attempt):** `MemberTableView.Coordinator` in `MemberListView.swift` is now `@MainActor` (Claude). This fixes "main actor-isolated default value in a nonisolated context" at `private var style: RenderStyle = .placeholder` and the makeCell()/layout-anchor warnings.
+- Run `swift test` (expect 133). Build **Debug and Release** for My Mac. No new warnings.
+- `CHANGELOG.md` under [Unreleased]:
+  - Added: "Custom themes: duplicate any theme, edit every colour and the nickname palette, choose its font; import and export .citrontheme files (Batch 9b)"
+  - Changed: "Themes now cover the topic bar, input box and member list (Batch 9b)"
+  - Fixed: "Member list nickname colours now match the messages (Batch 9b)"
+- Commit `Custom themes and whole-window theming` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Settings → Theme **Matrix**: topic bar, messages, input box (green text, visible caret) and member list are all black/green; nicknames in the member list have the same colours as in the messages; your own nick matches.
+  2. Turn off "Colour nicknames" → member list and messages both go plain.
+  3. With Matrix selected click **Duplicate** → "Matrix copy" appears and the editor opens. Change Background and Text colours, add a nickname colour, rename it "My Theme", Save → the whole window uses it.
+  4. **Export…** saves `My Theme.citrontheme`; **Delete…** removes it (confirmation); **Import…** that file → it's back and selected.
+  5. Built-in themes show a note that they can't be edited; Edit… and Delete… are greyed out for them.

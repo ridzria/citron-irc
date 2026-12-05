@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Custom themes: duplicate any theme, edit every colour and the nickname palette, choose its font; import and export .citrontheme files (Batch 9b)
 - Settings window (⌘,) with Appearance: 8 built-in themes (Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast), font and size, line spacing, timestamp format, nickname style, nickname colours on/off, show/hide joins, parts and quits, with a live preview (Batch 9a)
 - Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)
 - Channel List window (⌘L or /list): download a server's channels, search names and topics, sort by users, filter by minimum users, double-click to join; the list is saved per server (Batch 8)
@@ -32,11 +33,13 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Changed
+- Themes now cover the topic bar, input box and member list (Batch 9b)
 - /list no longer floods the server window (Batch 8)
 - Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Member list nickname colours now match the messages (Batch 9b)
 - Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)
 - Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)
 - Hostmasks in join/quit lines are no longer shown as email links (Batch 8c)

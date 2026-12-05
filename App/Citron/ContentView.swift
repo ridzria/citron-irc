@@ -67,6 +67,8 @@ struct ContentView: View {
                         version: buffer.membersVersion,
                         bufferKey: ref,
                         canModerate: ownPrefix.contains { "~&@%".contains($0) },
+                        ownNickname: server.state.nickname,
+                        style: AppearanceStore.shared.style,
                         onAction: { action, nick in model.memberAction(action, nick: nick, in: ref) }
                     )
                     .equatable()
