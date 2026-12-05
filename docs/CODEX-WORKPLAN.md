@@ -39,7 +39,7 @@ Spec: PLAN.md §5 (Open source and repo setup). Files: git repo, `.github/workfl
 - Handoff includes the CI run link and the commit hash(es).
 
 ### Batch 1c — Committed Xcode project, green CI, repo settings
-**Status:** In progress.
+**Status:** Done 2026-12-05. Committed as `183b9e3`; CI run `47483991544` passed both jobs.
 Spec: PLAN.md §3 and §5. Decision (by Claude, replaces the "choose one" in Batch 1a): **switch to a committed `Citron.xcodeproj`**, so the user can open it without installing any tool. Files: `Citron.xcodeproj` (new), `project.yml` (delete), `.gitignore`, `README.md`, `AGENTS.md`, `.github/workflows/ci.yml`, this file (status lines).
 - Create `Citron.xcodeproj` in the repo root. Either `brew install xcodegen && xcodegen` once from the existing `project.yml` (fastest, settings already match Batch 1a), or create it in Xcode by hand with the same settings. Then delete `project.yml`.
 - Check the project matches Batch 1a settings: macOS 26.0, Release Universal (arm64 + x86_64), bundle ID `io.github.ridzria.citron`, display name `Citron`, hardened runtime, Swift 6 + strict concurrency `complete`, `Config/Base.xcconfig` as the base configuration for Debug and Release, local package `Packages/CitronKit` with product `IRCKit` linked to the app, shared scheme `Citron` (so CI can see it: `Citron.xcodeproj/xcshareddata/xcschemes/Citron.xcscheme`).
