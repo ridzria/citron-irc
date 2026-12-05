@@ -92,7 +92,7 @@ Steps
   7. Toolbar: **Disconnect** → "Not connected"; gear opens Server Settings; people icon hides/shows the member list. Quit and relaunch: settings are remembered.
 
 ### Batch 4 — mIRC commands, ↑/↓ history, Tab completion, LimeChat menus, autojoin fixes
-**Status:** In progress; 108 tests and the Debug build pass.
+**Status:** Done 2026-12-05. Commit `7072341`; CI run `47495438899` passed both jobs.
 
 Spec: PLAN.md §4 v0.1; mIRC basic commands (https://www.mirc.com/help/html/basic_irc_commands.html); LimeChat Server/Channel menus. Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
 - Package (no project change): new `Sources/SessionKit/InputHistory.swift`, `NickCompleter.swift`; changed `InputParser.swift`, `SessionCore.swift` (CTCP replies), `NetworkState.swift`, `IRCServerConfig.swift` (`clientVersion`), `IRCConnection.swift` (`default:` replaces `@unknown default:`, fixes the `.wifiAware` warning from Batch 3). New test file `Tests/SessionKitTests/MircCommandTests.swift`; `InputParserTests.swift` and `NetworkStateTests.swift` updated.
