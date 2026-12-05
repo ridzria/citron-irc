@@ -306,7 +306,7 @@ Note: `Citron.xcodeproj/project.pbxproj` showed as modified before this batch (n
 - User checks in Xcode (⌘R): stay in `#linux` with the member list open → scrolling, typing and switching channels feel normal; with the Channel List window open at the same time the app stays responsive. Double-click a channel in the Channel List → joined and shown in the main window.
 
 ### Batch 8b — Fix Release build (CI)
-**Status:** In progress; 133 package tests, Debug, and Release builds pass.
+**Status:** Done 2026-12-05. Commit `727d099`; CI run [47509200923](https://github.com/ridzria/citron-irc/actions/runs/47509200923) passed both jobs.
 
 CI's Release/Universal build of Batch 8a failed: `ServerConnection.swift:25: 'ChannelListProgress' initializer is inaccessible due to 'internal' protection level` (the second error, ChannelList.swift:102, follows from it). Debug passed locally because Debug builds the package with testability on. Claude added `public init() {}` to `ChannelListProgress` in `Packages/CitronKit/Sources/SessionKit/ChatModels.swift`. No other changes.
 - Run `swift test --package-path Packages/CitronKit` (expect **133**) and build **both** Debug and Release for My Mac: `xcodebuild -project Citron.xcodeproj -scheme Citron -configuration Release -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build`. From now on, run the Release build locally before pushing whenever a batch changes the package's public API.
