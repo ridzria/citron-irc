@@ -141,3 +141,11 @@ Bug (found in Batch 5 testing): with Libera.Chat and Rizon both in the sidebar, 
 - Run `swift test --package-path Packages/CitronKit` (expect 113) and build Debug for My Mac. No new warnings.
 - Commit `Fix sidebar selection with several servers` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): with both servers connected, click Libera's **Server** row → Libera server messages; click Rizon's **Server** row → Rizon server messages; click `#citron-test` under each server → the right server's channel (window subtitle names the server).
+
+### Batch 5b — Channel icon in the sidebar
+**Status:** In progress; Debug build passes.
+
+The sidebar showed `# #citron` (a `number` icon plus the channel name, which already starts with `#`). The user chose SF Symbol `dot.radiowaves.left.and.right` for channel rows. Claude changed one line in `App/Citron/ContentView.swift` (`BufferRow.icon`). Server rows keep `server.rack`, private conversations keep `person`.
+- Build Debug for My Mac. No new warnings. (No test run needed; no package changes.)
+- Commit `Use radio-waves icon for channels in the sidebar` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): channel rows show the radio-waves icon followed by `#channel`; no double `#`.

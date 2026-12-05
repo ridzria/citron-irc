@@ -164,7 +164,7 @@ private struct BufferRow: View {
     private var icon: String {
         switch buffer.kind {
         case .server: "server.rack"
-        case .channel: "number"
+        case .channel: "dot.radiowaves.left.and.right"
         case .query: "person"
         }
     }
