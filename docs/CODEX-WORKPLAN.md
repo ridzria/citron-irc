@@ -151,7 +151,7 @@ The sidebar showed `# #citron` (a `number` icon plus the channel name, which alr
 - User checks in Xcode (⌘R): Server → Connect → the dot is **orange** while connecting/signing in and turns **green** only when the subtitle says "Online as …". Channel rows show the radio-waves icon followed by `#channel`; no double `#`.
 
 ### Batch 5c — Status dot: orange until signed in
-**Status:** In progress; Debug build passes.
+**Status:** Done 2026-12-05. Commit `c16b8b7`; CI run [47500363151](https://github.com/ridzria/citron-irc/actions/runs/47500363151) passed both jobs.
 
 Bug (found in Batch 5 testing): the server's status dot went green the moment connecting started, so orange ("connecting") never showed. Claude has changed:
 - `App/Citron/ServerConnection.swift`: new `isOnline` (true from the server's 001 welcome until disconnect); `isConnected` now means "signed in" (`isRunning && isOnline`), so typing before sign-in gets the "Not connected" note instead of being sent early.
