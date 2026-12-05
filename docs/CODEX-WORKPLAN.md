@@ -388,7 +388,7 @@ From Batch 9a testing: nickname colours in the member list didn't match the mess
   5. Built-in themes show a note that they can't be edited; Edit… and Delete… are greyed out for them.
 
 ### Batch 9c — .citrontheme file type (Import greyed out)
-**Status:** In progress; 133 package tests and Debug/Release builds pass.
+**Status:** Done 2026-12-05. Commit `5c4ba69`; CI run [47523621225](https://github.com/ridzria/citron-irc/actions/runs/47523621225) passed both jobs.
 
 Found in Batch 9b testing: an exported `.citrontheme` file is greyed out in Settings → Import…, because the type isn't declared, so macOS gives the file a dynamic type that doesn't match. Claude has changed:
 - `App/Citron/Theme.swift`: `Theme.fileType = UTType(exportedAs: "io.github.ridzria.citron.theme", conformingTo: .json)`.
