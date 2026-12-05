@@ -249,3 +249,37 @@ struct MessageStateTests {
         #expect(NetworkState.mentions("[lime]", in: "hey {lime}"))
     }
 }
+
+@Suite("Network state: highlights and SASL lines")
+struct HighlightStateTests {
+    @Test func mentionSetsLastHighlight() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.registered(nickname: "me"))
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        #expect(state.lastHighlight == nil)
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :hey \u{02}me\u{02}!")))
+        let highlight = state.lastHighlight
+        #expect(highlight?.bufferID == "#c")
+        #expect(highlight?.line.nick == "alice")
+        #expect(highlight?.isPrivate == false)
+        state.apply(.message(try! IRCMessage(parsing: ":Zoe!z@h PRIVMSG me :psst")))
+        #expect(state.lastHighlight?.isPrivate == true)
+        #expect(state.lastHighlight?.sequence ?? 0 > highlight?.sequence ?? 0)
+    }
+
+    @Test func ownMessagesNeverHighlight() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h PRIVMSG #c :talking about me")))
+        #expect(state.lastHighlight == nil)
+    }
+
+    @Test func saslNumericsAreHidden() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        let before = state.buffers[0].lines.count
+        for line in [":s 904 me :SASL authentication failed", ":s 906 me :SASL authentication aborted", ":s 900 me me!m@h me :You are now logged in as me"] {
+            state.apply(.message(try! IRCMessage(parsing: line)))
+        }
+        #expect(state.buffers[0].lines.count == before)
+    }
+}

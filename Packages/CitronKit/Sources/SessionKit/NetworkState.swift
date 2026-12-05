@@ -14,6 +14,9 @@ public struct NetworkState: Sendable {
     public private(set) var nickname: String
     public private(set) var networkName: String
     public private(set) var enabledCapabilities: Set<String> = []
+    /// The most recent line that mentions us or is a private message to us.
+    /// Compare `sequence` before and after `apply(_:)` to notice new ones.
+    public private(set) var lastHighlight: HighlightEvent?
 
     /// The buffer the user is looking at. Its unread counts stay at zero.
     public var activeBufferID: String? {
@@ -279,7 +282,9 @@ public struct NetworkState: Sendable {
             append(.error, params.last ?? "Server error.", to: 0, date: date)
 
         case "PING", "PONG", "CAP", "AUTHENTICATE", "BATCH", "TAGMSG",
-             "ACCOUNT", "AWAY", "CHGHOST", "SETNAME", "333", "329", "366":
+             "ACCOUNT", "AWAY", "CHGHOST", "SETNAME", "333", "329", "366",
+             // SASL numerics: SessionCore reports these as events (one clear line each).
+             "900", "901", "902", "903", "904", "905", "906", "907", "908":
             break
 
         default:
@@ -370,7 +375,7 @@ public struct NetworkState: Sendable {
         }
 
         let isPrivate = buffers[index].kind == .query && kind != .notice
-        let highlight = !isSelf && (isPrivate || Self.mentions(nickname, in: text))
+        let highlight = !isSelf && (isPrivate || Self.mentions(nickname, in: IRCFormatting.strip(text)))
         append(kind, text, nick: source ?? nickname, isSelf: isSelf, highlight: highlight, to: index, date: date)
     }
 
@@ -420,6 +425,15 @@ public struct NetworkState: Sendable {
         let overflow = buffers[index].lines.count - Self.maximumLinesPerBuffer
         if overflow > 0 {
             buffers[index].lines.removeFirst(overflow)
+        }
+        if highlight, !isSelf, let line = buffers[index].lines.last {
+            lastHighlight = HighlightEvent(
+                sequence: nextLineID,
+                bufferID: buffers[index].id,
+                bufferName: buffers[index].name,
+                line: line,
+                isPrivate: buffers[index].kind == .query
+            )
         }
         let countsAsUnread = !isSelf && (kind == .message || kind == .action || kind == .notice)
         if countsAsUnread, buffers[index].id != activeBufferID {

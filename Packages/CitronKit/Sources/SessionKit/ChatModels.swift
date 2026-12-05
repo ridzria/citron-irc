@@ -53,3 +53,12 @@ public struct ChatBuffer: Identifiable, Sendable, Hashable {
         self.kind = kind
     }
 }
+
+/// A message that mentions us or was sent to us privately (for notifications).
+public struct HighlightEvent: Sendable, Equatable {
+    public let sequence: Int
+    public let bufferID: String
+    public let bufferName: String
+    public let line: ChatLine
+    public let isPrivate: Bool
+}

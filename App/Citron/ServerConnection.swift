@@ -22,6 +22,8 @@ final class ServerConnection: Identifiable {
     /// Asks the app to show a buffer. `onlyFromServerWindow`: only if the user
     /// is looking at this server's server window (used for automatic joins).
     @ObservationIgnored var onFocusRequest: ((_ bufferID: String, _ onlyFromServerWindow: Bool) -> Void)?
+    /// A new mention or private message arrived.
+    @ObservationIgnored var onHighlight: ((HighlightEvent) -> Void)?
 
     @ObservationIgnored private var session: IRCSession?
     @ObservationIgnored private var connectedHost: String?
@@ -190,7 +192,11 @@ final class ServerConnection: Identifiable {
     }
 
     private func handle(_ event: SessionEvent, from session: IRCSession) {
+        let previousHighlight = state.lastHighlight?.sequence
         state.apply(event)
+        if let highlight = state.lastHighlight, highlight.sequence != previousHighlight {
+            onHighlight?(highlight)
+        }
 
         switch event {
         case .connecting(let attempt):

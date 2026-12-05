@@ -15,25 +15,7 @@ struct BufferView: View {
                 TopicBar(topic: buffer.topic)
                 Divider()
             }
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 3) {
-                        ForEach(buffer.lines) { line in
-                            LineView(line: line)
-                                .id(line.id)
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .defaultScrollAnchor(.bottom)
-                .onChange(of: buffer.lines.last?.id) { _, lastID in
-                    if let lastID {
-                        proxy.scrollTo(lastID, anchor: .bottom)
-                    }
-                }
-            }
+            MessageLogView(lines: buffer.lines, findCommand: model.findCommand)
             Divider()
             HStack(spacing: 8) {
                 Text(nickname)
@@ -71,7 +53,7 @@ private struct TopicBar: View {
     let topic: String?
 
     var body: some View {
-        Text(topic ?? "No topic")
+        Text(topic.map(IRCTextStripper.strip) ?? "No topic")
             .font(.callout)
             .foregroundStyle(topic == nil ? .tertiary : .secondary)
             .lineLimit(2)
@@ -79,58 +61,6 @@ private struct TopicBar: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-    }
-}
-
-struct LineView: View {
-    let line: ChatLine
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(line.date, format: .dateTime.hour().minute())
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.tertiary)
-            content
-                .textSelection(.enabled)
-        }
-        .padding(.vertical, 1)
-        .padding(.horizontal, 4)
-        .background(
-            line.isHighlight ? Color.yellow.opacity(0.18) : Color.clear,
-            in: RoundedRectangle(cornerRadius: 4)
-        )
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        let nick = line.nick ?? ""
-        switch line.kind {
-        case .message:
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(nick)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(line.isSelf ? Color.accentColor : NickColor.color(for: nick))
-                Text(line.text)
-            }
-        case .action:
-            Text("• \(nick) \(line.text)")
-                .italic()
-                .foregroundStyle(NickColor.color(for: nick))
-        case .notice:
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("-\(nick)-")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.orange)
-                Text(line.text)
-            }
-        case .error:
-            Text(line.text)
-                .foregroundStyle(.red)
-        case .join, .part, .quit, .kick, .nick, .topic, .mode, .info:
-            Text(line.text)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-        }
     }
 }
 

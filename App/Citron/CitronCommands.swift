@@ -9,6 +9,16 @@ struct CitronCommands: Commands {
         // One main window; ⌘N is Nickname… as in LimeChat.
         CommandGroup(replacing: .newItem) {}
 
+        // Find always searches the message log, even while you're typing.
+        CommandGroup(replacing: .textEditing) {
+            Button("Find…") { model.find(.showFindInterface) }
+                .keyboardShortcut("f", modifiers: .command)
+            Button("Find Next") { model.find(.nextMatch) }
+                .keyboardShortcut("g", modifiers: .command)
+            Button("Find Previous") { model.find(.previousMatch) }
+                .keyboardShortcut("g", modifiers: [.command, .shift])
+        }
+
         CommandMenu("Server") {
             let server = model.selectedServer
             Button("Connect") { model.connectSelected() }

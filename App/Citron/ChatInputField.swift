@@ -28,7 +28,26 @@ struct ChatInputField: NSViewRepresentable {
         DispatchQueue.main.async {
             field.window?.makeFirstResponder(field)
         }
+        // Typing while the message log has focus lands here.
+        context.coordinator.typingObserver = NotificationCenter.default.addObserver(
+            forName: .citronTypeIntoInput,
+            object: nil,
+            queue: .main
+        ) { [weak field] notification in
+            let text = notification.userInfo?["text"] as? String
+            MainActor.assumeIsolated {
+                guard let field, let text, field.window != nil else { return }
+                field.window?.makeFirstResponder(field)
+                (field.currentEditor() as? NSTextView)?.insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0))
+            }
+        }
         return field
+    }
+
+    static func dismantleNSView(_ field: NSTextField, coordinator: Coordinator) {
+        if let observer = coordinator.typingObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
@@ -45,6 +64,7 @@ struct ChatInputField: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: ChatInputField
+        var typingObserver: NSObjectProtocol?
 
         init(parent: ChatInputField) {
             self.parent = parent

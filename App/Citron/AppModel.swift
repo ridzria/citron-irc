@@ -38,12 +38,18 @@ final class AppModel {
     var prompt: Prompt?
     var editor: Editor?
     var serverPendingDeletion: ServerConnection?
+    /// Edit → Find… / Find Next / Find Previous, for the message log.
+    private(set) var findCommand: FindCommand?
 
     @ObservationIgnored private var history = InputHistory()
     @ObservationIgnored private var completer = NickCompleter()
     @ObservationIgnored private let pathWatcher = NetworkPathWatcher()
     @ObservationIgnored private var networkAvailable: Bool?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var activeObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private let notifier = Notifier()
+    /// While Citron is in the background nothing counts as "being read".
+    @ObservationIgnored private var isAppActive = true
 
     init() {
         for settings in ServerStore.load() {
@@ -56,6 +62,10 @@ final class AppModel {
         }
         syncActiveBuffers() // didSet doesn't run inside init
         watchSystem()
+        notifier.onOpen = { [weak self] ref in
+            self?.selection = ref
+        }
+        notifier.requestPermission()
         for server in servers where server.settings.autoConnect && server.settings.isComplete {
             server.connect()
         }
@@ -188,6 +198,12 @@ final class AppModel {
         completer.reset()
     }
 
+    // MARK: - Find
+
+    func find(_ action: NSTextFinder.Action) {
+        findCommand = FindCommand(id: (findCommand?.id ?? 0) + 1, action: action)
+    }
+
     // MARK: - Channel menu
 
     func changeNickname(to nickname: String) {
@@ -233,6 +249,9 @@ final class AppModel {
         connection.onFocusRequest = { [weak self] bufferID, onlyFromServerWindow in
             self?.focus(serverID: serverID, bufferID: bufferID, onlyFromServerWindow: onlyFromServerWindow)
         }
+        connection.onHighlight = { [weak self] highlight in
+            self?.highlighted(highlight, serverID: serverID)
+        }
         return connection
     }
 
@@ -249,8 +268,34 @@ final class AppModel {
 
     private func syncActiveBuffers() {
         for server in servers {
-            server.setActiveBuffer(server.id == selection?.serverID ? selection?.bufferID : nil)
+            let isLookingAtIt = isAppActive && server.id == selection?.serverID
+            server.setActiveBuffer(isLookingAtIt ? selection?.bufferID : nil)
         }
+        updateDockBadge()
+    }
+
+    // MARK: - Notifications and Dock badge
+
+    private func highlighted(_ highlight: HighlightEvent, serverID: UUID) {
+        defer { updateDockBadge() }
+        // Old lines replayed by a bouncer or history don't notify.
+        guard Date().timeIntervalSince(highlight.line.date) < 300 else { return }
+        let ref = BufferRef(serverID: serverID, bufferID: highlight.bufferID)
+        if isAppActive, selection == ref { return }
+        let serverName = servers.first { $0.id == serverID }?.settings.displayName ?? ""
+        let nick = highlight.line.nick ?? "Someone"
+        let title = highlight.isPrivate ? "\(nick) (\(serverName))" : "\(nick) in \(highlight.bufferName) (\(serverName))"
+        var body = IRCFormatting.strip(highlight.line.text)
+        if highlight.line.kind == .action { body = "* \(nick) \(body)" }
+        notifier.post(title: title, body: body, ref: ref)
+    }
+
+    /// Dock badge: mentions and private messages you haven't seen yet.
+    private func updateDockBadge() {
+        let total = servers.reduce(0) { sum, server in
+            sum + server.state.buffers.reduce(0) { $0 + $1.highlightCount }
+        }
+        NSApplication.shared.dockTile.badgeLabel = total > 0 ? "\(total)" : nil
     }
 
     // MARK: - Network and sleep
@@ -262,6 +307,15 @@ final class AppModel {
                 networkAvailabilityChanged(available)
             }
         }
+        let center = NotificationCenter.default
+        activeObservers = [
+            center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.appActiveChanged(true) }
+            },
+            center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.appActiveChanged(false) }
+            },
+        ]
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification,
             object: nil,
@@ -271,6 +325,11 @@ final class AppModel {
                 self?.checkConnectionsSoon()
             }
         }
+    }
+
+    private func appActiveChanged(_ active: Bool) {
+        isAppActive = active
+        syncActiveBuffers()
     }
 
     private func networkAvailabilityChanged(_ available: Bool) {

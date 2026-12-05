@@ -160,3 +160,26 @@ Note: these two files were edited while Batch 5b was running. If Batch 5b's comm
 - Build Debug for My Mac. No new warnings.
 - Commit `Show orange status dot until signed in` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): Server → Connect → dot is **orange** while connecting/signing in, turns **green** when the subtitle says "Online as …". Server → Disconnect works while it is still orange.
+
+### Batch 6 — Message area (select/copy/find/links/colours), notifications, Dock badge
+**Status:** In progress; 124 package tests and Debug build pass.
+
+Spec: PLAN.md §3 (AppKit message view for long scrollback) and §4 v0.1 (notifications, Dock badge). Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
+- Package (no project change): new `Sources/IRCKit/IRCFormatting.swift` + `Tests/IRCKitTests/IRCFormattingTests.swift` (mIRC bold/italic/colour codes); `Sources/SessionKit/NetworkState.swift` (hides duplicate SASL numerics 900–908, `lastHighlight`, mention check ignores formatting codes); `Sources/SessionKit/ChatModels.swift` (`HighlightEvent`); new tests appended to `NetworkStateTests.swift`.
+- App: new `App/Citron/MessageLogView.swift` (NSTextView log, `LineRenderer`, `MessageTextView`, `FindCommand`), new `App/Citron/Notifier.swift` (UserNotifications). Changed `BufferView.swift` (uses `MessageLogView`; old SwiftUI `LineView` removed), `ChatInputField.swift` (typing in the log goes to the input box), `ServerConnection.swift` (`onHighlight`), `AppModel.swift` (notifications, Dock badge, app active/inactive, `find(_:)`), `CitronCommands.swift` (Edit menu's text-editing group replaced by Find… ⌘F / Find Next ⌘G / Find Previous ⇧⌘G).
+
+Steps
+- Add `MessageLogView.swift` and `Notifier.swift` to the `Citron` target. `Notifier.swift` imports `UserNotifications` (system framework, autolinked; no entitlement needed — the app is not sandboxed).
+- Run `swift test --package-path Packages/CitronKit`. Expect **124 tests** (30 IRCKit + 94 SessionKit). Report failures in full; don't edit tests or logic. One-line obvious compile fixes only, and say exactly what you changed.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- Commit `Add NSTextView message log, mIRC formatting, notifications and Dock badge` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. On first launch macOS asks to allow notifications from Citron → Allow.
+  2. **Select & copy:** drag across several lines in a channel → they highlight together; ⌘C, paste into TextEdit → the lines with times and nicks. Click in the log, ⌘A selects the whole log.
+  3. **Typing after clicking the log:** click in the log, start typing → letters appear in the input box.
+  4. **Find:** ⌘F opens a find bar above the log; type a word → matches highlight; ⌘G / ⇧⌘G jump between them; Esc closes it.
+  5. **Links:** a message containing `https://libera.chat` is blue and underlined; clicking it opens the browser.
+  6. **Colours:** from web.libera.chat send `^C4red ^C12,1blue on black ^Bbold^B` (mIRC colour codes; in that client use its colour/bold buttons or `/msg` with Ctrl+K / Ctrl+B) → coloured and bold text in Citron, no stray symbols.
+  7. **Scrolling:** scroll up to read older lines while messages keep arriving → the view stays where you are; scroll back to the bottom → it follows new messages again.
+  8. **Notifications:** switch to another app; from web.libera.chat mention your nick in a channel (or send a private message) → a macOS notification "nick in #channel (Libera.Chat)" and a red number on Citron's Dock icon. Click the notification → Citron comes forward on that conversation and the Dock number clears.
+  9. **Rizon SASL lines:** reconnect Rizon with a (wrong) nickname password → only one red "SASL login failed" line, no duplicate grey ones.

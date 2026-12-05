@@ -20,6 +20,8 @@
 		A6B7C8D9E0F123A4B5C6D7E8 /* ChatInputField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6C7D8E9F0A123A4B5C6D7E8 /* ChatInputField.swift */; };
 		A7B8C9D0E1F234A5B6C7D8E9 /* CitronCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C8D9E0F1A234A5B6C7D8E9 /* CitronCommands.swift */; };
 		7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F9A0B1C2D3E4F5061728394 /* SessionKit */; };
+		C1D2E3F4A5B60718293A4B5C /* MessageLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E2F3A4B5C60718293A4B5C /* MessageLogView.swift */; };
+		C2D3E4F5A6B708192A3B4C5D /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E3F4A5B6C708192A3B4C5D /* Notifier.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +39,8 @@
 		B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
 		B6C7D8E9F0A123A4B5C6D7E8 /* ChatInputField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputField.swift; sourceTree = "<group>"; };
 		B7C8D9E0F1A234A5B6C7D8E9 /* CitronCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitronCommands.swift; sourceTree = "<group>"; };
+		D1E2F3A4B5C60718293A4B5C /* MessageLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageLogView.swift; sourceTree = "<group>"; };
+		D2E3F4A5B6C708192A3B4C5D /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -101,6 +105,8 @@
 				B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */,
 				B6C7D8E9F0A123A4B5C6D7E8 /* ChatInputField.swift */,
 				B7C8D9E0F1A234A5B6C7D8E9 /* CitronCommands.swift */,
+				D1E2F3A4B5C60718293A4B5C /* MessageLogView.swift */,
+				D2E3F4A5B6C708192A3B4C5D /* Notifier.swift */,
 				A52007761CBBDA88E1870AFA /* Info.plist */,
 			);
 			path = Citron;
@@ -189,6 +195,8 @@
 				A5B6C7D8E9F012A3B4C5D6E7 /* ServerSettingsView.swift in Sources */,
 				A6B7C8D9E0F123A4B5C6D7E8 /* ChatInputField.swift in Sources */,
 				A7B8C9D0E1F234A5B6C7D8E9 /* CitronCommands.swift in Sources */,
+				C1D2E3F4A5B60718293A4B5C /* MessageLogView.swift in Sources */,
+				C2D3E4F5A6B708192A3B4C5D /* Notifier.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
