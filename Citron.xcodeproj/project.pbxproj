@@ -10,7 +10,11 @@
 		21362EB5D473B538AF811172 /* CitronApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13B0B3E25B8984106FA39452 /* CitronApp.swift */; };
 		6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */ = {isa = PBXBuildFile; productRef = BCF06A7EA7338255D32CD428 /* IRCKit */; };
 		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
-		E1B2C3D4E5F60718293A4B5C /* ConnectionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* ChatModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A60718293A4B5C /* ChatModel.swift */; };
+		A2B3C4D5E6F708192A3B4C5D /* BufferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A708192A3B4C5D /* BufferView.swift */; };
+		A3B4C5D6E7F8091A2B3C4D5E /* MemberListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C4D5E6F7A8091A2B3C4D5E /* MemberListView.swift */; };
+		A4B5C6D7E8F901A2B3C4D5E6 /* ServerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4C5D6E7F8A901A2B3C4D5E6 /* ServerSettings.swift */; };
+		A5B6C7D8E9F012A3B4C5D6E7 /* ServerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */; };
 		7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F9A0B1C2D3E4F5061728394 /* SessionKit */; };
 /* End PBXBuildFile section */
 
@@ -20,7 +24,11 @@
 		63E6FCB76935EB39222A5FEF /* CitronKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CitronKit; path = Packages/CitronKit; sourceTree = SOURCE_ROOT; };
 		A52007761CBBDA88E1870AFA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B1C7D272269B8FA4B568725E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionModel.swift; sourceTree = "<group>"; };
+		B1C2D3E4F5A60718293A4B5C /* ChatModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModel.swift; sourceTree = "<group>"; };
+		B2C3D4E5F6A708192A3B4C5D /* BufferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BufferView.swift; sourceTree = "<group>"; };
+		B3C4D5E6F7A8091A2B3C4D5E /* MemberListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberListView.swift; sourceTree = "<group>"; };
+		B4C5D6E7F8A901A2B3C4D5E6 /* ServerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettings.swift; sourceTree = "<group>"; };
+		B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -76,7 +84,11 @@
 			children = (
 				13B0B3E25B8984106FA39452 /* CitronApp.swift */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
-				F1E2D3C4B5A69788796A5B4C /* ConnectionModel.swift */,
+				B1C2D3E4F5A60718293A4B5C /* ChatModel.swift */,
+				B2C3D4E5F6A708192A3B4C5D /* BufferView.swift */,
+				B3C4D5E6F7A8091A2B3C4D5E /* MemberListView.swift */,
+				B4C5D6E7F8A901A2B3C4D5E6 /* ServerSettings.swift */,
+				B5C6D7E8F9A012A3B4C5D6E7 /* ServerSettingsView.swift */,
 				A52007761CBBDA88E1870AFA /* Info.plist */,
 			);
 			path = Citron;
@@ -156,7 +168,11 @@
 			files = (
 				21362EB5D473B538AF811172 /* CitronApp.swift in Sources */,
 				DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */,
-				E1B2C3D4E5F60718293A4B5C /* ConnectionModel.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* ChatModel.swift in Sources */,
+				A2B3C4D5E6F708192A3B4C5D /* BufferView.swift in Sources */,
+				A3B4C5D6E7F8091A2B3C4D5E /* MemberListView.swift in Sources */,
+				A4B5C6D7E8F901A2B3C4D5E6 /* ServerSettings.swift in Sources */,
+				A5B6C7D8E9F012A3B4C5D6E7 /* ServerSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

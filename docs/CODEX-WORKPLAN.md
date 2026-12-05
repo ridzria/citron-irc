@@ -69,3 +69,24 @@ Spec: PLAN.md §3 (SessionKit) and §4 v0.1. Claude has already written all Swif
   4. Type `PRIVMSG #citron-test :hello from Citron` → the message appears (echo-message).
   5. Click **Disconnect** → "Disconnected." and the status returns to "Not connected".
   6. Optional: while connected, turn Wi-Fi off for ~10 s and back on → a red "Disconnected … Retrying in 2s" line, then it reconnects by itself.
+
+### Batch 3 — Real chat window, instant reconnect, friendly errors
+**Status:** In progress; 89 tests pass and the Debug build succeeds with one supplied-code warning about unhandled `.wifiAware(_)`.
+
+Spec: PLAN.md §4 v0.1 (channels, nick list, notifications later, sleep/wake handling). Claude has written all Swift code; your job is project wiring, tests, build and commit. Code (read, don't redesign):
+- Package (picked up by SwiftPM automatically, no project change): new `Sources/SessionKit/` files `ChatModels.swift`, `IRCCase.swift`, `InputParser.swift`, `NetworkPathWatcher.swift`, `NetworkState.swift`; changed `IRCConnection.swift`, `IRCSession.swift`. New tests `Tests/SessionKitTests/NetworkStateTests.swift`, `InputParserTests.swift`, `ConnectionHealthTests.swift`.
+- App: `App/Citron/ConnectionModel.swift` was **renamed** to `ChatModel.swift` (new contents). New files `BufferView.swift`, `MemberListView.swift`, `ServerSettings.swift`, `ServerSettingsView.swift`. `ContentView.swift` rewritten.
+
+Steps
+- In `Citron.xcodeproj`: remove the stale `ConnectionModel.swift` reference; add `ChatModel.swift`, `BufferView.swift`, `MemberListView.swift`, `ServerSettings.swift`, `ServerSettingsView.swift` to the `Citron` target. The app already links `IRCKit` and `SessionKit`; `ChatModel.swift` also imports `AppKit` (system framework, no change needed).
+- Run `swift test --package-path Packages/CitronKit`. Expect **89 tests** (22 IRCKit + 67 SessionKit). Report any failure in full; don't edit tests or logic. Fix only a one-line obvious compile error and say exactly what you changed. Strict-concurrency errors: report in full, don't restructure.
+- Build Debug for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- Commit `Add chat window: channels, queries, members, commands, instant reconnect` and push `main`. Confirm CI passes both jobs (link in handoff).
+- User checks in Xcode (⌘R):
+  1. First launch shows **Server Settings** (no nickname saved yet). Enter a nickname, keep `irc.libera.chat` / 6697 / TLS on, channels `#citron-test`, click **Save & Connect**.
+  2. Sidebar: "Libera.Chat" section with the server window and `#citron-test`. Window subtitle shows "Online as <nick>". The server window lists connect/registration lines and the MOTD.
+  3. `#citron-test` shows the topic bar, a **members** list on the right (you with `@`), and an input box "Message #citron-test". Type `hello` + Return → your line appears with your nick in the accent colour.
+  4. Type `/join #citron-test2` → new channel appears in the sidebar and is selected. `/part` leaves it (name turns grey). `/me waves` shows an italic action line. `/msg NickServ help` opens a private conversation with NickServ, and its replies appear there.
+  5. Unread: with another channel selected, messages arriving in `#citron-test` show a number badge in the sidebar (test with a second client, e.g. web.libera.chat).
+  6. Turn Wi-Fi off ~10 s and back on: red "Disconnected: Connection lost (network unavailable). Reconnecting in 2s." line in the server window, then it reconnects **as soon as Wi-Fi returns** (no long wait) and rejoins `#citron-test` and `#citron-test2` if you were in it.
+  7. Toolbar: **Disconnect** → "Not connected"; gear opens Server Settings; people icon hides/shows the member list. Quit and relaunch: settings are remembered.
