@@ -9,6 +9,13 @@ struct CitronCommands: Commands {
         // One main window; ⌘N is Nickname… as in LimeChat.
         CommandGroup(replacing: .newItem) {}
 
+        CommandGroup(replacing: .importExport) {
+            Button("Import from LimeChat…") { model.isShowingLimeChatImport = true }
+            Divider()
+            Button("Export Settings…") { SettingsBackupUI.exportSettings(model: model) }
+            Button("Import Settings…") { SettingsBackupUI.importSettings(model: model) }
+        }
+
         // Find always searches the message log, even while you're typing.
         CommandGroup(replacing: .textEditing) {
             Button("Find…") { model.find(.showFindInterface) }

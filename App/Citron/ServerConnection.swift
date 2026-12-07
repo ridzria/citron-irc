@@ -110,8 +110,11 @@ final class ServerConnection: Identifiable {
         guard let session else { return }
         status = "Disconnecting…"
         let quit = settings.quitMessage.trimmingCharacters(in: .whitespaces)
-        Task { await session.stop(quitMessage: reason ?? (quit.isEmpty ? "Citron — https://github.com/ridzria/citron-irc" : quit)) }
+        Task { await session.stop(quitMessage: reason ?? (quit.isEmpty ? Self.defaultQuitMessage : quit)) }
     }
+
+    /// Plain text: many networks drop quit messages that contain links.
+    static let defaultQuitMessage = "Citron IRC for Mac"
 
     /// Joins a channel from the sidebar, with its saved key if it has one.
     func join(channel: String) {

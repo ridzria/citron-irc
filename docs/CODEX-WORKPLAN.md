@@ -582,3 +582,25 @@ Steps
   1. ⌘U → On Login: untick Join on #citron, Save & Connect → after reconnecting #citron is grey, not joined. Tick it again, Save & Connect → joined.
   2. Details → Leaving comment "Bye from Citron", Save; Server → Disconnect → LimeChat (in the same channel) shows "tmariaz has quit (Quit: Bye from Citron)" or similar.
   3. + and − are the same size.
+
+### Batch 12g — Settings export/import; ★ on your own nickname; topic bar; plain quit message
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- **Settings export/import**: new `App/Citron/SettingsBackup.swift` (`SettingsBackup` — `.citronsettings` JSON with servers, appearance, custom themes, log restore count; never passwords — and `SettingsBackupUI` panels/alerts: Add or Replace). `AppModel.swift`: `makeSettingsBackup()`, `applySettingsBackup(_:replace:)`. `Theme.swift`: `AppearanceStore.Saved` is now internal and tolerant of missing keys; `saved`, `apply(_:themes:replace:)`. `CitronCommands.swift`: File menu → Import from LimeChat…, Export Settings…, Import Settings….
+- **★ after your own nickname** (like LimeChat; on by default): `AppearanceStore.markOwnNick`, `RenderStyle.markOwnNick`, `MessageLogView.swift`, Settings → Appearance → "Mark your own messages with ★".
+- **Topic bar**: hover shows the whole topic; a chevron expands/collapses long topics; links are clickable (`BufferView.swift` `TopicBar`).
+- **Default quit message** is plain text "Citron IRC for Mac" (networks drop quit messages with links) — `ServerConnection.defaultQuitMessage`.
+
+Steps
+- Add `SettingsBackup.swift` to the `Citron` target.
+- **Info.plist**: add a second `UTExportedTypeDeclarations` entry — `UTTypeIdentifier` `io.github.ridzria.citron.settings`, `UTTypeDescription` `Citron Settings`, `UTTypeConformsTo` `[public.json]`, extension `citronsettings`; and a `CFBundleDocumentTypes` entry for it (`Citron Settings`, role `Viewer`, rank `Owner`), like the theme type in 9c.
+- Run `swift test` (expect **156**, no package changes). Build **Debug and Release**. No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased] → Added: "File → Export Settings… / Import Settings… (.citronsettings: servers, appearance, custom themes; never passwords; add or replace) (Batch 12g)"; "Your own messages show ★ after your nickname, like LimeChat (Settings → Appearance) (Batch 12g)"; "Long topics: hover to read, click the arrow to expand; links in topics are clickable (Batch 12g)". → Changed: "The default quit message is plain text without a link (Batch 12g)".
+- Commit `Settings export/import, own-nick star, topic bar` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Your messages show `tmariaz ★`; Settings → Appearance → untick "Mark your own messages with ★" → gone.
+  2. #ubuntu (Libera): hover the topic → full text; click the arrow → whole topic; click a link → opens in the browser.
+  3. File → Export Settings… → save to Desktop; Finder Get Info → Kind "Citron Settings"; open it in TextEdit → servers listed, **no passwords**.
+  4. Change the theme; File → Import Settings… → that file → Add → "Imported 0 servers" (all already exist) and the theme is back.
+  5. Disconnect a server with an empty Leaving comment (after 5+ min) → others see "Quit: Citron IRC for Mac".

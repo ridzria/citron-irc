@@ -193,17 +193,48 @@ private struct UsageHint: View {
 private struct TopicBar: View {
     let topic: String?
     let style: RenderStyle
+    @State private var isExpanded = false
 
     var body: some View {
-        Text(topic.map(IRCTextStripper.strip) ?? "No topic")
-            .font(.callout)
-            .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
-            .lineLimit(2)
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(style.background.map { Color(nsColor: $0) } ?? .clear)
+        let plain = topic.map(IRCTextStripper.strip)
+        HStack(alignment: .top, spacing: 6) {
+            Text(plain.map(Self.linked) ?? AttributedString("No topic"))
+                .font(.callout)
+                .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
+                .lineLimit(isExpanded ? nil : 2)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(plain ?? "")
+            if let plain, plain.count > 80 {
+                Button {
+                    isExpanded.toggle()
+                } label: {
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                }
+                .buttonStyle(.borderless)
+                .help(isExpanded ? "Show less" : "Show the whole topic")
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(style.background.map { Color(nsColor: $0) } ?? .clear)
+    }
+
+    /// The topic with web links made clickable.
+    static func linked(_ text: String) -> AttributedString {
+        var result = AttributedString(text)
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
+            return result
+        }
+        let matches = detector.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+        for match in matches {
+            guard let url = match.url,
+                  let range = Range(match.range, in: text),
+                  let lower = AttributedString.Index(range.lowerBound, within: result),
+                  let upper = AttributedString.Index(range.upperBound, within: result) else { continue }
+            result[lower..<upper].link = url
+        }
+        return result
     }
 }
 

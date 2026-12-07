@@ -202,6 +202,48 @@ final class AppModel {
         }
     }
 
+    // MARK: - Settings export / import
+
+    func makeSettingsBackup() -> SettingsBackup {
+        SettingsBackup(
+            servers: servers.map(\.settings),
+            appearance: AppearanceStore.shared.saved,
+            customThemes: AppearanceStore.shared.customThemes,
+            logRestoreCount: LogSettings.restoreCount
+        )
+    }
+
+    /// Adds (or, with `replace`, replaces) servers and appearance from a
+    /// backup. Returns how many servers were added. Imported servers get new
+    /// IDs and no passwords, and aren't connected.
+    @discardableResult
+    func applySettingsBackup(_ backup: SettingsBackup, replace: Bool) -> Int {
+        if replace {
+            for server in servers {
+                deleteServer(server)
+            }
+        }
+        var firstAdded: ServerConnection?
+        var added = 0
+        for var settings in backup.servers {
+            guard replace || !hasServer(host: settings.host, nickname: settings.nickname) else { continue }
+            settings.id = UUID()
+            let connection = makeConnection(settings)
+            servers.append(connection)
+            firstAdded = firstAdded ?? connection
+            added += 1
+        }
+        saveServers()
+        if let firstAdded {
+            selection = BufferRef(serverID: firstAdded.id, bufferID: NetworkState.serverBufferID)
+        }
+        AppearanceStore.shared.apply(backup.appearance, themes: backup.customThemes, replace: replace)
+        if let count = backup.logRestoreCount {
+            UserDefaults.standard.set(count, forKey: LogSettings.restoreCountKey)
+        }
+        return added
+    }
+
     /// Saves the server properties sheet.
     func saveEditor(_ edited: ServerSettings, serverPassword: String, nicknamePassword: String, connectNow: Bool) {
         // Channels remembered while the sheet was open aren't in the edited copy.

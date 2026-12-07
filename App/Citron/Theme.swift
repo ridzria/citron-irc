@@ -163,6 +163,8 @@ final class AppearanceStore {
     var nickStyle: NickStyle { didSet { changed() } }
     var colorNicknames: Bool { didSet { changed() } }
     var showJoinsParts: Bool { didSet { changed() } }
+    /// Put a ★ after your own nickname on your messages (like LimeChat).
+    var markOwnNick: Bool { didSet { changed() } }
     /// Themes the user made (Duplicate / Import), saved separately.
     var customThemes: [Theme] { didSet { saveCustomThemes(); changed() } }
 
@@ -181,7 +183,8 @@ final class AppearanceStore {
         customThemes.contains { $0.id == id }
     }
 
-    private struct Saved: Codable {
+    /// Settings → Appearance as saved (also used by settings export).
+    struct Saved: Codable, Equatable {
         var themeID = Theme.citron.id
         var fontName: String?
         var fontSize: Double?
@@ -190,6 +193,58 @@ final class AppearanceStore {
         var nickStyle = NickStyle.plain
         var colorNicknames = true
         var showJoinsParts = true
+        var markOwnNick = true
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let d = Saved()
+            themeID = try c.decodeIfPresent(String.self, forKey: .themeID) ?? d.themeID
+            fontName = try c.decodeIfPresent(String.self, forKey: .fontName)
+            fontSize = try c.decodeIfPresent(Double.self, forKey: .fontSize)
+            lineSpacing = try c.decodeIfPresent(LineSpacing.self, forKey: .lineSpacing) ?? d.lineSpacing
+            timestampFormat = try c.decodeIfPresent(TimestampFormat.self, forKey: .timestampFormat) ?? d.timestampFormat
+            nickStyle = try c.decodeIfPresent(NickStyle.self, forKey: .nickStyle) ?? d.nickStyle
+            colorNicknames = try c.decodeIfPresent(Bool.self, forKey: .colorNicknames) ?? d.colorNicknames
+            showJoinsParts = try c.decodeIfPresent(Bool.self, forKey: .showJoinsParts) ?? d.showJoinsParts
+            markOwnNick = try c.decodeIfPresent(Bool.self, forKey: .markOwnNick) ?? d.markOwnNick
+        }
+    }
+
+    /// The current choices, for settings export.
+    var saved: Saved {
+        var s = Saved()
+        s.themeID = themeID
+        s.fontName = fontName
+        s.fontSize = fontSize
+        s.lineSpacing = lineSpacing
+        s.timestampFormat = timestampFormat
+        s.nickStyle = nickStyle
+        s.colorNicknames = colorNicknames
+        s.showJoinsParts = showJoinsParts
+        s.markOwnNick = markOwnNick
+        return s
+    }
+
+    /// Settings import: applies appearance choices and adds (or, with
+    /// `replace`, replaces) custom themes.
+    func apply(_ s: Saved, themes: [Theme], replace: Bool) {
+        if replace {
+            customThemes = themes
+        } else {
+            let existing = Set(customThemes.map(\.id))
+            customThemes += themes.filter { !existing.contains($0.id) }
+        }
+        themeID = allThemes.contains { $0.id == s.themeID } ? s.themeID : Theme.citron.id
+        fontName = s.fontName
+        fontSize = s.fontSize
+        lineSpacing = s.lineSpacing
+        timestampFormat = s.timestampFormat
+        nickStyle = s.nickStyle
+        colorNicknames = s.colorNicknames
+        showJoinsParts = s.showJoinsParts
+        markOwnNick = s.markOwnNick
     }
 
     private static let defaultsKey = "appearance.v1"
@@ -206,6 +261,7 @@ final class AppearanceStore {
         nickStyle = saved.nickStyle
         colorNicknames = saved.colorNicknames
         showJoinsParts = saved.showJoinsParts
+        markOwnNick = saved.markOwnNick
         customThemes = UserDefaults.standard.data(forKey: Self.customThemesKey)
             .flatMap { try? JSONDecoder().decode([Theme].self, from: $0) } ?? []
         style = RenderStyle.placeholder
@@ -270,7 +326,8 @@ final class AppearanceStore {
             lineSpacing: lineSpacing.rawValue,
             timestampFormat: timestampFormat,
             nickStyle: nickStyle,
-            colorNicknames: colorNicknames
+            colorNicknames: colorNicknames,
+            markOwnNick: markOwnNick
         )
     }
 
@@ -281,11 +338,6 @@ final class AppearanceStore {
     }
 
     private func changed() {
-        let saved = Saved(
-            themeID: themeID, fontName: fontName, fontSize: fontSize, lineSpacing: lineSpacing,
-            timestampFormat: timestampFormat, nickStyle: nickStyle,
-            colorNicknames: colorNicknames, showJoinsParts: showJoinsParts
-        )
         if let data = try? JSONEncoder().encode(saved) {
             UserDefaults.standard.set(data, forKey: Self.defaultsKey)
         }
@@ -303,7 +355,8 @@ final class AppearanceStore {
             lineSpacing: lineSpacing.rawValue,
             timestampFormat: timestampFormat,
             nickStyle: nickStyle,
-            colorNicknames: colorNicknames
+            colorNicknames: colorNicknames,
+            markOwnNick: markOwnNick
         )
     }
 }
@@ -331,6 +384,8 @@ struct RenderStyle {
     /// nil = no background (window default).
     let background: NSColor?
     let nickStyle: NickStyle
+    /// Add " ★" after your own nickname.
+    let markOwnNick: Bool
     let paragraph: NSParagraphStyle
     private let nickPalette: [NSColor]?
     private let colorNicknames: Bool
@@ -349,9 +404,11 @@ struct RenderStyle {
         lineSpacing: Double,
         timestampFormat: TimestampFormat,
         nickStyle: NickStyle,
-        colorNicknames: Bool
+        colorNicknames: Bool,
+        markOwnNick: Bool = true
     ) {
         self.version = version
+        self.markOwnNick = markOwnNick
         let size = CGFloat(min(max(fontSize, 9), 32))
         let base: NSFont = switch fontName {
         case nil: .systemFont(ofSize: size)

@@ -260,7 +260,8 @@ enum LineRenderer {
         let nickColor = style.nickColor(nick, isSelf: line.isSelf)
         switch line.kind {
         case .message:
-            result.append(NSAttributedString(string: style.nickStyle.format(nick), attributes: base.merging([
+            let shownNick = style.nickStyle.format(nick) + (line.isSelf && style.markOwnNick ? " ★" : "")
+            result.append(NSAttributedString(string: shownNick, attributes: base.merging([
                 .font: style.boldFont, .foregroundColor: nickColor,
             ]) { $1 }))
             result.append(NSAttributedString(string: "  ", attributes: base))

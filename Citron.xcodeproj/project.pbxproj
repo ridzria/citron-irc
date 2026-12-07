@@ -29,6 +29,7 @@
 		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
 		C7D8E9F0A1B234A5C6D7E8F9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C234A5B6C7D8E9 /* Assets.xcassets */; };
 		F0A1B2C3D4E56789F0A1B2C3 /* LimeChatImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0A1B2C3D456789F0A1B2C /* LimeChatImportView.swift */; };
+		F1A2B3C4D5E67890F1A2B3C4 /* SettingsBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1B2C3D4E56789F0A1B2C4 /* SettingsBackup.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +55,7 @@
 		D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogSearch.swift; sourceTree = "<group>"; };
 		D7E8F9A0B1C234A5B6C7D8E9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E9F0A1B2C3D456789F0A1B2C /* LimeChatImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimeChatImportView.swift; sourceTree = "<group>"; };
+		F0A1B2C3D4E56789F0A1B2C4 /* SettingsBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBackup.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -127,6 +129,7 @@
 				D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */,
 				D7E8F9A0B1C234A5B6C7D8E9 /* Assets.xcassets */,
 				E9F0A1B2C3D456789F0A1B2C /* LimeChatImportView.swift */,
+				F0A1B2C3D4E56789F0A1B2C4 /* SettingsBackup.swift */,
 				A52007761CBBDA88E1870AFA /* Info.plist */,
 			);
 			path = Citron;
@@ -223,6 +226,7 @@
 				C5D6E7F8A9B012A3B4C5D6E7 /* SettingsView.swift in Sources */,
 				C6D7E8F9A0B123A4B5C6D7E8 /* LogSearch.swift in Sources */,
 				F0A1B2C3D4E56789F0A1B2C3 /* LimeChatImportView.swift in Sources */,
+				F1A2B3C4D5E67890F1A2B3C4 /* SettingsBackup.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

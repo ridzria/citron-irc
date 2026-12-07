@@ -43,6 +43,23 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.ridzria.citron.settings</string>
+			<key>UTTypeDescription</key>
+			<string>Citron Settings</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>citronsettings</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -52,6 +69,18 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>io.github.ridzria.citron.theme</string>
+			</array>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Citron Settings</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>io.github.ridzria.citron.settings</string>
 			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>

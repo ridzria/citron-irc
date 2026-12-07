@@ -7,6 +7,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- File → Export Settings… / Import Settings… (.citronsettings: servers, appearance, custom themes; never passwords; add or replace) (Batch 12g)
+- Your own messages show ★ after your nickname, like LimeChat (Settings → Appearance) (Batch 12g)
+- Long topics: hover to read, click the arrow to expand; links in topics are clickable (Batch 12g)
 - Server Properties has tabs like LimeChat: login name, alternative nicknames, leaving (quit) message, a channel table with passwords and a Join column, commands to run on login, invisible mode (Batch 12e)
 - LimeChat import brings these settings too (Batch 12e)
 - Servers with the same name show the nickname in the sidebar (Batch 12e)
@@ -54,6 +57,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- The default quit message is plain text without a link (Batch 12g)
 - Themes now cover the topic bar, input box and member list (Batch 9b)
 - /list no longer floods the server window (Batch 8)
 - Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)

@@ -86,6 +86,7 @@ private struct AppearanceSettingsView: View {
                     ForEach(NickStyle.allCases) { Text($0.label).tag($0) }
                 }
                 Toggle("Colour nicknames", isOn: $store.colorNicknames)
+                Toggle("Mark your own messages with ★", isOn: $store.markOwnNick)
                 Toggle("Show joins, parts and quits", isOn: $store.showJoinsParts)
             }
 
