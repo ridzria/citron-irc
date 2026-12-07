@@ -59,7 +59,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Equal-size + / − buttons in Server Properties → On Login (Batch 12f)
 - Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)
 - LimeChat import shows port numbers without a thousands separator (Batch 12d)
-- Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → Other channels (Batch 12b4)
+- Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → On Login (Batch 12b4)
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
@@ -70,7 +70,6 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
 - Error messages are in plain English instead of network error codes (Batch 3)
 
-### Fixed
 - Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)
 - Member list nickname colours now match the messages (Batch 9b)
 - Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)

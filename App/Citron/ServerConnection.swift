@@ -117,6 +117,11 @@ final class ServerConnection: Identifiable {
     /// Plain text: many networks drop quit messages that contain links.
     static let defaultQuitMessage = "Citron IRC for Mac"
 
+    /// Sends a ready-made message (e.g. from the Mode… dialog).
+    func sendRaw(_ message: IRCMessage, noteIn bufferID: String?) {
+        send([message], noteIn: bufferID)
+    }
+
     func markAllAsRead() {
         state.markAllAsRead()
     }
@@ -413,6 +418,8 @@ final class ServerConnection: Identifiable {
                let nick = message.source?.nick,
                IRCCase.fold(nick) == IRCCase.fold(state.nickname) {
                 onFocusRequest?(IRCCase.fold(channel), true)
+                // Ask for the channel's modes (for the title bar and Mode…).
+                Task { await session.send(IRCMessage(command: "MODE", params: [channel])) }
             }
         default:
             break

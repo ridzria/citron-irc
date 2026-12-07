@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channels and conversations — Citron Help</title>
+<meta name="description" content="Join and leave IRC channels in Citron, use the topic bar and member list, start private conversations and browse the Channel List.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html" aria-current="page">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Channels and conversations</h1>
+<p class="lead">Channels are group chats that start with <code>#</code>. Private conversations (queries) are one-to-one chats with another person. Both appear in the sidebar under their server.</p>
+
+<h2 id="title">The title bar</h2>
+<p>In a channel, the line under the channel name shows the server, your nickname with your status (<code>@</code> operator, <code>+</code> voice), the channel modes (for example <code>+nst</code>) and how many people are in it — like LimeChat’s window title.</p>
+
+<h2 id="modes">Channel modes</h2>
+<p><strong>Channel → Mode…</strong> (<kbd>⌘O</kbd>) shows the channel’s modes as checkboxes: <strong>+s</strong> secret, <strong>+p</strong> private, <strong>+n</strong> no outside messages, <strong>+t</strong> topic set only by operators, <strong>+i</strong> invite only, <strong>+m</strong> moderated, a <strong>+k</strong> password and a <strong>+l</strong> member limit. Citron sends only what you changed, in one message. You need to be a channel operator (<code>@</code>).</p>
+
+<h2 id="mark">Mark where you stopped reading</h2>
+<p><strong>View → Mark Scrollback</strong> (<kbd>⌘L</kbd>) draws a line after the newest message. When you come back to a busy channel, <strong>Go To Mark</strong> (<kbd>⌥⌘L</kbd>) scrolls to it; <strong>Clear Mark</strong> (<kbd>⇧⌘L</kbd>) removes it.</p>
+
+<h2 id="join">Joining and leaving</h2>
+<ul>
+  <li><strong>Channel → Join Channel…</strong> (<kbd>⌘J</kbd>): type one channel, or several separated by commas (<code>#a,#b</code>).</li>
+  <li>Right-click a server in the sidebar and choose <strong>Add Channel…</strong>.</li>
+  <li>Type <code>/join #channel</code>, or <code>/join #channel key</code> for a channel with a password.</li>
+  <li><strong>Channel → Leave Channel</strong>, or <code>/part</code>, leaves the current channel.</li>
+  <li><strong>Channel → Close Window</strong>, or <code>/close</code>, leaves the channel and removes it from the sidebar.</li>
+</ul>
+<p>Citron remembers the channels you were in and rejoins them the next time you connect. To choose exactly which channels are joined, use the channel table in <a href="servers.html#on-login">Server Properties → On Login</a>.</p>
+
+<h2 id="saved">Saved channels (greyed out)</h2>
+<p>A channel shown in grey in the sidebar is <strong>saved</strong> but not joined. These come from channels you’ve unticked in the <strong>Join</strong> column of Server Properties, or from LimeChat channels that weren’t set to join automatically.</p>
+<ul>
+  <li>Right-click a grey channel and choose <strong>Join</strong> to join it.</li>
+  <li>Choose <strong>Close</strong> to remove it from the sidebar.</li>
+  <li>For a channel you’ve joined, the right-click menu offers <strong>Leave and Close</strong>.</li>
+</ul>
+
+<h2 id="topic">The topic bar</h2>
+<p>Each channel shows its topic above the messages.</p>
+<ul>
+  <li>Long topics are shortened. Hover over the topic to read all of it, or click the arrow on the right to expand it. Click the arrow again to show less.</li>
+  <li>Links in the topic are clickable.</li>
+  <li>Right-click the topic and choose <strong>Copy Topic</strong> to copy it.</li>
+  <li>To change the topic, choose <strong>Channel → Topic…</strong> or type <code>/topic new topic</code>. Many channels only let operators change it.</li>
+</ul>
+
+<h2 id="messages">Reading messages</h2>
+<ul>
+  <li>Select text across several lines and copy it with <kbd>⌘C</kbd>. <kbd>⌘A</kbd> selects everything.</li>
+  <li><strong>Find…</strong> (<kbd>⌘F</kbd>) searches the current window. <kbd>⌘G</kbd> and <kbd>⇧⌘G</kbd> go to the next and previous match.</li>
+  <li>Links are clickable.</li>
+  <li>When you scroll up to read older lines, the view stays put while new messages arrive.</li>
+  <li>Start typing while the messages have focus, and your text goes to the message box.</li>
+  <li>Lines that mention your nickname are highlighted, and channels with a mention are shown in bold in the sidebar.</li>
+  <li><strong>Channel → Clear Window</strong> (<kbd>⇧⌘K</kbd>), or <code>/clear</code>, empties the window.</li>
+</ul>
+
+<h2 id="members">The member list</h2>
+<p>The member list on the right shows everyone in the channel, operators first. Show or hide it with <strong>Channel → Show Members</strong> / <strong>Hide Members</strong> (<kbd>⌥⌘M</kbd>) or the <strong>Members</strong> toolbar button.</p>
+<p><strong>Double-click</strong> a name to open a private conversation with that person.</p>
+<p><strong>Right-click</strong> a name for:</p>
+<ul>
+  <li><strong>Open Conversation</strong></li>
+  <li><strong>Whois</strong> — information about the person</li>
+  <li><strong>Copy Nickname</strong></li>
+  <li><strong>Insert Name into Message</strong></li>
+  <li><strong>CTCP</strong> → <strong>Version</strong>, <strong>Ping</strong>, <strong>Time</strong></li>
+  <li><strong>Op</strong>, <strong>Deop</strong>, <strong>Voice</strong>, <strong>Devoice</strong></li>
+  <li><strong>Kick</strong>, <strong>Ban</strong>, <strong>Kick + Ban</strong></li>
+</ul>
+<p>Op, Voice, Kick and Ban are greyed out unless you are a channel operator.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: member-menu.png — Member list with the right-click menu open on a nickname, CTCP submenu visible -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: the member list right-click menu">Screenshot: the member list right-click menu</div>
+</figure>
+
+<h2 id="queries">Private conversations</h2>
+<ul>
+  <li>Double-click a name in the member list, or type <code>/query nick</code>.</li>
+  <li><code>/msg nick message</code> sends a private message.</li>
+  <li>Private conversations appear in the sidebar with a person icon.</li>
+  <li>Close one with <strong>Channel → Close Window</strong> or <code>/close</code>.</li>
+</ul>
+
+<h2 id="channel-list">Channel List</h2>
+<p><strong>Server → Channel List…</strong> (<kbd>⇧⌘J</kbd>), or <code>/list</code>, opens a window with the channels on the selected server.</p>
+<ul>
+  <li>Click <strong>Download</strong> to get the list from the server (or <strong>Refresh</strong> to update it). The list is saved per server, so it’s there next time.</li>
+  <li>Use the search field to search channel <strong>names and topics</strong>.</li>
+  <li>Type a number in <strong>Min users</strong> to hide small channels.</li>
+  <li>Click a column heading to sort — by users, for example.</li>
+  <li><strong>Double-click</strong> a channel, or select it and click <strong>Join</strong>, to join it. You can select several.</li>
+  <li>Right-click for <strong>Join</strong>, <strong>Copy Channel Name</strong> and <strong>Copy Topic</strong>.</li>
+</ul>
+<figure class="shot">
+  <!-- SCREENSHOT: channel-list-search.png — Channel List with a search term typed, Min users set, sorted by Users -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Channel List with a search">Screenshot: Channel List with a search</div>
+</figure>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="limechat.html" rel="prev">← Coming from LimeChat</a>
+  <a href="commands.html" rel="next">Commands →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

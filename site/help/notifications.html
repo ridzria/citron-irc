@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications — Citron Help</title>
+<meta name="description" content="How Citron notifies you about mentions and private messages, and what the Dock badge counts.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html" aria-current="page">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Notifications</h1>
+<p class="lead">Citron lets you know about things that are meant for you — not every line in every channel.</p>
+
+<h2 id="when">When Citron notifies you</h2>
+<ul>
+  <li>Someone <strong>mentions your nickname</strong> in a channel.</li>
+  <li>Someone sends you a <strong>private message</strong>.</li>
+</ul>
+<p>Citron only notifies you about windows you’re not looking at. Notifications show up even while Citron is in front, with a sound.</p>
+<p><strong>Click a notification</strong> to bring Citron forward on that conversation.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: notification-banner.png — macOS notification banner from Citron for a private message -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: a Citron notification banner">Screenshot: a notification banner</div>
+</figure>
+
+<h2 id="permission">Allowing notifications</h2>
+<p>macOS asks whether Citron may send notifications. If you said no, or want to change how they look, open <strong>System Settings → Notifications → Citron</strong>.</p>
+
+<h2 id="badge">The Dock badge</h2>
+<p>The number on Citron’s Dock icon counts only unread <strong>mentions</strong> and <strong>private messages</strong>. Ordinary channel chatter doesn’t add to it.</p>
+<p>If you don’t see a badge, check that <strong>Badges</strong> is on in <strong>System Settings → Notifications → Citron</strong>.</p>
+
+<h2 id="sidebar">In the sidebar</h2>
+<ul>
+  <li>Every channel and conversation shows how many unread messages it has.</li>
+  <li>Channels where you’ve been mentioned are shown in bold.</li>
+  <li>Lines that mention you are highlighted in the message area.</li>
+</ul>
+
+<h2 id="later">Coming later</h2>
+<p>Highlight words (beyond your nickname), a Mentions window that collects mentions from all servers, and per-event notification and sound choices are planned. See <a href="coming-soon.html">Coming soon</a>.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="themes.html" rel="prev">← Themes and appearance</a>
+  <a href="logs.html" rel="next">Logs and search →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

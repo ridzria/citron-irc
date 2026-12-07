@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formatting and colours — Citron Help</title>
+<meta name="description" content="Send bold, italic, underlined and coloured text in Citron with mIRC formatting keys.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html" aria-current="page">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Formatting and colours</h1>
+<p class="lead">Citron understands mIRC formatting, the way most IRC clients format text. You can send it with a few <kbd>Control</kbd> keys, and Citron shows formatting that other people send.</p>
+
+<h2 id="keys">Formatting keys</h2>
+<p>While typing in the message box, press:</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td><strong>Bold</strong></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd></td><td><em>Italic</em></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td><u>Underline</u></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Colour — then type a colour number from 0 to 15</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Reverse — swaps text and background colours</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Plain — turns all formatting off</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Each key inserts a hidden formatting code where your cursor is. Press the same key again to turn that style off, or <kbd>Ctrl</kbd>+<kbd>O</kbd> to turn everything off.</p>
+
+<h3 id="example">Example</h3>
+<p>To send “Meeting at <strong>3 pm</strong>” with “3 pm” in bold:</p>
+<ol>
+  <li>Type <code>Meeting at </code></li>
+  <li>Press <kbd>Ctrl</kbd>+<kbd>B</kbd>, type <code>3 pm</code>, then press <kbd>Ctrl</kbd>+<kbd>B</kbd> again.</li>
+  <li>Press <kbd>Return</kbd>.</li>
+</ol>
+<p>To make a word red: press <kbd>Ctrl</kbd>+<kbd>K</kbd>, type <code>4</code>, type the word, then press <kbd>Ctrl</kbd>+<kbd>K</kbd> again to end the colour.</p>
+
+<h2 id="colours">Colour numbers</h2>
+<p>These are the 16 classic mIRC colours. The exact shade can look a little different from client to client.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Number</th><th scope="col">Colour</th><th scope="col">Number</th><th scope="col">Colour</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>White</td><td>8</td><td>Yellow</td></tr>
+      <tr><td>1</td><td>Black</td><td>9</td><td>Light green</td></tr>
+      <tr><td>2</td><td>Blue</td><td>10</td><td>Cyan</td></tr>
+      <tr><td>3</td><td>Green</td><td>11</td><td>Light cyan</td></tr>
+      <tr><td>4</td><td>Red</td><td>12</td><td>Light blue</td></tr>
+      <tr><td>5</td><td>Brown</td><td>13</td><td>Pink</td></tr>
+      <tr><td>6</td><td>Purple</td><td>14</td><td>Grey</td></tr>
+      <tr><td>7</td><td>Orange</td><td>15</td><td>Light grey</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="display">What Citron shows</h2>
+<p>When other people send formatted text, Citron shows bold, italic, underline, strikethrough and colours — both the 16 classic colours and hex colours.</p>
+<p>Nicknames have their own colours too. Each nickname always gets the same colour. You can turn this off, or choose your own nickname colours in a custom theme — see <a href="themes.html">Themes and appearance</a>.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="shortcuts.html" rel="prev">← Keyboard shortcuts</a>
+  <a href="themes.html" rel="next">Themes and appearance →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

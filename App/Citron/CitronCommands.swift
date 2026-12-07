@@ -25,6 +25,16 @@ struct CitronCommands: Commands {
             Button("Actual Size") { AppearanceStore.shared.fontSize = nil }
                 .keyboardShortcut("0", modifiers: .command)
             Divider()
+            Button("Mark Scrollback") { model.markScrollback() }
+                .keyboardShortcut("l", modifiers: .command)
+                .disabled(model.selectedBuffer == nil)
+            Button("Clear Mark") { model.clearMark() }
+                .keyboardShortcut("l", modifiers: [.command, .shift])
+                .disabled(!model.hasMark)
+            Button("Go To Mark") { model.goToMark() }
+                .keyboardShortcut("l", modifiers: [.command, .option])
+                .disabled(!model.hasMark)
+            Divider()
             Button("Mark All as Read") { model.markAllAsRead() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
             Divider()
@@ -57,7 +67,7 @@ struct CitronCommands: Commands {
                 .disabled(server == nil)
             Divider()
             Button("Channel List…") { model.requestChannelList() }
-                .keyboardShortcut("l", modifiers: .command)
+                .keyboardShortcut("j", modifiers: [.command, .shift])
                 .disabled(server == nil)
             Divider()
             Button("Add Server…") { model.addServer() }
@@ -79,6 +89,9 @@ struct CitronCommands: Commands {
             Button("Leave Channel") { model.leaveSelectedChannel() }
                 .disabled(!model.isInChannel)
             Button("Topic…") { model.prompt = .topic }
+                .disabled(!model.isInChannel)
+            Button("Mode…") { model.isShowingModeEditor = true }
+                .keyboardShortcut("o", modifiers: .command)
                 .disabled(!model.isInChannel)
             Divider()
             Button("Clear Window") { model.clearSelectedBuffer() }

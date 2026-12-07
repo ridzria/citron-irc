@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and passwords — Citron Help</title>
+<meta name="description" content="What Citron stores and where: passwords in the macOS Keychain, logs on your Mac, and nothing sent anywhere except the IRC servers you connect to.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html" aria-current="page">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Privacy and passwords</h1>
+<p class="lead">Citron doesn’t send anything except to the IRC servers you connect to.</p>
+
+<h2 id="passwords">Passwords</h2>
+<ul>
+  <li>Server passwords and NickServ passwords are stored in the <strong>macOS Keychain</strong>.</li>
+  <li>They are never written to Citron’s settings, and never included when you export your settings.</li>
+  <li>When you delete a server, its saved passwords are removed too.</li>
+  <li>When you import from LimeChat, Citron can read LimeChat’s Keychain entries — but only after macOS asks you and you click <strong>Allow</strong>.</li>
+</ul>
+
+<h2 id="logs">Logs</h2>
+<ul>
+  <li>Your chat logs are saved on this Mac only.</li>
+  <li>You can turn logging off for any server, or delete all logs, at any time. See <a href="logs.html">Logs and search</a>.</li>
+</ul>
+
+<h2 id="network">What goes over the network</h2>
+<ul>
+  <li>Citron talks only to the IRC servers you add. There’s no account, no analytics and no tracking.</li>
+  <li>Use <strong>secure connections (TLS)</strong> whenever the network supports it. Without TLS, everything you send — including your NickServ password — travels as plain text.</li>
+  <li>When you click a link in a message or topic, it opens in your web browser. Citron doesn’t load links by itself.</li>
+</ul>
+
+<h2 id="ctcp">What other IRC users can see</h2>
+<p>Like most IRC clients, Citron answers CTCP requests from other users. A <code>VERSION</code> request shows that you use Citron and its version, and a <code>TIME</code> request shows your Mac’s local time. Citron also answers <code>PING</code> and <code>CLIENTINFO</code>.</p>
+<p>Your IRC network can see your IP address, as with any IRC client. Some networks offer a cloak (a hidden host name) for registered users — ask in the network’s help channel.</p>
+
+<h2 id="source">Check for yourself</h2>
+<p>Citron is open source. You can read every line of its code on <a href="https://github.com/ridzria/citron-irc">GitHub</a>.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="settings-backup.html" rel="prev">← Backing up settings</a>
+  <a href="troubleshooting.html" rel="next">Troubleshooting →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

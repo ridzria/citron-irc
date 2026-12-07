@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coming from LimeChat — Citron Help</title>
+<meta name="description" content="Move from LimeChat to Citron: import your servers, channels, nicknames and passwords with the four-step import assistant.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html" aria-current="page">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Coming from LimeChat</h1>
+<p class="lead">LimeChat hasn’t had a release since 2020 and is Intel-only, so on Apple silicon it runs through Rosetta. Citron is built to be an easy next step: the <strong>Server</strong> and <strong>Channel</strong> menus are laid out like LimeChat’s, and an assistant copies your setup across.</p>
+<p>The import only reads LimeChat’s settings. <strong>LimeChat itself isn’t changed</strong>, so you can keep using it while you try Citron.</p>
+
+<h2 id="start">Start the import</h2>
+<p>Choose <strong>Server → Import from LimeChat…</strong>. It’s also in the <strong>File</strong> menu.</p>
+<p>Citron looks for LimeChat’s settings on your Mac by itself. If it can’t find them — for example, they’re in a backup — click <strong>Choose File…</strong> and pick LimeChat’s settings file. It’s called <code>net.limechat.LimeChat….plist</code> and is usually in your Library’s Preferences folder.</p>
+
+<h2 id="steps">The four steps</h2>
+<ol class="steps">
+  <li>
+    <strong>Servers</strong>
+    Every LimeChat server is listed with its address, nickname, number of channels and whether it connects at startup. Tick the servers you want to copy. Servers that are already in Citron are marked “already in Citron” and aren’t ticked.
+  </li>
+  <li>
+    <strong>Security</strong>
+    Some LimeChat setups still use unencrypted connections, where your NickServ password travels as plain text. For networks Citron knows, it offers to switch to a secure connection (TLS) on the secure port — just leave the box ticked. If Citron doesn’t know whether a server supports TLS, it leaves the server as it is; you can change it later in <strong>Server Properties</strong> (<kbd>⌘U</kbd>).
+  </li>
+  <li>
+    <strong>Passwords</strong>
+    LimeChat keeps most passwords in your Mac’s Keychain. Click <strong>Read Passwords from LimeChat…</strong> and Citron copies them for you. macOS asks your permission for each one — click <strong>Allow</strong> (you may need your Mac login password). You can also type passwords into the fields yourself. Each server shows where its password came from. Leave a field empty if the nickname isn’t registered.
+  </li>
+  <li>
+    <strong>Review</strong>
+    Check each server: address and whether it’s secure, nickname, whether a NickServ password is set, and the channels. Then click <strong>Import</strong>, or <strong>Import and Connect</strong> to connect straight away.
+  </li>
+</ol>
+<figure class="shot">
+  <!-- SCREENSHOT: limechat-import-passwords.png — Import from LimeChat, step 3 (Passwords) after clicking Read Passwords from LimeChat… -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Passwords step of the LimeChat import">Screenshot: Import from LimeChat → Passwords</div>
+</figure>
+<div class="warn">
+  <p><strong>Quit LimeChat before connecting.</strong> If LimeChat is still running, the Review step warns you. Otherwise the servers will say your nickname is already in use, because LimeChat is still using it.</p>
+</div>
+
+<h2 id="what">What’s imported</h2>
+<ul>
+  <li>Your servers: name, address, port and secure connection (TLS) setting.</li>
+  <li>Your nickname, alternative nicknames, login name and whether to connect at startup.</li>
+  <li>Your NickServ and server passwords — copied into the Keychain, never into a file.</li>
+  <li>Every channel. Channels LimeChat joined automatically are joined in Citron too. The others stay in the sidebar, greyed out — right-click and choose <strong>Join</strong> when you want them.</li>
+  <li>Channel passwords (keys).</li>
+  <li>Commands to run on login.</li>
+  <li>Invisible mode (+i).</li>
+  <li>Your quit message — LimeChat’s “leaving comment”.</li>
+</ul>
+<p>You’ll find all of these in <strong>Server → Server Properties…</strong> afterwards. See <a href="servers.html">Servers and connecting</a>.</p>
+
+<h2 id="not-yet">What isn’t imported (yet)</h2>
+<ul>
+  <li>LimeChat’s themes and appearance settings.</li>
+  <li>Highlight words, ignores and event/sound settings — Citron doesn’t have these features yet. They’re <a href="coming-soon.html">coming soon</a>.</li>
+  <li>Your LimeChat logs.</li>
+</ul>
+
+<h2 id="familiar">Things that will feel familiar</h2>
+<ul>
+  <li><strong>⌘N</strong> is Nickname…, <strong>⌘J</strong> is Join Channel…, <strong>⌘U</strong> is Server Properties… — see <a href="shortcuts.html">Keyboard shortcuts</a>.</li>
+  <li>Server Properties has General, Details and On Login tabs, with a channel table and a Join column.</li>
+  <li>Your own messages can show a ★ after your nickname: <code>&lt;nick ★&gt;</code>. Turn it on or off in <strong>Settings → Appearance</strong>.</li>
+  <li>Citron waits for NickServ before joining channels, so ChanServ auto-op and auto-voice work as before.</li>
+  <li>Citron remembers the channels you were in and rejoins them.</li>
+</ul>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="servers.html" rel="prev">← Servers and connecting</a>
+  <a href="channels.html" rel="next">Channels and conversations →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -46,6 +46,12 @@ final class AppModel {
     var isShowingLimeChatImport = false
     /// Set to a server ID to open its Channel List window (ContentView opens it).
     var channelListToOpen: UUID?
+    /// View → Mark Scrollback: per window, the last line when it was marked.
+    private(set) var marks: [BufferRef: Int] = [:]
+    /// Changes on View → Go To Mark (the message log scrolls to the mark).
+    private(set) var markJumpID = 0
+    /// Channel → Mode… sheet.
+    var isShowingModeEditor = false
     /// Edit → Find… / Find Next / Find Previous, for the message log.
     private(set) var findCommand: FindCommand?
 
@@ -216,6 +222,35 @@ final class AppModel {
         for server in servers where server.isRunning {
             server.disconnect()
         }
+    }
+
+    var hasMark: Bool {
+        selection.map { marks[$0] != nil } ?? false
+    }
+
+    /// View → Mark Scrollback: a line after the newest message, so you can see
+    /// where you stopped reading.
+    func markScrollback() {
+        guard let ref = selection, let last = selectedBuffer?.lines.last?.id else { return }
+        marks[ref] = last
+    }
+
+    func clearMark() {
+        guard let ref = selection else { return }
+        marks[ref] = nil
+    }
+
+    func goToMark() {
+        guard hasMark else { return }
+        markJumpID += 1
+    }
+
+    /// Channel → Mode…: sends the changes as one MODE message.
+    func applyModes(_ desired: ChannelModes) {
+        isShowingModeEditor = false
+        guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind == .channel,
+              let message = buffer.modes.change(to: desired, channel: buffer.name) else { return }
+        server.sendRaw(message, noteIn: buffer.id)
     }
 
     /// View → Mark All as Read.

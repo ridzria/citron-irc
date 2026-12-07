@@ -25,7 +25,9 @@ struct BufferView: View {
                 cacheKey: ref,
                 lines: visibleLines,
                 findCommand: model.findCommand,
-                style: appearance.style
+                style: appearance.style,
+                markAfterID: model.marks[ref],
+                markJumpID: model.markJumpID
             )
                 .overlay(alignment: .bottomLeading) {
                     if !visibleMatches.isEmpty {

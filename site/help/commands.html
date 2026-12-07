@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands — Citron Help</title>
+<meta name="description" content="Every /command Citron understands, with aliases, usage and a short description.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html" aria-current="page">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Commands</h1>
+<p class="lead">Citron uses mIRC-style commands. Type <code>/</code> in the message box to see them all, with descriptions — or type <code>/help</code>.</p>
+
+<h2 id="helper">The command helper</h2>
+<ul>
+  <li>Type <code>/</code> and the start of a command. A list of matching commands appears above the message box.</li>
+  <li><kbd>↑</kbd> <kbd>↓</kbd> choose a command, <kbd>Tab</kbd> or <kbd>Return</kbd> picks it, <kbd>Esc</kbd> hides the list.</li>
+  <li>Once you’ve typed a command and a space, a hint shows how to use it.</li>
+</ul>
+
+<h2 id="list">All commands</h2>
+<p>Words in <code>[brackets]</code> are optional. Where a command takes an optional <code>#channel</code>, it uses the current channel if you leave it out.</p>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Citron commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Aliases</th><th scope="col">Usage</th><th scope="col">Description</th></tr></thead>
+    <tbody>
+      <tr id="cmd-msg"><th scope="row"><code>/msg</code></th><td>—</td><td><code>/msg nick message</code></td><td>Send a private message</td></tr>
+      <tr id="cmd-me"><th scope="row"><code>/me</code></th><td><code>/action</code></td><td><code>/me action</code></td><td>Do something (action message)</td></tr>
+      <tr id="cmd-join"><th scope="row"><code>/join</code></th><td><code>/j</code></td><td><code>/join #channel [key]</code></td><td>Join a channel</td></tr>
+      <tr id="cmd-part"><th scope="row"><code>/part</code></th><td><code>/leave</code></td><td><code>/part [#channel] [reason]</code></td><td>Leave a channel</td></tr>
+      <tr id="cmd-cycle"><th scope="row"><code>/cycle</code></th><td><code>/rejoin</code></td><td><code>/cycle [#channel]</code></td><td>Leave, then rejoin a channel</td></tr>
+      <tr id="cmd-nick"><th scope="row"><code>/nick</code></th><td>—</td><td><code>/nick newnick</code></td><td>Change your nickname</td></tr>
+      <tr id="cmd-query"><th scope="row"><code>/query</code></th><td><code>/privmsg</code></td><td><code>/query nick [message]</code></td><td>Start a private conversation</td></tr>
+      <tr id="cmd-notice"><th scope="row"><code>/notice</code></th><td>—</td><td><code>/notice nick message</code></td><td>Send a notice</td></tr>
+      <tr id="cmd-topic"><th scope="row"><code>/topic</code></th><td>—</td><td><code>/topic [#channel] [new topic]</code></td><td>Show or change the topic</td></tr>
+      <tr id="cmd-whois"><th scope="row"><code>/whois</code></th><td><code>/wi</code></td><td><code>/whois nick</code></td><td>Show information about someone</td></tr>
+      <tr id="cmd-away"><th scope="row"><code>/away</code></th><td>—</td><td><code>/away [message]</code></td><td>Set or clear your away message</td></tr>
+      <tr id="cmd-invite"><th scope="row"><code>/invite</code></th><td>—</td><td><code>/invite nick [#channel]</code></td><td>Invite someone to a channel</td></tr>
+      <tr id="cmd-kick"><th scope="row"><code>/kick</code></th><td><code>/k</code></td><td><code>/kick [#channel] nick [reason]</code></td><td>Remove someone from the channel</td></tr>
+      <tr id="cmd-kickban"><th scope="row"><code>/kickban</code></th><td><code>/kb</code></td><td><code>/kickban [#channel] nick [reason]</code></td><td>Ban and remove someone</td></tr>
+      <tr id="cmd-ban"><th scope="row"><code>/ban</code></th><td>—</td><td><code>/ban [#channel] nick|mask</code></td><td>Ban someone from the channel</td></tr>
+      <tr id="cmd-unban"><th scope="row"><code>/unban</code></th><td>—</td><td><code>/unban [#channel] nick|mask</code></td><td>Remove a ban</td></tr>
+      <tr id="cmd-op"><th scope="row"><code>/op</code></th><td>—</td><td><code>/op nick [nick …]</code></td><td>Make someone a channel operator</td></tr>
+      <tr id="cmd-deop"><th scope="row"><code>/deop</code></th><td>—</td><td><code>/deop nick [nick …]</code></td><td>Remove operator status</td></tr>
+      <tr id="cmd-voice"><th scope="row"><code>/voice</code></th><td>—</td><td><code>/voice nick [nick …]</code></td><td>Give someone voice</td></tr>
+      <tr id="cmd-devoice"><th scope="row"><code>/devoice</code></th><td>—</td><td><code>/devoice nick [nick …]</code></td><td>Remove voice</td></tr>
+      <tr id="cmd-mode"><th scope="row"><code>/mode</code></th><td><code>/m</code></td><td><code>/mode [#channel|nick] [+/-modes] [args]</code></td><td>Change channel or user modes</td></tr>
+      <tr id="cmd-ns"><th scope="row"><code>/ns</code></th><td><code>/nickserv</code></td><td><code>/ns command</code></td><td>Talk to NickServ</td></tr>
+      <tr id="cmd-cs"><th scope="row"><code>/cs</code></th><td><code>/chanserv</code></td><td><code>/cs command</code></td><td>Talk to ChanServ</td></tr>
+      <tr id="cmd-ctcp"><th scope="row"><code>/ctcp</code></th><td>—</td><td><code>/ctcp nick VERSION|PING|TIME</code></td><td>Send a CTCP request</td></tr>
+      <tr id="cmd-list"><th scope="row"><code>/list</code></th><td>—</td><td><code>/list</code></td><td>List the channels on this server</td></tr>
+      <tr id="cmd-clear"><th scope="row"><code>/clear</code></th><td>—</td><td><code>/clear</code></td><td>Clear this window</td></tr>
+      <tr id="cmd-close"><th scope="row"><code>/close</code></th><td>—</td><td><code>/close</code></td><td>Close this window</td></tr>
+      <tr id="cmd-help"><th scope="row"><code>/help</code></th><td>—</td><td><code>/help</code></td><td>Show all commands</td></tr>
+      <tr id="cmd-quit"><th scope="row"><code>/quit</code></th><td><code>/disconnect</code></td><td><code>/quit [message]</code></td><td>Disconnect from the server</td></tr>
+      <tr id="cmd-raw"><th scope="row"><code>/raw</code></th><td><code>/quote</code></td><td><code>/raw command</code></td><td>Send a raw IRC command</td></tr>
+    </tbody>
+  </table>
+</div>
+<!-- Generated from Packages/CitronKit/Sources/SessionKit/CommandCatalog.swift; text copied exactly. -->
+
+<h2 id="notes">Good to know</h2>
+<ul>
+  <li><code>/op</code>, <code>/deop</code>, <code>/voice</code> and <code>/devoice</code> only work in a channel. You can give several nicknames at once.</li>
+  <li><code>/me</code> only works in a channel or private conversation.</li>
+  <li><code>/ban</code>, <code>/unban</code> and <code>/kickban</code> accept a nickname or a mask. A plain nickname becomes the mask <code>nick!*@*</code>.</li>
+  <li>If you leave out the <code>#</code> in <code>/join</code>, Citron adds it: <code>/join citron</code> joins <code>#citron</code>.</li>
+  <li>To send a message that starts with <code>/</code>, type two: <code>//text</code> sends <code>/text</code>.</li>
+  <li>Any other <code>/command</code> is sent to the server as you typed it.</li>
+  <li>Long messages are split into several lines automatically, so nothing gets cut off.</li>
+</ul>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="channels.html" rel="prev">← Channels and conversations</a>
+  <a href="shortcuts.html" rel="next">Keyboard shortcuts →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

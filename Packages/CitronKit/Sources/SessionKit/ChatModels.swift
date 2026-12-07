@@ -1,4 +1,5 @@
 import Foundation
+import IRCKit
 
 /// One line shown in a buffer.
 public struct ChatLine: Identifiable, Sendable, Hashable {
@@ -70,6 +71,9 @@ public struct ChatBuffer: Identifiable, Sendable, Hashable {
     public internal(set) var highlightCount = 0
     /// True if Citron should rejoin this channel after reconnecting.
     var wantsJoin = false
+    /// Channel modes (from 324 and MODE): flags like "n", "s", "t", plus the
+    /// key (+k) and member limit (+l).
+    public internal(set) var modes = ChannelModes()
 
     init(id: String, name: String, kind: Kind) {
         self.id = id
@@ -117,4 +121,52 @@ public struct AppendedLine: Sendable, Equatable {
     public let bufferName: String
     public let bufferKind: ChatBuffer.Kind
     public let line: ChatLine
+}
+
+/// A channel's settable modes, as shown in the Mode… dialog.
+public struct ChannelModes: Sendable, Hashable {
+    /// Modes without a parameter, e.g. ["n", "s", "t"].
+    public var flags: Set<Character> = []
+    /// +k
+    public var key: String?
+    /// +l
+    public var limit: Int?
+
+    public init(flags: Set<Character> = [], key: String? = nil, limit: Int? = nil) {
+        self.flags = flags
+        self.key = key
+        self.limit = limit
+    }
+
+    /// "+nst" (with "k"/"l" letters when set), or "" for none.
+    public var summary: String {
+        var letters = flags.sorted().map(String.init).joined()
+        if key != nil { letters += "k" }
+        if limit != nil { letters += "l" }
+        return letters.isEmpty ? "" : "+" + letters
+    }
+
+    /// The MODE message that turns `self` into `desired`, or nil if nothing changes.
+    public func change(to desired: ChannelModes, channel: String) -> IRCMessage? {
+        var plus = "", minus = ""
+        var plusArgs: [String] = [], minusArgs: [String] = []
+        for flag in desired.flags.subtracting(flags).sorted() { plus.append(flag) }
+        for flag in flags.subtracting(desired.flags).sorted() { minus.append(flag) }
+        if desired.key != key {
+            if let old = key { minus.append("k"); minusArgs.append(old) }
+            if let new = desired.key, !new.isEmpty { plus.append("k"); plusArgs.append(new) }
+        }
+        if desired.limit != limit {
+            if let new = desired.limit, new > 0 {
+                plus.append("l"); plusArgs.append(String(new))
+            } else if limit != nil {
+                minus.append("l")
+            }
+        }
+        var modeString = ""
+        if !plus.isEmpty { modeString += "+" + plus }
+        if !minus.isEmpty { modeString += "-" + minus }
+        guard !modeString.isEmpty else { return nil }
+        return IRCMessage(command: "MODE", params: [channel, modeString] + plusArgs + minusArgs)
+    }
 }

@@ -20,6 +20,10 @@ struct MessageLogView: NSViewRepresentable {
     let findCommand: FindCommand?
     /// Theme and appearance settings (Settings → Appearance).
     let style: RenderStyle
+    /// View → Mark Scrollback: draw a line after this line ID.
+    var markAfterID: Int? = nil
+    /// Changes when View → Go To Mark is chosen.
+    var markJumpID = 0
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
@@ -58,15 +62,20 @@ struct MessageLogView: NSViewRepresentable {
         context.coordinator.textView = textView
         context.coordinator.log = log
         context.coordinator.lastFindID = findCommand?.id
-        context.coordinator.update(lines, style: style, forceScroll: true)
+        context.coordinator.lastMarkJumpID = markJumpID
+        context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: true)
         return scrollView
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        context.coordinator.update(lines, style: style, forceScroll: false)
+        context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: false)
         if let findCommand, findCommand.id != context.coordinator.lastFindID {
             context.coordinator.lastFindID = findCommand.id
             context.coordinator.perform(findCommand.action)
+        }
+        if markJumpID != context.coordinator.lastMarkJumpID {
+            context.coordinator.lastMarkJumpID = markJumpID
+            context.coordinator.scrollToMark()
         }
     }
 
@@ -86,15 +95,18 @@ struct MessageLogView: NSViewRepresentable {
         weak var textView: MessageTextView?
         var log: MessageLog?
         var lastFindID: Int?
+        var lastMarkJumpID = 0
 
-        func update(_ lines: [ChatLine], style: RenderStyle, forceScroll: Bool) {
+        func update(_ lines: [ChatLine], style: RenderStyle, mark: Int?, forceScroll: Bool) {
             guard let textView, let log else { return }
             let wasAtBottom = forceScroll || isAtBottom(textView)
             if appliedStyleVersion != style.version {
                 appliedStyleVersion = style.version
                 apply(style, to: textView)
             }
-            if log.styleVersion != style.version || !log.appendNewLines(lines, style: style) {
+            let markChanged = log.markAfterID != mark
+            log.markAfterID = mark
+            if markChanged || log.styleVersion != style.version || !log.appendNewLines(lines, style: style) {
                 log.rebuild(lines, style: style)
             }
             if wasAtBottom {
@@ -124,6 +136,13 @@ struct MessageLogView: NSViewRepresentable {
             textView.selectedTextAttributes = [.backgroundColor: NSColor.selectedTextBackgroundColor]
         }
 
+        /// View → Go To Mark: scroll to the mark line and flash it.
+        func scrollToMark() {
+            guard let textView, let range = log?.markRange() else { return }
+            textView.scrollRangeToVisible(range)
+            textView.showFindIndicator(for: range)
+        }
+
         func perform(_ action: NSTextFinder.Action) {
             guard let textView else { return }
             textView.window?.makeFirstResponder(textView)
@@ -149,6 +168,28 @@ final class MessageLog {
     private(set) var styleVersion = -1
     private var renderedIDs: [Int] = []
     private var lengths: [Int] = []
+    /// View → Mark Scrollback: the mark is drawn after this line. Set before
+    /// `rebuild` (changing it needs a rebuild).
+    var markAfterID: Int?
+    private var markerLength = 0
+
+    /// Where the mark line is in the text, if it's still in the log.
+    func markRange() -> NSRange? {
+        guard let id = markAfterID, let index = renderedIDs.firstIndex(of: id), markerLength > 0 else { return nil }
+        let end = lengths[0...index].reduce(0, +)
+        return NSRange(location: end - markerLength, length: markerLength - 1)
+    }
+
+    /// A line plus, if it's the marked one, the mark under it.
+    private func renderWithMark(_ line: ChatLine, style: RenderStyle) -> NSAttributedString {
+        let text = LineRenderer.render(line, style: style)
+        guard line.id == markAfterID else { return text }
+        let marker = LineRenderer.marker(style: style)
+        markerLength = marker.length
+        let combined = NSMutableAttributedString(attributedString: text)
+        combined.append(marker)
+        return combined
+    }
 
     /// Fast path: drop lines trimmed from the front, append new ones.
     /// Returns false if the lines changed some other way (clear, reconnect).
@@ -170,7 +211,7 @@ final class MessageLog {
             lengths.removeFirst(removeCount)
         }
         for line in lines[(lastIndex + 1)...] {
-            let text = LineRenderer.render(line, style: style)
+            let text = renderWithMark(line, style: style)
             storage.append(text)
             renderedIDs.append(line.id)
             lengths.append(text.length)
@@ -185,7 +226,7 @@ final class MessageLog {
         renderedIDs = []
         lengths = []
         for line in lines {
-            let rendered = LineRenderer.render(line, style: style)
+            let rendered = renderWithMark(line, style: style)
             text.append(rendered)
             renderedIDs.append(line.id)
             lengths.append(rendered.length)
@@ -240,6 +281,19 @@ extension Notification.Name {
 @MainActor
 enum LineRenderer {
     private static let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    /// The View → Mark Scrollback line: "──── marked ────", centred.
+    static func marker(style: RenderStyle) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.paragraphSpacing = style.paragraph.paragraphSpacing
+        let rule = String(repeating: "─", count: 14)
+        return NSAttributedString(string: "\(rule)  marked  \(rule)\n", attributes: [
+            .font: style.timeFont,
+            .foregroundColor: style.link,
+            .paragraphStyle: paragraph,
+        ])
+    }
 
     static func render(_ line: ChatLine, style: RenderStyle) -> NSAttributedString {
         let result = NSMutableAttributedString()

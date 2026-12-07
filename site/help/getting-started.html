@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started — Citron Help</title>
+<meta name="description" content="Add your first IRC server in Citron, join a channel and start chatting.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html" aria-current="page">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Getting started</h1>
+<p class="lead">This page takes you from a fresh copy of Citron to chatting in a channel.</p>
+
+<h2 id="requirements">What you need</h2>
+<ul>
+  <li>A Mac with <strong>macOS 26 Tahoe or later</strong>. Citron runs on Apple silicon and Intel Macs.</li>
+  <li>A copy of Citron. Ready-made downloads arrive with v0.1; until then you can <a href="https://github.com/ridzria/citron-irc#building-from-source">build Citron from source</a>.</li>
+</ul>
+<p>Used LimeChat before? You can skip most of this page and <a href="limechat.html">import your LimeChat servers</a> instead.</p>
+
+<h2 id="add-server">1. Add a server</h2>
+<ol>
+  <li>When Citron has no servers yet, click <strong>Add Server…</strong> in the main window. You can also choose <strong>Server → Add Server…</strong> at any time.</li>
+  <li>Choose a <strong>Network</strong>: Libera.Chat, Rizon or OFTC fill in the name, address and port for you. Choose <strong>Other…</strong> to type your own.</li>
+  <li>Type your <strong>Nickname</strong>. This is the only field you must fill in.</li>
+  <li>If your nickname is registered, type your <strong>Nickname password</strong>. It’s stored in your Keychain.</li>
+  <li>Click <strong>Add &amp; Connect</strong>.</li>
+</ol>
+<p>There’s much more you can set up — alternative nicknames, channels to join, commands to run on login. See <a href="servers.html">Servers and connecting</a>.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: add-server.png — Add Server sheet, General tab, Network picker open showing Libera.Chat, Rizon, OFTC, Other… -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Add Server window">Screenshot: Add Server with the Network presets</div>
+</figure>
+
+<h2 id="sidebar">2. Find your way around</h2>
+<ul>
+  <li><strong>Sidebar (left):</strong> each server is a section. The dot next to its name is green when connected and orange while connecting. Under it you’ll see the server window, your channels and your private conversations, with unread counts.</li>
+  <li><strong>Message area (middle):</strong> the selected channel or conversation. Channels show their topic at the top.</li>
+  <li><strong>Member list (right):</strong> the people in the current channel. Show or hide it with <strong>Channel → Show Members</strong> (<kbd>⌥⌘M</kbd>) or the <strong>Members</strong> toolbar button.</li>
+  <li><strong>Message box (bottom):</strong> where you type. Your current nickname is shown next to it.</li>
+</ul>
+
+<h2 id="join">3. Join a channel</h2>
+<p>Choose <strong>Channel → Join Channel…</strong> (<kbd>⌘J</kbd>), type the channel name, and click <strong>Join</strong>. To join several at once, separate them with commas: <code>#a,#b</code>.</p>
+<p>Or type it in the message box:</p>
+<pre><code>/join #citron</code></pre>
+<p>Not sure which channels exist? Open <strong>Server → Channel List…</strong> (<kbd>⇧⌘J</kbd>) to browse and search them. See <a href="channels.html#channel-list">Channel List</a>.</p>
+
+<h2 id="talk">4. Start talking</h2>
+<ul>
+  <li>Type a message and press <kbd>Return</kbd> to send it.</li>
+  <li>Type <code>/</code> to see every command, with a short description. Use <kbd>↑</kbd> <kbd>↓</kbd> to choose and <kbd>Tab</kbd> or <kbd>Return</kbd> to pick. <kbd>Esc</kbd> hides the list.</li>
+  <li>Press <kbd>Tab</kbd> to complete a nickname or channel name.</li>
+  <li>Press <kbd>↑</kbd> and <kbd>↓</kbd> to bring back things you typed before.</li>
+  <li>To talk to someone privately, double-click their name in the member list, or type <code>/query nick</code>.</li>
+</ul>
+
+<h2 id="quitting">Quitting</h2>
+<p>When you quit (<kbd>⌘Q</kbd>) while connected, Citron asks <strong>Quit Citron?</strong> first. Tick <strong>Don’t ask again</strong> to stop the question, or switch it back on in <strong>Settings → General → Ask before quitting while connected</strong>. Either way, Citron disconnects every server before closing, so your leaving comment is sent.</p>
+
+<h2 id="reading">Reading comfortably</h2>
+<p>Use <strong>View → Make Text Bigger</strong> (<kbd>⌘+</kbd>), <strong>Make Text Smaller</strong> (<kbd>⌘−</kbd>) and <strong>Actual Size</strong> (<kbd>⌘0</kbd>) to change the message text size; Citron remembers it. <strong>View → Mark All as Read</strong> (<kbd>⇧⌘R</kbd>) clears every unread number at once.</p>
+
+<h2 id="next">Next steps</h2>
+<ul>
+  <li>Pick a look in <strong>Citron → Settings…</strong> (<kbd>⌘,</kbd>). See <a href="themes.html">Themes and appearance</a>.</li>
+  <li>Make Citron connect for you: tick <strong>Connect when Citron starts</strong> in <strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>).</li>
+  <li>Learn the <a href="shortcuts.html">keyboard shortcuts</a>.</li>
+</ul>
+<p>Citron remembers the channels you were in and rejoins them next time.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="index.html" rel="prev">← Help home</a>
+  <a href="servers.html" rel="next">Servers and connecting →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

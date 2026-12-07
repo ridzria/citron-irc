@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citron — the native IRC client for your Mac</title>
+<meta name="description" content="Citron is a free, open-source (MIT) IRC client for macOS, built with SwiftUI. Import your servers from LimeChat in a few steps.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="home">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#limechat">From LimeChat</a></li>
+        <li><a href="#download">Download</a></li>
+        <li><a href="help/index.html">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="hero" aria-labelledby="hero-title">
+  <img class="app-icon" src="assets/icon.svg" alt="Citron app icon: a citron-yellow chat bubble with a green leaf on a navy background" width="160" height="160">
+  <h1 id="hero-title">Citron — the native <span class="accent">IRC client</span> for your Mac</h1>
+  <p class="lead">Citron is a free, open-source IRC client built with SwiftUI. It feels at home on macOS, keeps your passwords in the Keychain, and imports your servers from LimeChat in a few steps.</p>
+  <ul class="badges" aria-label="Key facts">
+    <li>Free and open source (MIT)</li>
+    <li>macOS 26 Tahoe or later</li>
+    <li>Apple silicon and Intel</li>
+    <li>LimeChat-friendly</li>
+  </ul>
+  <div class="button-row">
+    <a class="button primary" href="#download">Download — coming soon</a>
+    <a class="button secondary" href="https://github.com/ridzria/citron-irc">View on GitHub</a>
+  </div>
+</section>
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="inner">
+    <h2 id="features-title">What Citron does today</h2>
+    <p class="intro">Citron is still before its first release (v0.1). Everything on this page already works in the current development version. Things that are planned are listed separately under <a href="help/coming-soon.html">Coming soon</a>.</p>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Feels at home on your Mac</h3>
+        <ul>
+          <li>All your servers in one sidebar, each with its channels and private conversations.</li>
+          <li>Unread counts on every channel, and a status dot that shows whether each server is connected.</li>
+          <li><strong>Server</strong> and <strong>Channel</strong> menus laid out like LimeChat’s, with familiar shortcuts such as <kbd>⌘J</kbd> to join a channel and <kbd>⌘U</kbd> for Server Properties.</li>
+          <li>The default theme follows macOS Light and Dark mode.</li>
+        </ul>
+        <p><a href="help/getting-started.html">Getting started</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: main-window.png — Main window: sidebar with two servers, a busy channel selected, topic bar, member list on the right -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: the main Citron window">Screenshot: the main window with sidebar, channel and member list</div>
+      </figure>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-text">
+        <h3>Secure connections, sensible logins</h3>
+        <ul>
+          <li>Secure connections (TLS) and SASL login, with NickServ as a fallback.</li>
+          <li>Citron waits for NickServ to accept your password (up to 5 seconds) before joining channels, so ChanServ auto-op and auto-voice work.</li>
+          <li>Passwords are stored in the macOS Keychain.</li>
+          <li>Reconnects straight away when your Wi-Fi comes back or your Mac wakes, and rejoins the channels you were in.</li>
+          <li>Presets for Libera.Chat, Rizon and OFTC.</li>
+        </ul>
+        <p><a href="help/servers.html">Servers and connecting</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: server-properties.png — Server Properties sheet, General tab, with the Libera.Chat preset filled in -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Server Properties window">Screenshot: Server Properties, General tab</div>
+      </figure>
+    </div>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Commands you don’t have to memorise</h3>
+        <ul>
+          <li>Type <code>/</code> and Citron shows matching commands with a short description.</li>
+          <li>While you type a command, a hint shows how to use it.</li>
+          <li>The mIRC-style commands you know: <code>/join</code>, <code>/msg</code>, <code>/op</code>, <code>/kickban</code>, <code>/ns</code>, <code>/cs</code> and more.</li>
+          <li><kbd>Tab</kbd> completes nicknames and channels; <kbd>↑</kbd> and <kbd>↓</kbd> bring back what you typed before.</li>
+        </ul>
+        <p><a href="help/commands.html">All commands</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: command-helper.png — Input box with "/k" typed, command helper popup listing /kick, /kickban -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: the command helper">Screenshot: the command helper while typing “/k”</div>
+      </figure>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-text">
+        <h3>Logs that stay on your Mac — and that you can search</h3>
+        <ul>
+          <li>Every channel and private conversation is saved on this Mac.</li>
+          <li><strong>Search All Logs…</strong> (<kbd>⇧⌘F</kbd>) searches every server and conversation, and shows the conversation around each result.</li>
+          <li>After a restart, Citron shows your earlier messages.</li>
+          <li>Turn logging off for any server you like.</li>
+        </ul>
+        <p><a href="help/logs.html">Logs and search</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: search-all-logs.png — Search All Logs window with a search, results list and the conversation around the selected result -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Search All Logs window">Screenshot: Search All Logs</div>
+      </figure>
+    </div>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Make it look the way you like</h3>
+        <ul>
+          <li>Eight built-in themes, from Citron (follows macOS) to mIRC Classic, Solarized and High Contrast.</li>
+          <li>Duplicate any theme and change every colour, the nickname colours and the font.</li>
+          <li>Share themes as <code>.citrontheme</code> files.</li>
+          <li>Choose timestamps, nickname style, line spacing — and the ★ after your own nickname, like LimeChat.</li>
+        </ul>
+        <p><a href="help/themes.html">Themes and appearance</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: settings-appearance.png — Settings → Appearance with the live preview, Lime Night theme selected -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: Settings, Appearance tab">Screenshot: Settings → Appearance with live preview</div>
+      </figure>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-text">
+        <h3>Find channels, and the people in them</h3>
+        <ul>
+          <li>The Channel List (<kbd>⇧⌘J</kbd>) downloads a server’s channels. Search names and topics, sort by users, and double-click to join.</li>
+          <li>In the member list, double-click a name to start a private conversation, or right-click for Whois, CTCP and — if you’re an operator — Op, Voice, Kick and Ban.</li>
+          <li>Busy channels with thousands of members stay quick.</li>
+        </ul>
+        <p><a href="help/channels.html">Channels and conversations</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: channel-list.png — Channel List window for Libera.Chat with a search term and results sorted by users -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Channel List window">Screenshot: the Channel List window</div>
+      </figure>
+    </div>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Notifications for things that are meant for you</h3>
+        <ul>
+          <li>A macOS notification when someone mentions you or sends you a private message. Click it to go straight to that conversation.</li>
+          <li>The Dock badge counts only mentions and private messages — not every line in every channel.</li>
+        </ul>
+        <p><a href="help/notifications.html">Notifications</a></p>
+      </div>
+      <figure class="shot">
+        <!-- SCREENSHOT: notification.png — A macOS notification banner for a mention, with the Dock badge visible -->
+        <div class="shot-box" role="img" aria-label="Screenshot placeholder: a Citron notification">Screenshot: a mention notification and the Dock badge</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="limechat" aria-labelledby="limechat-title">
+  <div class="inner">
+    <h2 id="limechat-title">Coming from LimeChat?</h2>
+    <p class="intro">LimeChat hasn’t had a release since 2020 and is Intel-only, so on Apple silicon it runs through Rosetta. Citron was made with LimeChat users in mind: the menus will feel familiar, and you can bring your servers across in a few steps. LimeChat itself isn’t changed.</p>
+    <p>Choose <strong>Server → Import from LimeChat…</strong> (also in the <strong>File</strong> menu). The assistant has four steps:</p>
+    <ol class="steps grid">
+      <li><strong>Servers</strong> Citron finds LimeChat’s settings on your Mac and lists your servers. Tick the ones you want. Servers you already have in Citron are marked.</li>
+      <li><strong>Security</strong> If a server uses an unencrypted connection, Citron offers to switch it to a secure one (TLS) where it knows the network supports it.</li>
+      <li><strong>Passwords</strong> Citron can copy your passwords from LimeChat’s Keychain entries. macOS asks your permission for each one. Or type them yourself.</li>
+      <li><strong>Review</strong> Check everything, then click <strong>Import</strong> or <strong>Import and Connect</strong>.</li>
+    </ol>
+    <p>Along with your servers and nicknames, Citron brings your saved channels (including ones LimeChat didn’t join automatically), channel passwords, login commands, alternative nicknames, login name, invisible mode and your quit message (LimeChat’s “leaving comment”).</p>
+    <figure class="shot">
+      <!-- SCREENSHOT: limechat-import.png — Import from LimeChat assistant on step 1 (Servers) with three servers listed -->
+      <div class="shot-box" role="img" aria-label="Screenshot placeholder: the Import from LimeChat assistant">Screenshot: the Import from LimeChat assistant</div>
+    </figure>
+    <p><a href="help/limechat.html">Read the full LimeChat guide</a></p>
+  </div>
+</section>
+
+<section class="section" id="compare" aria-labelledby="compare-title">
+  <div class="inner">
+    <h2 id="compare-title">How Citron compares</h2>
+    <p class="intro">A short, factual comparison with other IRC clients Mac users often use. “—” means we’re not sure or it doesn’t apply. Spotted a mistake? Please <a href="https://github.com/ridzria/citron-irc/issues">open an issue</a>.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption>Citron, LimeChat, Textual and Halloy (December 2026)</caption>
+        <thead>
+          <tr>
+            <th scope="col">&nbsp;</th>
+            <th scope="col">Citron</th>
+            <th scope="col">LimeChat</th>
+            <th scope="col">Textual</th>
+            <th scope="col">Halloy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Status</th>
+            <td>In development, before v0.1</td>
+            <td>No release since 2020</td>
+            <td>Sunset in July 2026; repository archived</td>
+            <td>Actively developed</td>
+          </tr>
+          <tr>
+            <th scope="row">Open source</th>
+            <td class="yes">Yes (MIT)</td>
+            <td>Yes (GPL)</td>
+            <td>—</td>
+            <td>Yes (GPL)</td>
+          </tr>
+          <tr>
+            <th scope="row">Built with</th>
+            <td>Swift, SwiftUI and AppKit</td>
+            <td>Cocoa</td>
+            <td>Cocoa</td>
+            <td>Rust (iced)</td>
+          </tr>
+          <tr>
+            <th scope="row">Native Mac look and feel</th>
+            <td class="yes">Yes</td>
+            <td>Yes</td>
+            <td>Yes</td>
+            <td>Own cross-platform look</td>
+          </tr>
+          <tr>
+            <th scope="row">Runs natively on Apple silicon</th>
+            <td class="yes">Yes (Universal)</td>
+            <td>No (Intel-only, runs through Rosetta)</td>
+            <td>—</td>
+            <td>Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Platforms</th>
+            <td>macOS 26 or later</td>
+            <td>macOS</td>
+            <td>macOS</td>
+            <td>macOS, Windows, Linux</td>
+          </tr>
+          <tr>
+            <th scope="row">Import from LimeChat</th>
+            <td class="yes">Yes</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Bouncer history (chathistory)</th>
+            <td>Not yet — planned</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <th scope="row">Price</th>
+            <td class="yes">Free</td>
+            <td>Free</td>
+            <td>—</td>
+            <td>Free</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="download" aria-labelledby="download-title">
+  <div class="inner">
+    <h2 id="download-title">Download</h2>
+    <div class="download-card">
+      <p><strong>Coming soon with v0.1.</strong> There’s nothing to download yet. Star or watch the <a href="https://github.com/ridzria/citron-irc">GitHub repository</a> to hear when it’s ready.</p>
+      <ul>
+        <li><strong>GitHub Releases</strong> <span class="tag">Coming soon with v0.1</span></li>
+        <li><strong>Homebrew:</strong> <code>brew install --cask citron-irc</code> <span class="tag">Coming soon with v0.1</span></li>
+      </ul>
+      <p>Citron needs <strong>macOS 26 Tahoe or later</strong>, on Apple silicon or Intel.</p>
+      <p>Want to try it now? You can build it from source with Xcode — see the <a href="https://github.com/ridzria/citron-irc#building-from-source">instructions in the README</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="inner">
+    <h2 id="faq-title">Questions</h2>
+    <details>
+      <summary>Is Citron free?</summary>
+      <p>Yes. Citron is free and open source under the MIT licence. There are no paid features.</p>
+    </details>
+    <details>
+      <summary>Where are my passwords stored?</summary>
+      <p>In the macOS Keychain. They are never written to Citron’s settings files, and never included when you use <strong>File → Export Settings…</strong>.</p>
+    </details>
+    <details>
+      <summary>Which version of macOS do I need?</summary>
+      <p>macOS 26 Tahoe or later.</p>
+    </details>
+    <details>
+      <summary>Does it run on Intel Macs?</summary>
+      <p>Yes. Citron is a Universal app, so it runs natively on both Apple silicon and Intel Macs.</p>
+    </details>
+    <details>
+      <summary>Can I keep my LimeChat setup?</summary>
+      <p>Yes. <strong>Server → Import from LimeChat…</strong> copies your servers, nicknames, channels and more. LimeChat itself isn’t changed. See <a href="help/limechat.html">Coming from LimeChat</a>.</p>
+    </details>
+    <details>
+      <summary>Does Citron collect any data?</summary>
+      <p>Citron doesn’t send anything except to the IRC servers you connect to. Your logs stay on your Mac. See <a href="help/privacy.html">Privacy</a>.</p>
+    </details>
+    <details>
+      <summary>Where can I get help?</summary>
+      <p>Read the <a href="help/index.html">help pages</a>, ask in <a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a>, or <a href="https://github.com/ridzria/citron-irc/issues">open an issue on GitHub</a>.</p>
+    </details>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="help/index.html">Help</a></li>
+        <li><a href="help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

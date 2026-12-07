@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backing up settings — Citron Help</title>
+<meta name="description" content="Export your Citron servers, appearance and custom themes to a .citronsettings file and import them on another Mac. Passwords are never included.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html" aria-current="page">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Backing up settings</h1>
+<p class="lead">Save your Citron setup to a file, and bring it back later or on another Mac.</p>
+
+<h2 id="export">Export your settings</h2>
+<ol>
+  <li>Choose <strong>File → Export Settings…</strong>.</li>
+  <li>Choose where to save the file. It’s called <code>Citron Settings.citronsettings</code> unless you change the name.</li>
+</ol>
+<p>The file contains:</p>
+<ul>
+  <li>Your servers and their settings (including channels, alternative nicknames and login commands).</li>
+  <li>Your appearance choices from <strong>Settings → Appearance</strong>.</li>
+  <li>Your custom themes.</li>
+</ul>
+<div class="note">
+  <p><strong>Passwords are never included.</strong> They stay in your Mac’s Keychain. After importing, you type them again in <strong>Server Properties</strong> (<kbd>⌘U</kbd>).</p>
+</div>
+
+<h2 id="import">Import your settings</h2>
+<ol>
+  <li>Choose <strong>File → Import Settings…</strong> and pick a <code>.citronsettings</code> file.</li>
+  <li>Citron asks how to import it:
+    <ul>
+      <li><strong>Add</strong> keeps your current servers and adds the new ones. Servers you already have are skipped.</li>
+      <li><strong>Replace…</strong> removes your current servers first. Citron asks you to confirm, because this also removes their saved passwords and can’t be undone.</li>
+    </ul>
+  </li>
+  <li>Your appearance and themes are updated too.</li>
+  <li>Open <strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>) and enter any passwords before connecting.</li>
+</ol>
+
+<h2 id="vs-themes">Only want to share a theme?</h2>
+<p>Use <strong>Export…</strong> in <strong>Settings → Appearance</strong> instead. It saves a single <code>.citrontheme</code> file. See <a href="themes.html#share">Sharing themes</a>.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="logs.html" rel="prev">← Logs and search</a>
+  <a href="privacy.html" rel="next">Privacy and passwords →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

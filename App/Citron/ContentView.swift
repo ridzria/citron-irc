@@ -46,7 +46,7 @@ struct ContentView: View {
                     )
                     .id(BufferRef(serverID: server.id, bufferID: buffer.id))
                     .navigationTitle(buffer.kind == .server ? server.settings.displayName : buffer.name)
-                    .navigationSubtitle("\(server.settings.displayName) — \(server.status)")
+                    .navigationSubtitle(subtitle(server: server, buffer: buffer))
                 } else {
                     ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
                 }
@@ -113,6 +113,15 @@ struct ContentView: View {
         .sheet(isPresented: $model.isShowingLimeChatImport) {
             LimeChatImportView(model: model)
         }
+        .sheet(isPresented: $model.isShowingModeEditor) {
+            if let buffer = model.selectedBuffer, buffer.kind == .channel {
+                ChannelModeView(channel: buffer.name, current: buffer.modes) { desired in
+                    model.applyModes(desired)
+                } onCancel: {
+                    model.isShowingModeEditor = false
+                }
+            }
+        }
         .sheet(item: $model.prompt) { prompt in
             PromptView(prompt: prompt, model: model)
         }
@@ -132,6 +141,21 @@ struct ContentView: View {
         } message: {
             Text("This removes the server, its windows and its saved passwords. You can't undo this.")
         }
+    }
+
+    /// "Libera.Chat · @tmariaz · +nst · 42 members" in a joined channel
+    /// (like LimeChat's title); otherwise the server and its status.
+    private func subtitle(server: ServerConnection, buffer: ChatBuffer) -> String {
+        guard buffer.kind == .channel, buffer.isJoined, server.isConnected else {
+            return "\(server.settings.displayName) — \(server.status)"
+        }
+        let nick = server.state.nickname
+        let prefix = buffer.members[IRCCase.fold(nick)]?.prefix.first.map(String.init) ?? ""
+        var parts = [server.settings.displayName, prefix + nick]
+        if !buffer.modes.summary.isEmpty { parts.append(buffer.modes.summary) }
+        let count = buffer.members.count
+        parts.append(count == 1 ? "1 member" : "\(count) members")
+        return parts.joined(separator: " · ")
     }
 
     /// The server's name, plus the nickname when two servers share a name.

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logs and search — Citron Help</title>
+<meta name="description" content="Citron saves your chat logs on your Mac. Search every conversation with Search All Logs and see earlier messages after a restart.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html" aria-current="page">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Logs and search</h1>
+<p class="lead">Citron saves every channel and private conversation on this Mac, so you can search them and see earlier messages after a restart. Logs never leave your Mac.</p>
+
+<h2 id="search">Search All Logs</h2>
+<p>Choose <strong>Edit → Search All Logs…</strong> (<kbd>⇧⌘F</kbd>).</p>
+<ol>
+  <li>Type what you’re looking for. Citron searches <strong>messages and nicknames</strong>.</li>
+  <li>Choose <strong>All servers</strong>, or one server, from the <strong>In</strong> menu.</li>
+  <li>Press <kbd>Return</kbd> or click <strong>Search</strong>.</li>
+</ol>
+<p>Select a result to see the conversation around it. <strong>Double-click</strong> a result to open that conversation.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: search-all-logs-context.png — Search All Logs: results list and the conversation around the selected result -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: Search All Logs with context">Screenshot: Search All Logs with the conversation around a result</div>
+</figure>
+<p>To search only the window in front of you, use <strong>Edit → Find…</strong> (<kbd>⌘F</kbd>) instead.</p>
+
+<h2 id="restore">Earlier messages after a restart</h2>
+<p>When Citron starts, it shows the last messages of each conversation from your logs. Choose how many in <strong>Settings → Logs → Show earlier messages</strong>: <strong>None</strong>, <strong>Last 100 lines</strong>, <strong>Last 300 lines</strong> or <strong>Last 1000 lines</strong>. The default is 300.</p>
+
+<h2 id="per-server">Turning logging off for a server</h2>
+<p>Open <strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>), go to the <strong>Details</strong> tab and untick <strong>Save chat logs</strong>.</p>
+
+<h2 id="storage">Where logs are kept</h2>
+<p><strong>Settings → Logs</strong> shows how many lines are saved and where. From there you can:</p>
+<ul>
+  <li>Click <strong>Open Logs Folder</strong> to see the files in Finder. It’s also in the <strong>Edit</strong> menu.</li>
+  <li>Click <strong>Delete All Logs…</strong> to remove every saved line from every server. You can’t undo this.</li>
+</ul>
+<p>Logs are kept in a database (SQLite) in Citron’s folder on your Mac.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="notifications.html" rel="prev">← Notifications</a>
+  <a href="settings-backup.html" rel="next">Backing up settings →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

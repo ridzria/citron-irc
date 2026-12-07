@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servers and connecting — Citron Help</title>
+<meta name="description" content="Add IRC servers in Citron, set up TLS, SASL and NickServ, alternative nicknames, channels to join and commands to run on login.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html" aria-current="page">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Servers and connecting</h1>
+<p class="lead">Citron can connect to as many IRC servers as you like. Each server has its own settings in <strong>Server Properties</strong>.</p>
+
+<h2 id="add">Adding a server</h2>
+<p>Choose <strong>Server → Add Server…</strong>. At the top, pick a <strong>Network</strong>:</p>
+<ul>
+  <li><strong>Libera.Chat</strong>, <strong>Rizon</strong> or <strong>OFTC</strong> fill in the name, address, port and secure connection for you. Your nickname is kept.</li>
+  <li><strong>Other…</strong> lets you type everything yourself.</li>
+</ul>
+<p>Click <strong>Add</strong> to save it, or <strong>Add &amp; Connect</strong> to save it and connect straight away.</p>
+
+<h2 id="menu">The Server menu</h2>
+<p>Server menu items act on the server selected in the sidebar. You can also right-click a server in the sidebar for the same menu, plus <strong>Add Channel…</strong>.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Item</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Connect / Disconnect</th><td>Connect to the server, or disconnect (your quit message is sent).</td></tr>
+      <tr><th scope="row">Cancel Reconnecting</th><td>Stop Citron from trying to reconnect.</td></tr>
+      <tr><th scope="row">Nickname… (<kbd>⌘N</kbd>)</th><td>Change your nickname on this server.</td></tr>
+      <tr><th scope="row">Channel List… (<kbd>⇧⌘J</kbd>)</th><td>Browse the server’s channels. See <a href="channels.html#channel-list">Channel List</a>.</td></tr>
+      <tr><th scope="row">Add Server…</th><td>Add a new server.</td></tr>
+      <tr><th scope="row">Import from LimeChat…</th><td>Copy servers from LimeChat. See <a href="limechat.html">Coming from LimeChat</a>.</td></tr>
+      <tr><th scope="row">Copy Server</th><td>Make a copy of the selected server’s settings — handy for a second nickname on the same network.</td></tr>
+      <tr><th scope="row">Delete Server…</th><td>Remove the server, its windows and its saved passwords. You can’t undo this.</td></tr>
+      <tr><th scope="row">Server Properties… (<kbd>⌘U</kbd>)</th><td>Change the server’s settings.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>If two servers have the same name, the sidebar shows the nickname after the name so you can tell them apart.</p>
+
+<h2 id="properties">Server Properties</h2>
+<p><strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>) has three tabs, like LimeChat: <strong>General</strong>, <strong>Details</strong> and <strong>On Login</strong>. When you’re done, click <strong>Save</strong>, or <strong>Save &amp; Connect</strong> to connect with the new settings.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: server-properties-general.png — Server Properties, General tab, filled in for Libera.Chat -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: Server Properties, General tab">Screenshot: Server Properties → General</div>
+</figure>
+
+<h3 id="general">General</h3>
+<p><strong>Server</strong></p>
+<ul>
+  <li><strong>Name</strong> — shown in the sidebar.</li>
+  <li><strong>Address</strong> and <strong>Port</strong> — for example <code>irc.libera.chat</code>.</li>
+  <li><strong>Use secure connection (TLS)</strong> — encrypts everything between you and the server. Keep it on whenever the network supports it. Most networks use port <strong>6697</strong> for secure connections.</li>
+  <li><strong>Server password</strong> — usually empty. Bouncers use it.</li>
+  <li><strong>Connect when Citron starts</strong>.</li>
+</ul>
+<p><strong>You</strong></p>
+<ul>
+  <li><strong>Nickname</strong> — required.</li>
+  <li><strong>Alt. nicknames</strong> — tried in order if your nickname is taken. Separate them with spaces or commas.</li>
+  <li><strong>Login name</strong> — optional (also called “ident”).</li>
+  <li><strong>Real name</strong>.</li>
+  <li><strong>Nickname password</strong> — your NickServ password, if your nickname is registered.</li>
+  <li><strong>Log in with SASL when available</strong>.</li>
+</ul>
+
+<h3 id="details">Details</h3>
+<ul>
+  <li><strong>Leaving comment</strong> — your quit message, shown to others when you disconnect. Leave it empty to use Citron’s default.</li>
+  <li><strong>Save chat logs</strong> — turn logging on or off for this server. See <a href="logs.html">Logs and search</a>.</li>
+  <li><strong>Fallback encoding</strong> — Citron uses UTF-8. Messages that aren’t valid UTF-8, usually from old clients, are read with this encoding instead. Western (ISO Latin-1) is the default; choose Cyrillic, Japanese, Chinese and others if your channels need them. LimeChat’s choice is brought over when you import.</li>
+  <li><strong>Proxy</strong> — <strong>Use macOS settings</strong> (the default) follows <strong>System Settings → Network → Details → Proxies</strong>. <strong>None</strong> always connects directly. <strong>SOCKS 5</strong> lets you enter a host, port and an optional username and password; the password is kept in your Keychain.</li>
+  <li><strong>Accept invalid certificates</strong> — only for a private server with a self-signed certificate. Leave it off for public networks: it would make a fake server look trusted.</li>
+</ul>
+
+<h3 id="on-login">On Login</h3>
+<p><strong>The channel table</strong> lists this server’s channels, with three columns:</p>
+<ul>
+  <li><strong>Channel</strong> — the channel name.</li>
+  <li><strong>Password</strong> — the channel key, if the channel needs one.</li>
+  <li><strong>Join</strong> — ticked channels are joined when you connect. Unticked channels stay in the sidebar without joining, so you can join them later with a right-click.</li>
+</ul>
+<p>Use the <strong>+</strong> and <strong>−</strong> buttons to add or remove channels.</p>
+<p><strong>Perform commands on login</strong> — commands to run after connecting, one per line. For example:</p>
+<pre><code>/cs op #yourchannel
+/msg SomeBot hello</code></pre>
+<p><strong>Set invisible (+i) mode on login</strong> — hides you from people searching for users who aren’t in a channel with you.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: server-properties-on-login.png — Server Properties, On Login tab: channel table with a password and an unticked Join box, login commands, invisible checkbox -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: Server Properties, On Login tab">Screenshot: Server Properties → On Login</div>
+</figure>
+
+<h2 id="identify">Logging in to your nickname: SASL or NickServ</h2>
+<p>On most networks you register your nickname with <strong>NickServ</strong>. Put the password in <strong>Nickname password</strong>, and Citron logs you in when it connects:</p>
+<ul>
+  <li>With <strong>Log in with SASL when available</strong> ticked, Citron logs in with SASL while connecting, if the server supports it. This is the most reliable way: you’re identified before you join anything.</li>
+  <li>If SASL isn’t available or is turned off, Citron sends your password to NickServ instead.</li>
+</ul>
+<div class="note">
+  <p><strong>Why channels join a moment later.</strong> When Citron logs in through NickServ, it waits for NickServ to accept your password (up to 5 seconds) before joining your channels. That way ChanServ can give you voice or operator status automatically, and channels that only allow identified users let you in — just like in LimeChat.</p>
+</div>
+<p>You can also talk to NickServ yourself with <code>/ns</code>, for example <code>/ns info yournick</code>.</p>
+
+<h2 id="reconnect">Staying connected</h2>
+<ul>
+  <li>If the connection drops, Citron reconnects automatically, waiting a little longer between each try.</li>
+  <li>When your Wi-Fi comes back or your Mac wakes from sleep, Citron reconnects straight away.</li>
+  <li>Citron notices connections that have quietly died, and reconnects.</li>
+  <li>Choose <strong>Server → Cancel Reconnecting</strong> to stop trying.</li>
+  <li>Citron rejoins the channels you were in.</li>
+</ul>
+
+<h2 id="ctcp">CTCP replies</h2>
+<p>Citron answers CTCP <code>VERSION</code>, <code>PING</code>, <code>TIME</code> and <code>CLIENTINFO</code> requests from other users, with flood protection so it can’t be used to flood you off the server.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="getting-started.html" rel="prev">← Getting started</a>
+  <a href="limechat.html" rel="next">Coming from LimeChat →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

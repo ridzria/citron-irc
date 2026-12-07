@@ -659,3 +659,25 @@ Steps
   3. ⌘+ / ⌘− change the message text size; ⌘0 goes back. The size is remembered.
   4. ⇧⌘R clears every unread number and the Dock badge.
   5. ⌘U → Details: Encoding (Western ISO Latin-1), Proxy (Use macOS settings), Security switch. Choose SOCKS 5 → host, port, username, password fields appear. Leave it on "Use macOS settings" and Save & Connect → connects as before.
+
+### Batch 13b — Mark Scrollback, channel modes (Mode… dialog), title bar, website
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- **SessionKit**: `ChannelModes` (flags, key, limit, `summary`, `change(to:channel:)`) in `ChatModels.swift`; `ChatBuffer.modes`; `NetworkState` tracks 324 and MODE (flags, +k, +l) and resets on leave. New test file `Tests/SessionKitTests/ChannelModeTests.swift` (3 tests).
+- **App**: new `App/Citron/ChannelModeView.swift` (Channel → Mode… ⌘O). `MessageLogView.swift` (mark line after a line ID, Go To Mark scrolls and flashes it). `BufferView.swift` passes the mark. `AppModel.swift` (`marks`, `markJumpID`, `markScrollback()`, `clearMark()`, `goToMark()`, `isShowingModeEditor`, `applyModes(_:)`). `ServerConnection.swift` (`sendRaw`, asks `MODE #channel` after joining). `ContentView.swift` (subtitle "Libera.Chat · @tmariaz · +nst · 42 members"; Mode… sheet). `CitronCommands.swift` (View: Mark Scrollback ⌘L, Clear Mark ⇧⌘L, Go To Mark ⌥⌘L; **Channel List moves to ⇧⌘J** (LimeChat uses ⌘L for Mark Scrollback); Channel: Mode… ⌘O).
+- **Website**: new folder `site/` (home page + 15 help pages, `assets/style.css`, `assets/icon.svg`, `README-site.md`), already updated for 13a and 13b.
+
+Steps
+- Add `ChannelModeView.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **163 tests** (30 IRCKit + 128 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- **GitHub Pages**: add `.github/workflows/pages.yml` that deploys the `site/` folder on pushes to `main` that touch `site/**` (and on `workflow_dispatch`), using `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3` (path `site`) and `actions/deploy-pages@v4`, with `permissions: pages: write, id-token: write, contents: read` and a `github-pages` environment. Enable Pages with source "GitHub Actions" (`gh api -X POST repos/ridzria/citron-irc/pages -f build_type=workflow`, or `PUT` if it already exists). Report the live URL (expected https://ridzria.github.io/citron-irc/).
+- `CHANGELOG.md` under [Unreleased] → Added: "View → Mark Scrollback (⌘L), Clear Mark (⇧⌘L), Go To Mark (⌥⌘L): a line showing where you stopped reading (Batch 13b)"; "Channel → Mode… (⌘O): channel modes as checkboxes, +k password and +l limit (Batch 13b)"; "The title bar shows your status, the channel modes and the member count, like LimeChat (Batch 13b)"; "Website and help pages in site/, published with GitHub Pages (Batch 13b)". → Changed: "Channel List… is now ⇧⌘J (⌘L is Mark Scrollback, as in LimeChat) (Batch 13b)". Also merge the two "### Fixed" headings under [Unreleased] into one, and change the Batch 12b4 line's "Server Properties → Other channels" to "Server Properties → On Login".
+- Commit `Mark scrollback, channel modes, title bar, website` and push `main`. Confirm CI and the Pages deploy pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. In #citron: the title shows "Libera.Chat · @tmariaz · +nst · 1 member" (or similar).
+  2. ⌘L → a "──── marked ────" line under the newest message; chat a bit; scroll up; ⌥⌘L → jumps to the mark and flashes it; ⇧⌘L → gone.
+  3. ⌘O in a channel where you're @ → tick +m and +l 10 → OK → server window/channel shows "sets mode +ml 10"; title shows +lmnst; ⌘O again → untick both → OK → back.
+  4. ⇧⌘J opens the Channel List.
+  5. Open the website link from Codex's report in your browser.

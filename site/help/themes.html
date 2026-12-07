@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes and appearance — Citron Help</title>
+<meta name="description" content="Choose one of Citron&#x27;s eight built-in themes, make your own, share .citrontheme files, and set fonts, timestamps and nickname style.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html" aria-current="page">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Themes and appearance</h1>
+<p class="lead">Open <strong>Citron → Settings…</strong> (<kbd>⌘,</kbd>) and choose <strong>Appearance</strong>. A live preview at the top shows your changes as you make them.</p>
+<figure class="shot">
+  <!-- SCREENSHOT: settings-appearance-full.png — Settings → Appearance: preview, Theme, Font and Messages sections -->
+  <div class="shot-box" role="img" aria-label="Screenshot placeholder: Settings, Appearance">Screenshot: Settings → Appearance</div>
+</figure>
+
+<h2 id="builtin">Built-in themes</h2>
+<p>Citron comes with eight themes. A theme covers the messages, topic bar, message box and member list.</p>
+<ul>
+  <li><strong>Citron (follows macOS)</strong> — the default. Uses the system colours, so it follows Light and Dark mode.</li>
+  <li><strong>Matrix</strong> — green on black, monospaced.</li>
+  <li><strong>mIRC Classic</strong> — black on white, monospaced, like mIRC.</li>
+  <li><strong>Lime Night</strong> — a soft dark theme with lime accents.</li>
+  <li><strong>Solarized Light</strong> and <strong>Solarized Dark</strong>.</li>
+  <li><strong>Monokai</strong> — dark, monospaced.</li>
+  <li><strong>High Contrast</strong> — white on black with bright colours and larger text.</li>
+</ul>
+
+<h2 id="custom">Making your own theme</h2>
+<p>Built-in themes can’t be changed, but you can copy one:</p>
+<ol>
+  <li>Choose the theme you want to start from.</li>
+  <li>Click <strong>Duplicate</strong>. Citron makes a copy and selects it.</li>
+  <li>Click <strong>Edit…</strong>.</li>
+</ol>
+<p>In the theme editor you can change:</p>
+<ul>
+  <li>The <strong>Name</strong>.</li>
+  <li><strong>Colours</strong>: Background, Text, Joins/parts/info, Timestamps, Links, Mention highlight, Your nickname, Notices and Errors. Click <strong>System</strong> next to a colour to make it follow macOS Light and Dark mode again.</li>
+  <li><strong>Nickname colours</strong>: keep <strong>Use Citron’s nickname colours</strong> on, or turn it off and pick your own list. Use <strong>Add Colour</strong> and <strong>Remove Last</strong> to change how many there are.</li>
+  <li><strong>Font</strong> and size.</li>
+</ul>
+<p>Click <strong>Save</strong> when you’re done. To remove a theme you made, select it and click <strong>Delete…</strong>.</p>
+
+<h2 id="share">Sharing themes: .citrontheme files</h2>
+<ul>
+  <li><strong>Export…</strong> saves the selected theme as a <code>.citrontheme</code> file you can share.</li>
+  <li><strong>Import…</strong> adds a theme from a <code>.citrontheme</code> file and selects it.</li>
+</ul>
+<p>Your custom themes are also included when you <a href="settings-backup.html">export your settings</a>.</p>
+
+<h2 id="font">Font and size</h2>
+<p>In the <strong>Font</strong> section, choose <strong>Theme default</strong>, <strong>System</strong>, <strong>System Monospaced</strong> or any font installed on your Mac. Set the size from 9 to 32 points. <strong>Use Theme Font and Size</strong> goes back to the theme’s own choice.</p>
+
+<h2 id="messages">Messages</h2>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Setting</th><th scope="col">Choices</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Line spacing</th><td>Compact, Normal, Relaxed</td></tr>
+      <tr><th scope="row">Timestamps</th><td>Off, <code>14:05</code>, <code>14:05:09</code></td></tr>
+      <tr><th scope="row">Nicknames</th><td><code>nick</code>, <code>&lt;nick&gt;</code>, <code>nick:</code></td></tr>
+      <tr><th scope="row">Colour nicknames</th><td>On or off</td></tr>
+      <tr><th scope="row">Mark your own messages with ★</th><td>On or off</td></tr>
+      <tr><th scope="row">Show joins, parts and quits</th><td>On or off</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>Mark your own messages with ★</strong> puts a star after your nickname on your own messages, like LimeChat. With the <code>&lt;nick&gt;</code> style it looks like <code>&lt;nick ★&gt;</code>.</p>
+<p>Turn off <strong>Show joins, parts and quits</strong> to hide the lines that say when people arrive and leave — useful in busy channels.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="formatting.html" rel="prev">← Formatting and colours</a>
+  <a href="notifications.html" rel="next">Notifications →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

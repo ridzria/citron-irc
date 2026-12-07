@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting — Citron Help</title>
+<meta name="description" content="Fixes for common IRC problems in Citron: nickname in use, banned from a channel, lost topics, empty quit messages, NickServ and TLS.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#22325E">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="help">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../index.html"><img src="../assets/icon.svg" alt="" width="36" height="36">Citron</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../index.html#features">Features</a></li>
+        <li><a href="../index.html#limechat">From LimeChat</a></li>
+        <li><a href="../index.html#download">Download</a></li>
+        <li><a href="../help/index.html" aria-current="page">Help</a></li>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<div class="help-layout">
+  <nav class="help-nav" aria-labelledby="help-nav-title">
+    <h2 id="help-nav-title">Citron Help</h2>
+    <ul>
+      <li><a href="index.html">Help home</a></li>
+      <li><a href="getting-started.html">Getting started</a></li>
+      <li><a href="servers.html">Servers and connecting</a></li>
+      <li><a href="limechat.html">Coming from LimeChat</a></li>
+      <li><a href="channels.html">Channels and conversations</a></li>
+      <li><a href="commands.html">Commands</a></li>
+      <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+      <li><a href="formatting.html">Formatting and colours</a></li>
+      <li><a href="themes.html">Themes and appearance</a></li>
+      <li><a href="notifications.html">Notifications</a></li>
+      <li><a href="logs.html">Logs and search</a></li>
+      <li><a href="settings-backup.html">Backing up settings</a></li>
+      <li><a href="privacy.html">Privacy and passwords</a></li>
+      <li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+      <li><a href="coming-soon.html">Coming soon</a></li>
+    </ul>
+  </nav>
+<main id="main" class="help-content" tabindex="-1">
+<h1>Troubleshooting</h1>
+<p class="lead">Common problems and what to do about them. Most of them are about how IRC networks work, not about Citron.</p>
+
+<h2 id="nick-in-use">“Nickname is already in use”</h2>
+<p>Someone else — or another copy of you — is using that nickname.</p>
+<ul>
+  <li>Add a few <strong>Alt. nicknames</strong> in <strong>Server Properties → General</strong> (<kbd>⌘U</kbd>). Citron tries them in order when your nickname is taken.</li>
+  <li>Still running LimeChat or another IRC client? Quit it first — it’s probably holding your nickname.</li>
+  <li>If your nickname is registered, you can usually take it back with NickServ, for example <code>/ns regain yournick</code> (the exact command depends on the network).</li>
+</ul>
+
+<h2 id="banned">“Cannot join channel (+b)”</h2>
+<p>This means you are <strong>banned</strong> from that channel. The channel’s operators set the ban; Citron can’t get around it. If you think it’s a mistake, ask the channel operators — many channels list a contact or an appeal channel in their topic or website.</p>
+<p>Other “Cannot join channel” messages have their own letters: <strong>+k</strong> means the channel needs a password (put it in the <strong>Password</strong> column in <a href="servers.html#on-login">Server Properties → On Login</a>, or use <code>/join #channel key</code>), <strong>+i</strong> means invite only, and <strong>+l</strong> means the channel is full.</p>
+
+<h2 id="topic-lost">The topic disappears when everyone leaves</h2>
+<p>On IRC, a channel that isn’t registered stops existing when the last person leaves — and its topic goes with it.</p>
+<p>To keep it, register the channel with <strong>ChanServ</strong>. On most networks ChanServ can then keep the topic (often called <strong>KEEPTOPIC</strong>). For example, on Libera.Chat:</p>
+<pre><code>/cs register #yourchannel
+/cs set #yourchannel keeptopic on</code></pre>
+<p>Check the network’s ChanServ help (<code>/cs help</code>) for the exact commands.</p>
+
+<h2 id="quit-empty">My quit message doesn’t show</h2>
+<p>Some networks hide quit messages from people who quit soon after connecting. This is an anti-spam measure on the network’s side. Stay connected a few minutes and your <strong>Leaving comment</strong> (in <strong>Server Properties → Details</strong>) will show as normal.</p>
+
+<h2 id="nickserv">NickServ doesn’t recognise me</h2>
+<ul>
+  <li>Check the <strong>Nickname password</strong> in <strong>Server Properties → General</strong>. Retype it if you’re not sure.</li>
+  <li>Make sure the <strong>Nickname</strong> field matches the nickname you registered. If Citron had to use an alternative nickname, NickServ may not log you in.</li>
+  <li>Tick <strong>Log in with SASL when available</strong>. SASL logs you in while connecting, before you join any channels.</li>
+  <li>Not registered yet? On most networks: <code>/ns register password email</code>. See the network’s help pages.</li>
+</ul>
+<p>Without SASL, Citron waits up to 5 seconds for NickServ before joining your channels, so ChanServ auto-op and auto-voice still work.</p>
+
+<h2 id="tls">Can’t connect with a secure connection (TLS)</h2>
+<ul>
+  <li>Secure connections usually use port <strong>6697</strong>. Plain connections usually use 6667. Make sure the <strong>Port</strong> matches the <strong>Use secure connection (TLS)</strong> setting.</li>
+  <li>Check the network’s website for its secure port if it uses a different one.</li>
+</ul>
+
+<h2 id="more">Something else?</h2>
+<p>Ask in <a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a> or <a href="https://github.com/ridzria/citron-irc/issues">open an issue on GitHub</a>. Please include your macOS version and what you see in the server window.</p>
+<nav class="page-nav" aria-label="Previous and next page">
+  <a href="privacy.html" rel="prev">← Privacy and passwords</a>
+  <a href="coming-soon.html" rel="next">Coming soon →</a>
+</nav>
+</main>
+</div>
+<footer class="site-footer">
+  <div class="inner">
+    <p>Citron is free and open source under the <a href="https://github.com/ridzria/citron-irc/blob/HEAD/LICENSE">MIT licence</a>. © 2026 ridzria.</p>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="https://github.com/ridzria/citron-irc">GitHub</a></li>
+        <li><a href="https://web.libera.chat/#citron">#citron on Libera.Chat</a></li>
+        <li><a href="../help/index.html">Help</a></li>
+        <li><a href="../help/privacy.html">Privacy</a></li>
+        <!-- TODO: point #support at the real support page (GitHub Sponsors and/or Ko-fi) once it exists. Keep it gentle: free, no nagging. -->
+        <li><a href="#support">Support Citron <span class="heart" aria-hidden="true">♥</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

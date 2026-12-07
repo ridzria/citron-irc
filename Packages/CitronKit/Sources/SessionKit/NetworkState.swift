@@ -319,6 +319,11 @@ public struct NetworkState: Sendable {
                 buffers[index].members[member.id] = member
             }
 
+        case "324": // RPL_CHANNELMODEIS: me #channel +modes args…
+            guard params.count >= 3, let index = channelIndex(params[1], create: false) else { return }
+            buffers[index].modes = ChannelModes()
+            applyChannelModes(at: index, modes: params[2], arguments: Array(params.dropFirst(3)))
+
         case "MODE":
             guard let target = params.first else { return }
             let changes = params.dropFirst().joined(separator: " ")
@@ -493,6 +498,7 @@ public struct NetworkState: Sendable {
         buffers[index].isJoined = false
         buffers[index].wantsJoin = false
         buffers[index].members = [:]
+        buffers[index].modes = ChannelModes()
     }
 
     private mutating func append(
@@ -574,8 +580,25 @@ public struct NetworkState: Sendable {
                     }
                     member.prefix = String(prefixSymbols.filter { symbols.contains($0) })
                     buffers[index].members[key] = member
+                } else if mode == "k" {
+                    // The key's parameter comes with both +k and -k.
+                    let value = next < arguments.count ? arguments[next] : nil
+                    next += 1
+                    buffers[index].modes.key = adding ? (value ?? "") : nil
+                } else if mode == "l" {
+                    if adding {
+                        let value = next < arguments.count ? arguments[next] : nil
+                        next += 1
+                        buffers[index].modes.limit = value.flatMap(Int.init)
+                    } else {
+                        buffers[index].modes.limit = nil
+                    }
                 } else if modesWithParameter.contains(mode) || (adding && modesWithParameterWhenSet.contains(mode)) {
                     next += 1
+                } else if adding {
+                    buffers[index].modes.flags.insert(mode)
+                } else {
+                    buffers[index].modes.flags.remove(mode)
                 }
             }
         }
