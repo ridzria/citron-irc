@@ -639,3 +639,23 @@ Steps
 - `CHANGELOG.md`: no new line — extend the 12h2 line to "…no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)".
 - Commit `Size expanded topic to its text` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): #ubuntu → expand → the bar is just tall enough for the topic (no empty space); a very long topic scrolls; the window still resizes freely.
+
+### Batch 13a — Connection options, quit confirmation, text size, Mark All as Read
+**Status:** To do.
+
+Claude has written all Swift code (read, don't redesign):
+- **SessionKit**: `IRCServerConfig.Proxy` (`system` / `none` / `socks5`), `allowInvalidCertificates`, `fallbackEncoding`; `IRCConnection.connect(…proxy:allowInvalidCertificates:fallbackEncoding:)` and `static func parameters(…)` (TLS verify block for self-signed certs; `preferNoProxies`; SOCKS 5 through `ProxyConfiguration` + `NWParameters.PrivacyContext`); `IRCLineBuffer(fallbackEncoding:)`; `IRCSession` passes them through; `NetworkState.markAllAsRead()`; `LimeChatServer.fallbackEncoding`. New test file `Tests/SessionKitTests/EncodingTests.swift` (3 tests); 1 new test in `NetworkStateTests.swift`; `LimeChatImportTests` updated.
+- **App**: new `App/Citron/AppDelegate.swift` (`QuitSettings`, `AppDelegate.applicationShouldTerminate`: asks "Quit Citron?" while connected with "Don't ask again", then disconnects all servers and quits 1 s later so QUIT messages go out). `CitronApp.swift` (`@NSApplicationDelegateAdaptor`). `AppModel.swift` (`AppModel.current`, `disconnectAll()`, `markAllAsRead()`, import fills fallback encoding). `ServerConnection.swift` (`markAllAsRead()`, proxy password). `ServerSettings.swift` (proxy fields, `allowInvalidCertificates`, `fallbackEncoding`, `proxyPasswordKey`, `FallbackEncodings.choices`). `ServerSettingsView.swift` (Details tab: Encoding, Proxy, Security sections; proxy password saved to the Keychain). `Theme.swift` (`adjustFontSize(by:)`). `CitronCommands.swift` (View menu: Make Text Bigger ⌘+, Make Text Smaller ⌘−, Actual Size ⌘0, Mark All as Read ⇧⌘R). `SettingsView.swift` (new **General** tab: "Ask before quitting while connected"). `SettingsBackup.swift` ("No new servers" message).
+
+Steps
+- Add `AppDelegate.swift` to the `Citron` target. No entitlement changes (not sandboxed).
+- Run `swift test --package-path Packages/CitronKit`. Expect **160 tests** (30 IRCKit + 125 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings. The Network.framework proxy API (`ProxyConfiguration(socksv5Proxy:)`, `applyCredential(username:password:)`, `NWParameters.PrivacyContext`, `setPrivacyContext(_:)`) and `CFStringEncodings` case names (`.KOI8_R`, `.EUC_KR`, `.GB_18030_2000`, `.big5`) are written from memory: if a name differs, a one-line rename to the SDK's spelling is fine; anything bigger — report the exact error, don't redesign.
+- `CHANGELOG.md` under [Unreleased] → Added: "Quitting asks first while you're connected (Settings → General), and disconnects every server so your leaving comment is sent (Batch 13a)"; "View → Make Text Bigger / Smaller / Actual Size (⌘+ / ⌘− / ⌘0) and Mark All as Read (⇧⌘R) (Batch 13a)"; "Server Properties → Details: fallback encoding for non-UTF-8 messages, proxy (macOS settings, none or SOCKS 5), accept invalid certificates for private servers (Batch 13a)". → Changed: "Settings import says \"No new servers\" when you already have them all (Batch 13a)".
+- Commit `Connection options, quit confirmation, text size, mark all read` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. ⌘Q while connected → "Quit Citron?" with "Don't ask again"; Cancel keeps Citron open; Quit closes it, and LimeChat shows your quit message (after 5+ min connected on Rizon).
+  2. Settings → General → the "Ask before quitting" switch; untick → ⌘Q quits without asking.
+  3. ⌘+ / ⌘− change the message text size; ⌘0 goes back. The size is remembered.
+  4. ⇧⌘R clears every unread number and the Dock badge.
+  5. ⌘U → Details: Encoding (Western ISO Latin-1), Proxy (Use macOS settings), Security switch. Choose SOCKS 5 → host, port, username, password fields appear. Leave it on "Use macOS settings" and Save & Connect → connects as before.

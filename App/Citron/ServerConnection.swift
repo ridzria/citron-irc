@@ -71,7 +71,8 @@ final class ServerConnection: Identifiable {
         guard session == nil, settings.isComplete else { return }
         let config = settings.makeConfig(
             serverPassword: Keychain.password(for: settings.serverPasswordKey),
-            nicknamePassword: Keychain.password(for: settings.nicknamePasswordKey)
+            nicknamePassword: Keychain.password(for: settings.nicknamePasswordKey),
+            proxyPassword: settings.proxyMode == "socks5" ? Keychain.password(for: settings.proxyPasswordKey) : nil
         )
         if connectedHost != config.host {
             let active = state.activeBufferID
@@ -115,6 +116,10 @@ final class ServerConnection: Identifiable {
 
     /// Plain text: many networks drop quit messages that contain links.
     static let defaultQuitMessage = "Citron IRC for Mac"
+
+    func markAllAsRead() {
+        state.markAllAsRead()
+    }
 
     /// Joins a channel from the sidebar, with its saved key if it has one.
     func join(channel: String) {

@@ -16,6 +16,7 @@ struct ServerSettingsView: View {
     @State private var draft: ServerSettings
     @State private var serverPassword = ""
     @State private var nicknamePassword = ""
+    @State private var proxyPassword = ""
     @State private var channels: [ChannelRow]
     @State private var selectedChannel: ChannelRow.ID?
     /// Alternative nicknames as typed ("a b c"); parsed when saving.
@@ -57,9 +58,9 @@ struct ServerSettingsView: View {
                 Spacer()
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button(isNew ? "Add" : "Save") { onSave(result, serverPassword, nicknamePassword, false) }
+                Button(isNew ? "Add" : "Save") { save(connect: false) }
                     .disabled(!draft.isComplete)
-                Button(isNew ? "Add & Connect" : "Save & Connect") { onSave(result, serverPassword, nicknamePassword, true) }
+                Button(isNew ? "Add & Connect" : "Save & Connect") { save(connect: true) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!draft.isComplete)
             }
@@ -69,6 +70,7 @@ struct ServerSettingsView: View {
         .onAppear {
             serverPassword = Keychain.password(for: draft.serverPasswordKey) ?? ""
             nicknamePassword = Keychain.password(for: draft.nicknamePasswordKey) ?? ""
+            proxyPassword = Keychain.password(for: draft.proxyPasswordKey) ?? ""
         }
     }
 
@@ -118,8 +120,49 @@ struct ServerSettingsView: View {
             Section {
                 Toggle("Save chat logs", isOn: $draft.saveLogs)
             }
+            Section {
+                Picker("Fallback encoding", selection: $draft.fallbackEncoding) {
+                    ForEach(FallbackEncodings.choices, id: \.rawValue) { choice in
+                        Text(choice.name).tag(choice.rawValue)
+                    }
+                }
+            } header: {
+                Text("Encoding")
+            } footer: {
+                Text("Citron uses UTF-8. Messages that aren't valid UTF-8 (from old clients) are read with this encoding.")
+            }
+            Section {
+                Picker("Proxy", selection: $draft.proxyMode) {
+                    Text("Use macOS settings").tag("system")
+                    Text("None").tag("none")
+                    Text("SOCKS 5").tag("socks5")
+                }
+                if draft.proxyMode == "socks5" {
+                    TextField("Host", text: $draft.proxyHost, prompt: Text("proxy.example.net"))
+                    TextField("Port", value: $draft.proxyPort, format: .number.grouping(.never))
+                    TextField("Username", text: $draft.proxyUsername, prompt: Text("Optional"))
+                    SecureField("Password", text: $proxyPassword, prompt: Text("Optional"))
+                }
+            } header: {
+                Text("Proxy")
+            } footer: {
+                Text("\"Use macOS settings\" follows System Settings → Network → Details → Proxies.")
+            }
+            Section {
+                Toggle("Accept invalid certificates", isOn: $draft.allowInvalidCertificates)
+                    .disabled(!draft.useTLS)
+            } header: {
+                Text("Security")
+            } footer: {
+                Text("Only for private servers with a self-signed certificate. Leave off for public networks: it makes a fake server look trusted.")
+            }
         }
         .formStyle(.grouped)
+    }
+
+    private func save(connect: Bool) {
+        Keychain.setPassword(draft.proxyMode == "socks5" ? proxyPassword : nil, for: draft.proxyPasswordKey)
+        onSave(result, serverPassword, nicknamePassword, connect)
     }
 
     // MARK: - On Login

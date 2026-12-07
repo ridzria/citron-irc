@@ -93,10 +93,14 @@ enum SettingsBackupUI {
         }
 
         let added = model.applySettingsBackup(backup, replace: replace)
-        show(
-            added == 1 ? "Imported 1 server" : "Imported \(added) servers",
-            "Appearance and themes were updated too. Enter any passwords in Server Properties (⌘U) before connecting."
-        )
+        if added == 0 {
+            show("No new servers", "All the servers in that file are already in Citron. Appearance and themes were updated.")
+        } else {
+            show(
+                added == 1 ? "Imported 1 server" : "Imported \(added) servers",
+                "Appearance and themes were updated too. Enter any passwords in Server Properties (⌘U) before connecting."
+            )
+        }
     }
 
     private static func show(_ title: String, _ text: String) {

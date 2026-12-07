@@ -17,6 +17,19 @@ struct CitronCommands: Commands {
         }
 
         // Find always searches the message log, even while you're typing.
+        CommandGroup(before: .toolbar) {
+            Button("Make Text Bigger") { AppearanceStore.shared.adjustFontSize(by: 1) }
+                .keyboardShortcut("+", modifiers: .command)
+            Button("Make Text Smaller") { AppearanceStore.shared.adjustFontSize(by: -1) }
+                .keyboardShortcut("-", modifiers: .command)
+            Button("Actual Size") { AppearanceStore.shared.fontSize = nil }
+                .keyboardShortcut("0", modifiers: .command)
+            Divider()
+            Button("Mark All as Read") { model.markAllAsRead() }
+                .keyboardShortcut("r", modifiers: [.command, .shift])
+            Divider()
+        }
+
         CommandGroup(replacing: .textEditing) {
             Button("Find…") { model.find(.showFindInterface) }
                 .keyboardShortcut("f", modifiers: .command)

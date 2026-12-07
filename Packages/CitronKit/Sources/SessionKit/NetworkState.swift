@@ -129,6 +129,14 @@ public struct NetworkState: Sendable {
         ))
     }
 
+    /// View → Mark All as Read: clears unread and highlight counts everywhere.
+    public mutating func markAllAsRead() {
+        for index in buffers.indices {
+            buffers[index].unreadCount = 0
+            buffers[index].highlightCount = 0
+        }
+    }
+
     /// Removes all lines from a buffer.
     public mutating func clear(bufferID: String?) {
         guard let index = index(of: bufferID) else { return }

@@ -7,6 +7,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Quitting asks first while you're connected (Settings → General), and disconnects every server so your leaving comment is sent (Batch 13a)
+- View → Make Text Bigger / Smaller / Actual Size (⌘+ / ⌘− / ⌘0) and Mark All as Read (⇧⌘R) (Batch 13a)
+- Server Properties → Details: fallback encoding for non-UTF-8 messages, proxy (macOS settings, none or SOCKS 5), accept invalid certificates for private servers (Batch 13a)
 - File → Export Settings… / Import Settings… (.citronsettings: servers, appearance, custom themes; never passwords; add or replace) (Batch 12g)
 - Your own messages show ★ after your nickname, like LimeChat (Settings → Appearance) (Batch 12g)
 - Long topics: hover to read, click the arrow to expand; links in topics are clickable (Batch 12g)
@@ -60,6 +63,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- Settings import says "No new servers" when you already have them all (Batch 13a)
 - The default quit message is plain text without a link (Batch 12g)
 - Themes now cover the topic bar, input box and member list (Batch 9b)
 - /list no longer floods the server window (Batch 8)

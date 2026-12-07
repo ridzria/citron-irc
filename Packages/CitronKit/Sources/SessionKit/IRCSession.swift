@@ -118,7 +118,14 @@ public actor IRCSession {
         while wantsConnection, !Task.isCancelled {
             attempt += 1
             continuation.yield(.connecting(attempt: attempt))
-            let stream = await connection.connect(host: config.host, port: config.port, useTLS: config.useTLS)
+            let stream = await connection.connect(
+                host: config.host,
+                port: config.port,
+                useTLS: config.useTLS,
+                proxy: config.proxy,
+                allowInvalidCertificates: config.allowInvalidCertificates,
+                fallbackEncoding: String.Encoding(rawValue: config.fallbackEncoding)
+            )
 
             for await event in stream {
                 switch event {

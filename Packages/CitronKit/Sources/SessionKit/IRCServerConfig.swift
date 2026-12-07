@@ -1,8 +1,19 @@
+import Foundation
+
 /// Everything needed to connect and register on one IRC network.
 ///
 /// - Note: Passwords are held in memory only for now. Before settings are
 ///   persisted, they must move to the Keychain (see docs/PLAN.md).
 public struct IRCServerConfig: Sendable, Hashable, Codable {
+    /// How to reach the server.
+    public enum Proxy: Sendable, Hashable, Codable {
+        /// Whatever macOS is set to (System Settings → Network → Proxies).
+        case system
+        /// Always connect directly.
+        case none
+        case socks5(host: String, port: UInt16, username: String?, password: String?)
+    }
+
     public var host: String
     public var port: UInt16
     public var useTLS: Bool
@@ -23,6 +34,11 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
     public var autojoinKeys: [String: String]
     /// Sent in reply to CTCP VERSION, e.g. "Citron 0.1".
     public var clientVersion: String
+    public var proxy: Proxy
+    /// Accept self-signed or otherwise invalid TLS certificates.
+    public var allowInvalidCertificates: Bool
+    /// `String.Encoding` raw value for lines that aren't valid UTF-8.
+    public var fallbackEncoding: UInt
 
     public init(
         host: String,
@@ -37,7 +53,10 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         nickServPassword: String? = nil,
         autojoin: [String] = [],
         autojoinKeys: [String: String] = [:],
-        clientVersion: String = "Citron"
+        clientVersion: String = "Citron",
+        proxy: Proxy = .system,
+        allowInvalidCertificates: Bool = false,
+        fallbackEncoding: UInt = String.Encoding.isoLatin1.rawValue
     ) {
         self.host = host
         self.port = port
@@ -52,6 +71,9 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         self.autojoin = autojoin
         self.autojoinKeys = autojoinKeys
         self.clientVersion = clientVersion
+        self.proxy = proxy
+        self.allowInvalidCertificates = allowInvalidCertificates
+        self.fallbackEncoding = fallbackEncoding
     }
 }
 

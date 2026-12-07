@@ -401,6 +401,16 @@ struct LoggingHookTests {
         #expect(state.buffer(id: "#c")?.isJoined == true)
     }
 
+    @Test func markAllAsReadClearsCounts() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        state.apply(.message(try! IRCMessage(parsing: ":bob!b@h PRIVMSG #c :hi me")))
+        state.apply(.message(try! IRCMessage(parsing: ":bob!b@h PRIVMSG me :private")))
+        #expect(state.buffers.contains { $0.unreadCount > 0 })
+        state.markAllAsRead()
+        #expect(state.buffers.allSatisfy { $0.unreadCount == 0 && $0.highlightCount == 0 })
+    }
+
     @Test func kindRawValuesAreStable() {
         #expect(ChatLine.Kind.message.rawValue == "message")
         #expect(ChatLine.Kind(rawValue: "action") == .action)

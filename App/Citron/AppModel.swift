@@ -16,6 +16,9 @@ struct BufferRef: Hashable {
 @MainActor
 @Observable
 final class AppModel {
+    /// The app's model, for the app delegate (quit confirmation).
+    static weak var current: AppModel?
+
     /// Small text prompts opened from the menus (LimeChat style).
     enum Prompt: String, Identifiable {
         case nickname, join, topic
@@ -75,6 +78,7 @@ final class AppModel {
             self?.selection = ref
         }
         notifier.requestPermission()
+        Self.current = self
         for server in servers where server.settings.autoConnect && server.settings.isComplete {
             server.connect()
         }
@@ -133,6 +137,7 @@ final class AppModel {
         let copy = server.settings.duplicated()
         Keychain.setPassword(Keychain.password(for: server.settings.serverPasswordKey), for: copy.serverPasswordKey)
         Keychain.setPassword(Keychain.password(for: server.settings.nicknamePasswordKey), for: copy.nicknamePasswordKey)
+        Keychain.setPassword(Keychain.password(for: server.settings.proxyPasswordKey), for: copy.proxyPasswordKey)
         let connection = makeConnection(copy)
         servers.append(connection)
         saveServers()
@@ -145,6 +150,7 @@ final class AppModel {
         server.disconnect(reason: nil)
         Keychain.setPassword(nil, for: server.settings.serverPasswordKey)
         Keychain.setPassword(nil, for: server.settings.nicknamePasswordKey)
+        Keychain.setPassword(nil, for: server.settings.proxyPasswordKey)
         ChannelListStore.delete(serverID: server.id)
         MessageLogCache.removeLogs(forServer: server.id)
         servers.removeAll { $0.id == server.id }
@@ -184,6 +190,9 @@ final class AppModel {
             settings.quitMessage = item.leavingComment
             settings.loginCommands = item.loginCommands
             settings.invisible = item.invisible
+            if let encoding = item.fallbackEncoding, encoding != String.Encoding.utf8.rawValue {
+                settings.fallbackEncoding = encoding
+            }
             settings.useSASL = item.useSASL
             settings.autoConnect = item.autoConnect
             Keychain.setPassword(item.serverPassword, for: settings.serverPasswordKey)
@@ -200,6 +209,21 @@ final class AppModel {
                 server.connect()
             }
         }
+    }
+
+    /// Disconnects every server (quitting Citron).
+    func disconnectAll() {
+        for server in servers where server.isRunning {
+            server.disconnect()
+        }
+    }
+
+    /// View → Mark All as Read.
+    func markAllAsRead() {
+        for server in servers {
+            server.markAllAsRead()
+        }
+        updateDockBadge()
     }
 
     // MARK: - Settings export / import

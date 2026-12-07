@@ -27,8 +27,16 @@ public actor IRCConnection {
 
     public init() {}
 
-    public func connect(host: String, port: UInt16, useTLS: Bool) -> AsyncStream<Event> {
+    public func connect(
+        host: String,
+        port: UInt16,
+        useTLS: Bool,
+        proxy: IRCServerConfig.Proxy = .system,
+        allowInvalidCertificates: Bool = false,
+        fallbackEncoding: String.Encoding = .isoLatin1
+    ) -> AsyncStream<Event> {
         close(reason: nil)
+        lineBuffer = IRCLineBuffer(fallbackEncoding: fallbackEncoding)
         generation += 1
         let currentGeneration = generation
         let (stream, continuation) = AsyncStream.makeStream(of: Event.self)
@@ -39,11 +47,9 @@ public actor IRCConnection {
             return stream
         }
 
-        let parameters: NWParameters = useTLS ? .tls : .tcp
-        if let tcp = parameters.defaultProtocolStack.transportProtocol as? NWProtocolTCP.Options {
-            tcp.enableKeepalive = true
-            tcp.keepaliveIdle = 60
-        }
+        let parameters = Self.parameters(
+            useTLS: useTLS, proxy: proxy, allowInvalidCertificates: allowInvalidCertificates, queue: queue
+        )
 
         let newConnection = NWConnection(host: NWEndpoint.Host(host), port: endpointPort, using: parameters)
         newConnection.stateUpdateHandler = { [weak self] state in
@@ -71,6 +77,50 @@ public actor IRCConnection {
             let reason = IRCConnection.describe(error)
             Task { await self.fail(reason, generation: currentGeneration) }
         })
+    }
+
+    /// TCP keepalive, optional TLS (optionally accepting invalid
+    /// certificates) and the proxy choice.
+    static func parameters(
+        useTLS: Bool,
+        proxy: IRCServerConfig.Proxy,
+        allowInvalidCertificates: Bool,
+        queue: DispatchQueue
+    ) -> NWParameters {
+        let tcp = NWProtocolTCP.Options()
+        tcp.enableKeepalive = true
+        tcp.keepaliveIdle = 60
+
+        let parameters: NWParameters
+        if useTLS {
+            let tls = NWProtocolTLS.Options()
+            if allowInvalidCertificates {
+                sec_protocol_options_set_verify_block(tls.securityProtocolOptions, { _, _, complete in
+                    complete(true)
+                }, queue)
+            }
+            parameters = NWParameters(tls: tls, tcp: tcp)
+        } else {
+            parameters = NWParameters(tls: nil, tcp: tcp)
+        }
+
+        switch proxy {
+        case .system:
+            break
+        case .none:
+            parameters.preferNoProxies = true
+        case .socks5(let host, let port, let username, let password):
+            if let proxyPort = NWEndpoint.Port(rawValue: port), !host.isEmpty {
+                let configuration = ProxyConfiguration(socksv5Proxy: .hostPort(host: NWEndpoint.Host(host), port: proxyPort))
+                if let username, !username.isEmpty {
+                    configuration.applyCredential(username: username, password: password ?? "")
+                }
+                let context = NWParameters.PrivacyContext(description: "Citron proxy")
+                context.proxyConfigurations = [configuration]
+                parameters.setPrivacyContext(context)
+            }
+        }
+        return parameters
     }
 
     /// Sends a last message (QUIT) and waits until the network stack has
@@ -165,7 +215,7 @@ public actor IRCConnection {
         connection?.stateUpdateHandler = nil
         connection?.cancel()
         connection = nil
-        lineBuffer = IRCLineBuffer()
+        lineBuffer = IRCLineBuffer(fallbackEncoding: lineBuffer.fallbackEncoding)
         continuation?.yield(.disconnected(reason: reason))
         continuation?.finish()
         continuation = nil

@@ -274,6 +274,11 @@ final class AppearanceStore {
         fontSize = nil
     }
 
+    /// View → Make Text Bigger / Smaller (9–32 pt).
+    func adjustFontSize(by delta: Double) {
+        fontSize = min(max((fontSize ?? theme.fontSize) + delta, 9), 32)
+    }
+
     // MARK: Custom themes
 
     /// Copies the current theme into a new custom theme and selects it.

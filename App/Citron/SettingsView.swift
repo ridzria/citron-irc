@@ -7,12 +7,31 @@ import SwiftUI
 struct SettingsView: View {
     var body: some View {
         TabView {
+            GeneralSettingsView()
+                .tabItem { Label("General", systemImage: "gearshape") }
             AppearanceSettingsView()
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
             LogsSettingsView()
                 .tabItem { Label("Logs", systemImage: "archivebox") }
         }
         .frame(width: 620, height: 640)
+    }
+}
+
+/// Settings → General.
+private struct GeneralSettingsView: View {
+    @AppStorage(QuitSettings.confirmKey) private var confirmQuit = true
+
+    var body: some View {
+        Form {
+            Section("Quitting") {
+                Toggle("Ask before quitting while connected", isOn: $confirmQuit)
+                Text("When you quit, Citron disconnects every server first so your leaving comment is sent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
     }
 }
 
