@@ -661,7 +661,7 @@ Steps
   5. ⌘U → Details: Encoding (Western ISO Latin-1), Proxy (Use macOS settings), Security switch. Choose SOCKS 5 → host, port, username, password fields appear. Leave it on "Use macOS settings" and Save & Connect → connects as before.
 
 ### Batch 13b — Mark Scrollback, channel modes (Mode… dialog), title bar, website
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `3dc3b37`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47793539399) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47793539412) passed.
 
 Claude has changed (read, don't redesign):
 - **SessionKit**: `ChannelModes` (flags, key, limit, `summary`, `change(to:channel:)`) in `ChatModels.swift`; `ChatBuffer.modes`; `NetworkState` tracks 324 and MODE (flags, +k, +l) and resets on leave. New test file `Tests/SessionKitTests/ChannelModeTests.swift` (3 tests).
