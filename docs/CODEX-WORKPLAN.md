@@ -619,7 +619,7 @@ Steps
 - User checks in Xcode (⌘R): #ubuntu shows exactly 2 topic lines with an arrow on the right; the arrow expands to the whole topic and back; links open; right-click → Copy Topic. Own messages show `<tmariaz ★>` with the `<nick>` style.
 
 ### Batch 12h2 — Topic arrow visible on light theme backgrounds
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `a550f74`; CI run [47784676698](https://github.com/ridzria/citron-irc/actions/runs/47784676698) passed both jobs.
 
 Found in 12h testing: the arrow was there but white on the white topic bar (macOS in Dark mode, theme with a light background). Claude has changed `BufferView.swift`: the arrow uses the theme's events colour. Also found: expanding a long topic made the whole window taller — the expanded topic now scrolls inside the bar (at most 120 pt high) and the `layoutPriority` is removed.
 
