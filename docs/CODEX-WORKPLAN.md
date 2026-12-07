@@ -514,3 +514,17 @@ Steps
   3. Passwords: click "Read Passwords from LimeChat…" → macOS asks permission for LimeChat's Keychain entry → Allow → the Rizon field fills, "Copied from LimeChat's Keychain entry". (Try Deny once too: field stays empty, note says "1 not allowed".)
   4. Review: Rizon shows `irc.rizon.net:6697 — secure (TLS)`, "NickServ password set", 8 channels. With LimeChat open, an orange warning says to quit it first.
   5. Import and Connect (LimeChat quit) → connects over TLS, NickServ "Password accepted", channels join.
+
+### Batch 12b4 — Saved channels survive connecting; edit them in Server Properties
+**Status:** In progress.
+
+Found in 12b2 testing: the grey saved channels vanished on the first connect (the channel list is reset when a server first connects), and Server Properties had no way to see or edit them. Claude has changed (read, don't redesign):
+- `ServerConnection.swift`: re-lists saved channels after the reset in `connect()`; `update(_:connectNow:)` lists newly saved channels and removes ones taken off the list (if not joined).
+- `ServerSettings.swift`: `parseChannels(_:)` (shared with `channelList`).
+- `ServerSettingsView.swift`: "Other channels" field under "Join channels" (saved channels, space-separated).
+
+Steps
+- No new files. Run `swift test` (expect **150**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → Other channels (Batch 12b4)".
+- Commit `Keep saved channels on connect; edit them in Server Properties` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): delete the imported Rizon, import it again with the assistant (12b3 steps), Import and Connect → the 2 grey channels stay after connecting. ⌘U → "Other channels" shows them; add `#test-saved` and Save → it appears grey in the sidebar; remove it again and Save → it disappears. Quit and reopen → the list is the same.

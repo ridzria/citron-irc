@@ -79,6 +79,9 @@ final class ServerConnection: Identifiable {
             memberCache = [:]
             MessageLogCache.removeLogs(forServer: id)
             state.activeBufferID = active == nil ? nil : NetworkState.serverBufferID
+            for channel in settings.savedChannels {
+                state.addChannel(channel)
+            }
             if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
             connectedHost = config.host
             historyRestored = false
@@ -113,7 +116,9 @@ final class ServerConnection: Identifiable {
     /// already connected and something changed.
     func update(_ newSettings: ServerSettings, connectNow: Bool) {
         let changed = newSettings != settings
+        let oldSaved = Set(settings.savedChannels.map(IRCCase.fold))
         settings = newSettings
+        syncSavedChannels(previous: oldSaved)
         if changed { onSettingsChange?(newSettings) }
         guard connectNow else { return }
         if isRunning {
@@ -294,6 +299,20 @@ final class ServerConnection: Identifiable {
         }
         guard !entries.isEmpty else { return }
         Task { await logStore.append(entries) }
+    }
+
+    /// After Server Properties: lists newly saved channels, and removes ones
+    /// taken off the list (unless you're in them).
+    private func syncSavedChannels(previous: Set<String>) {
+        for channel in settings.savedChannels {
+            state.addChannel(channel)
+        }
+        let current = Set(settings.savedChannels.map(IRCCase.fold))
+        for id in previous.subtracting(current) {
+            guard let buffer = state.buffer(id: id), buffer.kind == .channel, !buffer.isJoined else { continue }
+            state.removeBuffer(id: id)
+            memberCache[id] = nil
+        }
     }
 
     /// A closed channel no longer stays in the sidebar.

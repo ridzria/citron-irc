@@ -5,6 +5,8 @@ struct ServerSettingsView: View {
     @State private var draft: ServerSettings
     @State private var serverPassword = ""
     @State private var nicknamePassword = ""
+    /// Saved channels as typed ("#a #b"); parsed when saving.
+    @State private var savedChannelsText: String
     private let isNew: Bool
     let onSave: (ServerSettings, _ serverPassword: String, _ nicknamePassword: String, _ connectNow: Bool) -> Void
     let onCancel: () -> Void
@@ -15,6 +17,7 @@ struct ServerSettingsView: View {
         onCancel: @escaping () -> Void
     ) {
         _draft = State(initialValue: editor.settings)
+        _savedChannelsText = State(initialValue: editor.settings.savedChannels.joined(separator: " "))
         isNew = editor.isNew
         self.onSave = onSave
         self.onCancel = onCancel
@@ -48,6 +51,7 @@ struct ServerSettingsView: View {
                 }
                 Section("On connect") {
                     TextField("Join channels", text: $draft.channels, prompt: Text("#channel #another"))
+                    TextField("Other channels", text: $savedChannelsText, prompt: Text("Listed in the sidebar, not joined"))
                     Toggle("Connect when Citron starts", isOn: $draft.autoConnect)
                     Toggle("Save chat logs", isOn: $draft.saveLogs)
                 }
@@ -61,9 +65,9 @@ struct ServerSettingsView: View {
                 Spacer()
                 Button("Cancel", role: .cancel, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button(isNew ? "Add" : "Save") { onSave(draft, serverPassword, nicknamePassword, false) }
+                Button(isNew ? "Add" : "Save") { onSave(result, serverPassword, nicknamePassword, false) }
                     .disabled(!draft.isComplete)
-                Button(isNew ? "Add & Connect" : "Save & Connect") { onSave(draft, serverPassword, nicknamePassword, true) }
+                Button(isNew ? "Add & Connect" : "Save & Connect") { onSave(result, serverPassword, nicknamePassword, true) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!draft.isComplete)
             }
@@ -74,6 +78,13 @@ struct ServerSettingsView: View {
             serverPassword = Keychain.password(for: draft.serverPasswordKey) ?? ""
             nicknamePassword = Keychain.password(for: draft.nicknamePasswordKey) ?? ""
         }
+    }
+
+    /// The edited settings, with the "Other channels" text parsed.
+    private var result: ServerSettings {
+        var settings = draft
+        settings.savedChannels = ServerSettings.parseChannels(savedChannelsText)
+        return settings
     }
 
     /// Picking a preset fills in name, address and port but keeps the nickname.

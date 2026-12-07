@@ -54,7 +54,12 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     }
 
     var channelList: [String] {
-        channels
+        Self.parseChannels(channels)
+    }
+
+    /// "#a b, &c" → ["#a", "#b", "&c"].
+    static func parseChannels(_ text: String) -> [String] {
+        text
             .split(whereSeparator: { $0 == " " || $0 == "," })
             .map { name -> String in
                 let channel = String(name)
