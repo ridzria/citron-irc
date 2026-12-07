@@ -707,7 +707,7 @@ Steps
   5. ⇧⌘V → dialog with the clipboard; Cancel.
 
 ### Batch 13d — Formatting made friendly: buttons, colour palette, live preview, coloured topics
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `eef62f7`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47797156561) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47797156486) passed.
 
 Claude has changed (read, don't redesign):
 - **IRCKit**: `IRCFormatting.annotate(_:)` (`AnnotatedRun`: UTF-16 ranges of codes and styled text) and `colorNames`. New test file `Tests/IRCKitTests/IRCAnnotateTests.swift` (4 tests).
