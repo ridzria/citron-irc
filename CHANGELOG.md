@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- LimeChat import is now a step-by-step assistant: choose servers, switch to secure connections (TLS) where the network supports it, copy passwords from LimeChat's Keychain with your permission, review and import (Batch 12b3)
 - LimeChat import keeps every channel: ones LimeChat didn't join automatically stay in the sidebar; right-click → Join (Batch 12b2)
 - Server → Import from LimeChat…: copies your LimeChat servers, nicknames and auto-join channels into Citron (Batch 12b)
 - App icon (working version; the final icon comes before v0.1) (Batch 14a)

@@ -27,6 +27,37 @@ enum Keychain {
         SecItemAdd(item as CFDictionary, nil)
     }
 
+    enum OtherAppResult: Equatable {
+        case found(String)
+        case notFound
+        /// The user clicked Deny (or cancelled) in macOS's keychain prompt.
+        case denied
+    }
+
+    /// Reads a password another app saved (LimeChat, when importing).
+    /// macOS asks the user for permission before handing it over.
+    static func otherAppPassword(service: String, account: String) -> OtherAppResult {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        switch SecItemCopyMatching(query as CFDictionary, &result) {
+        case errSecSuccess:
+            guard let data = result as? Data, let text = String(data: data, encoding: .utf8), !text.isEmpty else {
+                return .notFound
+            }
+            return .found(text)
+        case errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed:
+            return .denied
+        default:
+            return .notFound
+        }
+    }
+
     private static func baseQuery(_ account: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,

@@ -17,12 +17,15 @@ public struct LimeChatServer: Equatable, Sendable {
     /// Only set when LimeChat kept the password in its settings file.
     public var serverPassword: String?
     public var nicknamePassword: String?
+    /// LimeChat's ID for this server; its Keychain entries are named after it.
+    public var clientID: String
 
     public init(
         name: String, host: String, port: UInt16, useTLS: Bool,
         nickname: String, realname: String, useSASL: Bool, autoConnect: Bool,
         autoJoinChannels: [String], otherChannels: [String],
-        serverPassword: String?, nicknamePassword: String?
+        serverPassword: String?, nicknamePassword: String?,
+        clientID: String = ""
     ) {
         self.name = name
         self.host = host
@@ -36,6 +39,7 @@ public struct LimeChatServer: Equatable, Sendable {
         self.otherChannels = otherChannels
         self.serverPassword = serverPassword
         self.nicknamePassword = nicknamePassword
+        self.clientID = clientID
     }
 }
 
@@ -55,6 +59,31 @@ public enum LimeChatImport {
             home.appending(path: "Library/Containers/net.limechat.LimeChat-AppStore/Data/Library/Preferences/net.limechat.LimeChat-AppStore.plist"),
             preferences.appending(path: "net.limechat.LimeChat.plist"),
         ]
+    }
+
+    /// LimeChat's Keychain services (App Store version first).
+    public static let keychainServices = ["net.limechat.LimeChat-AppStore", "net.limechat.LimeChat"]
+
+    /// Keychain account names LimeChat uses for a server's passwords.
+    public static func keychainAccounts(clientID: String) -> (nickname: [String], server: [String]) {
+        guard !clientID.isEmpty else { return ([], []) }
+        return (["\(clientID)_nickservPassword"], ["\(clientID)_password", "\(clientID)_serverPassword"])
+    }
+
+    /// Networks known to accept TLS on port 6697. Hosts are matched by suffix,
+    /// so "irc.rizon.net" and "irc.eu.rizon.net" both count.
+    public static let secureNetworks = [
+        "libera.chat", "rizon.net", "rizon.io", "oftc.net", "dal.net",
+        "esper.net", "hackint.org", "snoonet.org", "geekshed.net",
+    ]
+
+    /// The secure port for a server that isn't using TLS on a network known to
+    /// support it, or nil (already secure, or unknown network).
+    public static func secureUpgrade(host: String, useTLS: Bool) -> UInt16? {
+        guard !useTLS else { return nil }
+        let host = host.lowercased()
+        let known = secureNetworks.contains { host == $0 || host.hasSuffix("." + $0) }
+        return known ? 6697 : nil
     }
 
     /// The servers in a LimeChat preferences file (XML or binary plist).
@@ -101,7 +130,8 @@ public enum LimeChatImport {
             autoJoinChannels: autoJoin,
             otherChannels: other,
             serverPassword: password(client["password"]),
-            nicknamePassword: password(client["nickPassword"])
+            nicknamePassword: password(client["nickPassword"]),
+            clientID: string(client["clientID"])
         )
     }
 

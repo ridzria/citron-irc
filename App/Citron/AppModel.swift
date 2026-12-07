@@ -163,9 +163,9 @@ final class AppModel {
         }
     }
 
-    /// Adds servers read from LimeChat. They aren't connected now: LimeChat
-    /// may still be running with the same nickname.
-    func importLimeChatServers(_ imported: [LimeChatServer]) {
+    /// Adds servers read from LimeChat (with the import assistant's TLS and
+    /// password choices already applied). With `connect`, connects them.
+    func importLimeChatServers(_ imported: [LimeChatServer], connect: Bool) {
         isShowingLimeChatImport = false
         var firstAdded: ServerConnection?
         for item in imported {
@@ -189,6 +189,11 @@ final class AppModel {
         guard let firstAdded else { return }
         saveServers()
         selection = BufferRef(serverID: firstAdded.id, bufferID: NetworkState.serverBufferID)
+        if connect {
+            for server in servers.suffix(imported.count) where server.settings.isComplete {
+                server.connect()
+            }
+        }
     }
 
     /// Saves the server properties sheet.

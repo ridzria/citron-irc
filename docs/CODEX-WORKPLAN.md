@@ -495,3 +495,22 @@ Steps
   2. The sidebar shows all 8 under it; Connect → 6 join (the banned one says +b), #python and the other stay grey.
   3. Right-click #python → Join → it joins. Right-click a grey channel → Close → it's gone, and still gone after quitting and reopening Citron.
   4. Quit and reopen: the remaining grey channel is still listed.
+
+### Batch 12b3 — LimeChat import assistant (servers, security, passwords, review)
+**Status:** In progress.
+
+The one-page import sheet becomes a four-step assistant. Claude has changed (read, don't redesign):
+- `SessionKit/LimeChatImport.swift`: `LimeChatServer.clientID`; `keychainServices`, `keychainAccounts(clientID:)` (LimeChat names its Keychain entries `<clientID>_nickservPassword`), `secureNetworks` and `secureUpgrade(host:useTLS:)` (port 6697 TLS for Libera, Rizon, OFTC, …). Tests: 2 new in `LimeChatImportTests.swift`, one updated.
+- App: `LimeChatImportView.swift` rewritten (steps Servers → Security → Passwords → Review; "Read Passwords from LimeChat…" reads LimeChat's Keychain entries — macOS shows its own permission prompt; warns if LimeChat is running; Import / Import and Connect). `Keychain.swift`: `otherAppPassword(service:account:)`. `AppModel.swift`: `importLimeChatServers(_:connect:)`.
+
+Steps
+- No new files, no entitlement changes (the app isn't sandboxed; reading another app's Keychain entry goes through macOS's normal permission prompt). Run `swift test --package-path Packages/CitronKit`. Expect **150 tests** (30 IRCKit + 115 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased] → Added: "LimeChat import is now a step-by-step assistant: choose servers, switch to secure connections (TLS) where the network supports it, copy passwords from LimeChat's Keychain with your permission, review and import (Batch 12b3)".
+- Commit `LimeChat import assistant` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R) — delete the imported Rizon (`tmariaz`) first:
+  1. Server → Import from LimeChat… → step 1 lists the servers; tick Rizon → Next.
+  2. Security: warning that Rizon (port 6667) isn't encrypted, switch "Use secure connection (port 6697, TLS)" on → Next.
+  3. Passwords: click "Read Passwords from LimeChat…" → macOS asks permission for LimeChat's Keychain entry → Allow → the Rizon field fills, "Copied from LimeChat's Keychain entry". (Try Deny once too: field stays empty, note says "1 not allowed".)
+  4. Review: Rizon shows `irc.rizon.net:6697 — secure (TLS)`, "NickServ password set", 8 channels. With LimeChat open, an orange warning says to quit it first.
+  5. Import and Connect (LimeChat quit) → connects over TLS, NickServ "Password accepted", channels join.

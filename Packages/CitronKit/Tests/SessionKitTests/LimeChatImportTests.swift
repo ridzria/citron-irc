@@ -16,7 +16,7 @@ struct LimeChatImportTests {
     @Test func readsServersLikeLimeChatSavesThem() throws {
         let data = try plist([
             [
-                "name": "Rizon", "host": "irc.rizon.net", "port": 6667, "ssl": false,
+                "name": "Rizon", "host": "irc.rizon.net", "port": 6667, "ssl": false, "clientID": "427F5BD4",
                 "nick": "tmariaz", "realname": "", "auto_connect": true, "useSASL": false,
                 "password": "",
                 "channels": [channel("#one", autoJoin: true), channel("#python", autoJoin: false), channel("#citron", autoJoin: true)],
@@ -43,6 +43,7 @@ struct LimeChatImportTests {
         #expect(rizon.otherChannels == ["#python"])
         #expect(rizon.serverPassword == nil)
         #expect(rizon.nicknamePassword == nil)
+        #expect(rizon.clientID == "427F5BD4")
 
         let libera = servers[1]
         #expect(libera.useTLS == true)
@@ -86,6 +87,23 @@ struct LimeChatImportTests {
         #expect(throws: LimeChatImport.ImportError.notLimeChatSettings) {
             try LimeChatImport.servers(fromPropertyList: other)
         }
+    }
+
+    @Test func suggestsTLSOnlyForKnownNetworks() {
+        #expect(LimeChatImport.secureUpgrade(host: "irc.rizon.net", useTLS: false) == 6697)
+        #expect(LimeChatImport.secureUpgrade(host: "IRC.Libera.Chat", useTLS: false) == 6697)
+        #expect(LimeChatImport.secureUpgrade(host: "libera.chat", useTLS: false) == 6697)
+        #expect(LimeChatImport.secureUpgrade(host: "irc.rizon.net", useTLS: true) == nil)
+        #expect(LimeChatImport.secureUpgrade(host: "irc.example.net", useTLS: false) == nil)
+        // A look-alike name isn't a match.
+        #expect(LimeChatImport.secureUpgrade(host: "notrizon.net", useTLS: false) == nil)
+    }
+
+    @Test func keychainNamesFollowLimeChat() {
+        let accounts = LimeChatImport.keychainAccounts(clientID: "ABC")
+        #expect(accounts.nickname == ["ABC_nickservPassword"])
+        #expect(accounts.server.contains("ABC_password"))
+        #expect(LimeChatImport.keychainAccounts(clientID: "").nickname.isEmpty)
     }
 
     @Test func looksInTheUsualPlaces() {
