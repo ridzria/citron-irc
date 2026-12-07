@@ -545,7 +545,7 @@ Steps
 - User checks in Xcode (⌘R) on the imported Rizon (`tmariaz`, NickServ password set, SASL off): Connect → server window shows IDENTIFY, then "Password accepted", then the channels join; in a channel where LimeChat got +v, Citron's member list now shows `+tmariaz`. A server without a NickServ password still joins immediately. Libera (SASL) is unchanged.
 
 ### Batch 12e — Server Properties with tabs (LimeChat parity) + import those settings
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `1142b9b`; CI run [47769453151](https://github.com/ridzria/citron-irc/actions/runs/47769453151) passed both jobs.
 
 From the user's LimeChat Server Properties screenshots. Claude has changed (read, don't redesign):
 - `SessionKit`: `IRCServerConfig.autojoinKeys`; `SessionCore.joinMessage(_:keys:)` (channels with keys first); `LimeChatServer` + parser: `username`, `alternateNicknames`, `leavingComment`, `loginCommands`, `invisible`, `channelKeys`. Tests: `joinPutsKeyedChannelsFirst` (SessionCoreTests), `readsServerDetails` (LimeChatImportTests).
