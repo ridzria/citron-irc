@@ -9,6 +9,9 @@ public enum SessionEvent: Sendable, Equatable {
     case capabilitiesChanged(Set<String>)
     case saslSucceeded(account: String?)
     case saslFailed(reason: String)
+    /// Channels can be joined now: right after registering, or — when
+    /// identifying with NickServ — once NickServ confirms (or after a short wait).
+    case readyToJoin
     /// Every line received from the server, parsed.
     case message(IRCMessage)
     /// A message the app sent through `IRCSession.send(_:)`.

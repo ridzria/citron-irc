@@ -201,7 +201,7 @@ struct LimeChatImportView: View {
     private func securityRow(_ index: Int) -> some View {
         let row = rows[index]
         VStack(alignment: .leading, spacing: 4) {
-            Label("\(row.original.name) — \(row.original.host):\(row.original.port)", systemImage: "exclamationmark.triangle.fill")
+            Label("\(row.original.name) — \(row.original.host):\(String(row.original.port))", systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             if let port = row.secureUpgrade {
                 Toggle("Use secure connection (port \(String(port)), TLS)", isOn: $rows[index].useSecure)

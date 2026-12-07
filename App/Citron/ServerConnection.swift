@@ -373,6 +373,7 @@ final class ServerConnection: Identifiable {
         case .registered(let nickname):
             status = "Online as \(nickname)"
             isOnline = true
+        case .readyToJoin:
             rejoinChannels(using: session)
         case .nicknameChanged(let nickname):
             status = "Online as \(nickname)"

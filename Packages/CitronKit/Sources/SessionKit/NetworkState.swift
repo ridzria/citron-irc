@@ -162,6 +162,8 @@ public struct NetworkState: Sendable {
             append(.info, "Logged in as \(account ?? "your account").", to: 0, date: date)
         case .saslFailed(let reason):
             append(.error, "SASL login failed: \(reason)", to: 0, date: date)
+        case .readyToJoin:
+            break
         case .message(let message):
             handle(message, date: message.serverTime ?? date)
         case .sent(let message):

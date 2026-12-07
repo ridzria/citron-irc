@@ -17,6 +17,7 @@ public actor IRCSession {
     private var runTask: Task<Void, Never>?
     private var backoffTask: Task<Void, Never>?
     private var watchdogTask: Task<Void, Never>?
+    private var identifyTimeoutTask: Task<Void, Never>?
     private var wantsConnection = false
     private var isConnected = false
     private var lastActivity = ContinuousClock.now
@@ -49,6 +50,7 @@ public actor IRCSession {
         }
         backoffTask?.cancel()
         watchdogTask?.cancel()
+        identifyTimeoutTask?.cancel()
         await connection.disconnect()
         runTask?.cancel()
         await runTask?.value
@@ -121,6 +123,8 @@ public actor IRCSession {
                     markActivity()
                     startWatchdog()
                     continuation.yield(.connected)
+                    identifyTimeoutTask?.cancel()
+                    identifyTimeoutTask = nil
                     core = SessionCore(config: config)
                     let output = core.start()
                     for message in output.send {
@@ -139,6 +143,9 @@ public actor IRCSession {
                     }
                     for reply in output.send {
                         await connection.send(reply)
+                    }
+                    if core.isWaitingForIdentify {
+                        scheduleIdentifyTimeout()
                     }
                     if !wantsConnection {
                         await connection.disconnect()
@@ -161,6 +168,28 @@ public actor IRCSession {
         }
         continuation.yield(.disconnected(reason: lastReason, retryIn: nil))
         continuation.finish()
+    }
+
+    /// Joins channels anyway if NickServ doesn't answer within `identifyWait`.
+    private func scheduleIdentifyTimeout() {
+        guard identifyTimeoutTask == nil else { return }
+        identifyTimeoutTask = Task {
+            try? await Task.sleep(for: .seconds(SessionCore.identifyWait + 0.2))
+            guard !Task.isCancelled else { return }
+            await self.identifyTimedOut()
+        }
+    }
+
+    private func identifyTimedOut() async {
+        identifyTimeoutTask = nil
+        guard isConnected else { return }
+        let output = core.checkIdentifyTimeout()
+        for sessionEvent in output.events {
+            continuation.yield(sessionEvent)
+        }
+        for message in output.send {
+            await connection.send(message)
+        }
     }
 
     private func markActivity() {

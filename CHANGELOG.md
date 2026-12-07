@@ -42,6 +42,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Fixed
+- Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)
+- LimeChat import shows port numbers without a thousands separator (Batch 12d)
 - Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → Other channels (Batch 12b4)
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 

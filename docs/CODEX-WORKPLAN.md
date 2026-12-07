@@ -528,3 +528,18 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → Other channels (Batch 12b4)".
 - Commit `Keep saved channels on connect; edit them in Server Properties` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): delete the imported Rizon, import it again with the assistant (12b3 steps), Import and Connect → the 2 grey channels stay after connecting. ⌘U → "Other channels" shows them; add `#test-saved` and Save → it appears grey in the sidebar; remove it again and Save → it disappears. Quit and reopen → the list is the same.
+
+### Batch 12d — Join channels after NickServ accepts the password
+**Status:** In progress.
+
+Found in testing on Rizon: LimeChat gets voiced (+v) by ChanServ on join, Citron doesn't — Citron joined at the same moment it sent IDENTIFY, so ChanServ saw an unidentified user. Now joins wait for NickServ (mode +r, a NickServ "accepted/identified" notice, numeric 900, or a wrong-password answer), at most 5 seconds. Claude has changed (read, don't redesign):
+- `SessionKit`: `SessionEvent.readyToJoin`; `SessionCore` (`isWaitingForIdentify`, `identifyWait`, `checkIdentifyTimeout(now:)`, `isIdentifyAnswer`); `IRCSession` (timeout task); `NetworkState` (ignores the new event). Tests: `NickServIdentifyTests.swift` (1 changed, 3 new), `SessionCoreTests.swift` (2 expectations updated for the new event).
+- App: `ServerConnection.swift` rejoins remembered channels on `.readyToJoin` instead of `.registered`.
+- Also in this batch: `LimeChatImportView.swift` shows the port as "6667", not "6,667" (already changed, uncommitted), and `docs/PLAN.md` (Batch 13b: LimeChat menu and window parity).
+
+Steps
+- No new files. Run `swift test --package-path Packages/CitronKit`. Expect **153 tests** (30 IRCKit + 118 SessionKit + 5 LogKit; report exact numbers). Report failures in full; don't edit tests or logic.
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)"; "LimeChat import shows port numbers without a thousands separator (Batch 12d)".
+- Commit `Join channels after NickServ identifies` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R) on the imported Rizon (`tmariaz`, NickServ password set, SASL off): Connect → server window shows IDENTIFY, then "Password accepted", then the channels join; in a channel where LimeChat got +v, Citron's member list now shows `+tmariaz`. A server without a NickServ password still joins immediately. Libera (SASL) is unchanged.

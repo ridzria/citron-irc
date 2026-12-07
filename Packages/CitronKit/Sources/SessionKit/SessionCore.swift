@@ -67,6 +67,13 @@ public struct SessionCore: Sendable {
     private var lastCTCPReply: Date?
     /// True once SASL logged us in on this connection.
     public private(set) var isLoggedInWithSASL = false
+    /// Autojoin is held back until NickServ confirms the login, so channels
+    /// that auto-voice/op or only admit identified users see us identified.
+    public private(set) var isWaitingForIdentify = false
+    private var identifyDeadline: Date?
+
+    /// The longest Citron waits for NickServ before joining anyway.
+    public static let identifyWait: TimeInterval = 5
 
     /// Minimum time between automatic CTCP replies (protects against CTCP floods).
     static let ctcpReplyInterval: TimeInterval = 2
@@ -82,6 +89,8 @@ public struct SessionCore: Sendable {
         nickname = config.nickname
         nicknameRetries = 0
         isLoggedInWithSASL = false
+        isWaitingForIdentify = false
+        identifyDeadline = nil
         availableCapabilities = [:]
         enabledCapabilities = []
         pendingLS = []
@@ -117,9 +126,13 @@ public struct SessionCore: Sendable {
                     .map { IRCMessage(command: "AUTHENTICATE", params: [$0]) }
             }
 
-        case "900": // RPL_LOGGEDIN
+        case "900": // RPL_LOGGEDIN (SASL, or NickServ IDENTIFY on Libera/Atheme)
             let account = message.params.count >= 3 ? message.params[2] : nil
-            output.events.append(.saslSucceeded(account: account))
+            if isWaitingForIdentify {
+                joinNow(into: &output)
+            } else {
+                output.events.append(.saslSucceeded(account: account))
+            }
 
         case "903", "907": // RPL_SASLSUCCESS, ERR_SASLALREADY
             isLoggedInWithSASL = true
@@ -147,9 +160,27 @@ public struct SessionCore: Sendable {
             output.events.append(.registered(nickname: nickname))
             if !isLoggedInWithSASL, let password = config.nickServPassword, !password.isEmpty {
                 output.send.append(IRCMessage(command: "PRIVMSG", params: ["NickServ", "IDENTIFY \(password)"]))
+                isWaitingForIdentify = true
+                identifyDeadline = now.addingTimeInterval(Self.identifyWait)
+            } else {
+                joinNow(into: &output)
             }
-            if !config.autojoin.isEmpty {
-                output.send.append(IRCMessage(command: "JOIN", params: [config.autojoin.joined(separator: ",")]))
+
+        case "MODE":
+            // Rizon/Anope: "+r" on our own nickname means NickServ accepted us.
+            if isWaitingForIdentify,
+               message.params.count >= 2,
+               IRCCase.fold(message.params[0]) == IRCCase.fold(nickname),
+               message.params[1].hasPrefix("+"), message.params[1].contains("r") {
+                joinNow(into: &output)
+            }
+
+        case "NOTICE":
+            if isWaitingForIdentify,
+               message.source?.nick.lowercased() == "nickserv",
+               let text = message.params.last,
+               Self.isIdentifyAnswer(text) {
+                joinNow(into: &output)
             }
 
         case "432", "433": // ERR_ERRONEUSNICKNAME, ERR_NICKNAMEINUSE
@@ -177,7 +208,39 @@ public struct SessionCore: Sendable {
         default:
             break
         }
+        if isWaitingForIdentify, let deadline = identifyDeadline, now >= deadline {
+            joinNow(into: &output)
+        }
         return output
+    }
+
+    /// Joins anyway if NickServ hasn't answered in time. IRCSession calls this
+    /// after `identifyWait` seconds.
+    public mutating func checkIdentifyTimeout(now: Date = Date()) -> SessionOutput {
+        var output = SessionOutput()
+        if isWaitingForIdentify, let deadline = identifyDeadline, now >= deadline {
+            joinNow(into: &output)
+        }
+        return output
+    }
+
+    private mutating func joinNow(into output: inout SessionOutput) {
+        isWaitingForIdentify = false
+        identifyDeadline = nil
+        if !config.autojoin.isEmpty {
+            output.send.append(IRCMessage(command: "JOIN", params: [config.autojoin.joined(separator: ",")]))
+        }
+        output.events.append(.readyToJoin)
+    }
+
+    /// NickServ's answer to IDENTIFY — success or failure; either way, stop waiting.
+    static func isIdentifyAnswer(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return [
+            "password accepted", "you are now identified", "now recognized", "you are now logged in",
+            "invalid password", "password incorrect", "incorrect password",
+            "isn't registered", "is not registered", "is not a registered",
+        ].contains { lower.contains($0) }
     }
 
     // MARK: - CTCP

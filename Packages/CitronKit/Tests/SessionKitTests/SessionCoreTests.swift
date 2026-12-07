@@ -40,7 +40,7 @@ struct RegistrationTests {
         _ = core.start()
         let output = core.handle(line(":irc.example.org 001 citron :Welcome"))
         #expect(core.phase == .registered)
-        #expect(output.events == [.registered(nickname: "citron")])
+        #expect(output.events == [.registered(nickname: "citron"), .readyToJoin])
         #expect(sent(output) == ["JOIN #citron,#swift"])
     }
 
@@ -49,7 +49,7 @@ struct RegistrationTests {
         _ = core.start()
         _ = core.handle(line(":old.example.org 421 citron CAP :Unknown command"))
         let output = core.handle(line(":old.example.org 001 citron :Welcome"))
-        #expect(output.events == [.registered(nickname: "citron")])
+        #expect(output.events == [.registered(nickname: "citron"), .readyToJoin])
     }
 
     @Test func nicknameInUseAppendsUnderscore() {
