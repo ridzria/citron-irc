@@ -530,7 +530,7 @@ Steps
 - User checks in Xcode (⌘R): delete the imported Rizon, import it again with the assistant (12b3 steps), Import and Connect → the 2 grey channels stay after connecting. ⌘U → "Other channels" shows them; add `#test-saved` and Save → it appears grey in the sidebar; remove it again and Save → it disappears. Quit and reopen → the list is the same.
 
 ### Batch 12d — Join channels after NickServ accepts the password
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `c59a669`; CI run [47766966225](https://github.com/ridzria/citron-irc/actions/runs/47766966225) passed both jobs.
 
 Found in testing on Rizon: LimeChat gets voiced (+v) by ChanServ on join, Citron doesn't — Citron joined at the same moment it sent IDENTIFY, so ChanServ saw an unidentified user. Now joins wait for NickServ (mode +r, a NickServ "accepted/identified" notice, numeric 900, or a wrong-password answer), at most 5 seconds. Claude has changed (read, don't redesign):
 - `SessionKit`: `SessionEvent.readyToJoin`; `SessionCore` (`isWaitingForIdentify`, `identifyWait`, `checkIdentifyTimeout(now:)`, `isIdentifyAnswer`); `IRCSession` (timeout task); `NetworkState` (ignores the new event). Tests: `NickServIdentifyTests.swift` (1 changed, 3 new), `SessionCoreTests.swift` (2 expectations updated for the new event).
