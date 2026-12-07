@@ -7,6 +7,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Server Properties has tabs like LimeChat: login name, alternative nicknames, leaving (quit) message, a channel table with passwords and a Join column, commands to run on login, invisible mode (Batch 12e)
+- LimeChat import brings these settings too (Batch 12e)
+- Servers with the same name show the nickname in the sidebar (Batch 12e)
 - LimeChat import is now a step-by-step assistant: choose servers, switch to secure connections (TLS) where the network supports it, copy passwords from LimeChat's Keychain with your permission, review and import (Batch 12b3)
 - LimeChat import keeps every channel: ones LimeChat didn't join automatically stay in the sidebar; right-click → Join (Batch 12b2)
 - Server → Import from LimeChat…: copies your LimeChat servers, nicknames and auto-join channels into Citron (Batch 12b)

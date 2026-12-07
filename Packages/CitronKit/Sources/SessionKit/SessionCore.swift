@@ -227,10 +227,26 @@ public struct SessionCore: Sendable {
     private mutating func joinNow(into output: inout SessionOutput) {
         isWaitingForIdentify = false
         identifyDeadline = nil
-        if !config.autojoin.isEmpty {
-            output.send.append(IRCMessage(command: "JOIN", params: [config.autojoin.joined(separator: ",")]))
+        if let join = Self.joinMessage(config.autojoin, keys: config.autojoinKeys) {
+            output.send.append(join)
         }
         output.events.append(.readyToJoin)
+    }
+
+    /// One JOIN for several channels. Channels with a key (password) go first,
+    /// because JOIN pairs keys with channels in order: `JOIN #a,#b,#c keyA,keyB`.
+    public static func joinMessage(_ channels: [String], keys: [String: String]) -> IRCMessage? {
+        guard !channels.isEmpty else { return nil }
+        func key(_ channel: String) -> String? {
+            keys[IRCCase.fold(channel)].flatMap { $0.isEmpty ? nil : $0 }
+        }
+        let keyed = channels.filter { key($0) != nil }
+        let open = channels.filter { key($0) == nil }
+        var params = [(keyed + open).joined(separator: ",")]
+        if !keyed.isEmpty {
+            params.append(keyed.compactMap(key).joined(separator: ","))
+        }
+        return IRCMessage(command: "JOIN", params: params)
     }
 
     /// NickServ's answer to IDENTIFY — success or failure; either way, stop waiting.

@@ -89,6 +89,24 @@ struct LimeChatImportTests {
         }
     }
 
+    @Test func readsServerDetails() throws {
+        var keyed = channel("#secret", autoJoin: true)
+        keyed["password"] = "opensesame"
+        let data = try plist([[
+            "host": "irc.rizon.net", "nick": "tmariaz", "username": "tm",
+            "alt_nicks": ["tmariaz_", "tm2"], "leaving_comment": "Leaving...",
+            "login_commands": ["/mode tmariaz +x", ""], "invisible": true,
+            "channels": [keyed, channel("#open", autoJoin: true)],
+        ]])
+        let server = try #require(try LimeChatImport.servers(fromPropertyList: data).first)
+        #expect(server.username == "tm")
+        #expect(server.alternateNicknames == ["tmariaz_", "tm2"])
+        #expect(server.leavingComment == "Leaving...")
+        #expect(server.loginCommands == ["/mode tmariaz +x"])
+        #expect(server.invisible)
+        #expect(server.channelKeys == ["#secret": "opensesame"])
+    }
+
     @Test func suggestsTLSOnlyForKnownNetworks() {
         #expect(LimeChatImport.secureUpgrade(host: "irc.rizon.net", useTLS: false) == 6697)
         #expect(LimeChatImport.secureUpgrade(host: "IRC.Libera.Chat", useTLS: false) == 6697)

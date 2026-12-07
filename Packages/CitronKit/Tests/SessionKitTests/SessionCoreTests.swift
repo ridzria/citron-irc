@@ -44,6 +44,20 @@ struct RegistrationTests {
         #expect(sent(output) == ["JOIN #citron,#swift"])
     }
 
+    @Test func joinPutsKeyedChannelsFirst() {
+        let keys = ["#secret": "pw", "#empty": ""]
+        #expect(SessionCore.joinMessage(["#a", "#Secret", "#empty"], keys: keys)?.serialized == "JOIN #Secret,#a,#empty pw")
+        #expect(SessionCore.joinMessage(["#a", "#b"], keys: [:])?.serialized == "JOIN #a,#b")
+        #expect(SessionCore.joinMessage([], keys: keys) == nil)
+
+        var config = baseConfig
+        config.autojoin = ["#open", "#secret"]
+        config.autojoinKeys = keys
+        var core = SessionCore(config: config)
+        _ = core.start()
+        #expect(sent(core.handle(line(":s 001 citron :Welcome"))) == ["JOIN #secret,#open pw"])
+    }
+
     @Test func serverWithoutCapStillRegisters() {
         var core = SessionCore(config: baseConfig)
         _ = core.start()

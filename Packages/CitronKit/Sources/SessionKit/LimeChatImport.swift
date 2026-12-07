@@ -19,6 +19,17 @@ public struct LimeChatServer: Equatable, Sendable {
     public var nicknamePassword: String?
     /// LimeChat's ID for this server; its Keychain entries are named after it.
     public var clientID: String
+    /// Login name (ident); empty = Citron's default.
+    public var username: String = ""
+    public var alternateNicknames: [String] = []
+    /// Quit message ("Leaving comment" in LimeChat).
+    public var leavingComment: String = ""
+    /// Commands run after logging in ("Perform commands on login").
+    public var loginCommands: [String] = []
+    /// Set invisible mode (+i) on login.
+    public var invisible: Bool = false
+    /// Channel keys (passwords), keyed by case-folded channel name.
+    public var channelKeys: [String: String] = [:]
 
     public init(
         name: String, host: String, port: UInt16, useTLS: Bool,
@@ -104,12 +115,16 @@ public enum LimeChatImport {
 
         var autoJoin: [String] = []
         var other: [String] = []
+        var keys: [String: String] = [:]
         for channel in client["channels"] as? [[String: Any]] ?? [] {
             // type 0 is a channel; other types are private conversations.
             guard int(channel["type"]) ?? 0 == 0 else { continue }
             let raw = string(channel["name"])
             guard !raw.isEmpty else { continue }
             let channelName = "#&!+".contains(raw.first!) ? raw : "#" + raw
+            if let key = password(channel["password"]) {
+                keys[IRCCase.fold(channelName)] = key
+            }
             if bool(channel["auto_join"], default: false) {
                 autoJoin.append(channelName)
             } else {
@@ -118,7 +133,7 @@ public enum LimeChatImport {
         }
 
         let port = int(client["port"]).flatMap { (1...65_535).contains($0) ? UInt16($0) : nil } ?? 6667
-        return LimeChatServer(
+        var server = LimeChatServer(
             name: name.isEmpty ? host : name,
             host: host,
             port: port,
@@ -133,12 +148,26 @@ public enum LimeChatImport {
             nicknamePassword: password(client["nickPassword"]),
             clientID: string(client["clientID"])
         )
+        server.username = string(client["username"])
+        server.alternateNicknames = strings(client["alt_nicks"])
+        server.leavingComment = string(client["leaving_comment"])
+        server.loginCommands = strings(client["login_commands"])
+        server.invisible = bool(client["invisible"], default: false)
+        server.channelKeys = keys
+        return server
     }
 
     // MARK: - Values (plists may store numbers, booleans or strings)
 
     private static func string(_ value: Any?) -> String {
         (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    private static func strings(_ value: Any?) -> [String] {
+        (value as? [Any] ?? []).compactMap { item in
+            let text = string(item)
+            return text.isEmpty ? nil : text
+        }
     }
 
     private static func password(_ value: Any?) -> String? {

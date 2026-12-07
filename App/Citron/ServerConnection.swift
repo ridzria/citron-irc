@@ -109,7 +109,14 @@ final class ServerConnection: Identifiable {
     func disconnect(reason: String? = nil) {
         guard let session else { return }
         status = "Disconnecting…"
-        Task { await session.stop(quitMessage: reason ?? "Citron — https://github.com/ridzria/citron-irc") }
+        let quit = settings.quitMessage.trimmingCharacters(in: .whitespaces)
+        Task { await session.stop(quitMessage: reason ?? (quit.isEmpty ? "Citron — https://github.com/ridzria/citron-irc" : quit)) }
+    }
+
+    /// Joins a channel from the sidebar, with its saved key if it has one.
+    func join(channel: String) {
+        guard let session, let message = SessionCore.joinMessage([channel], keys: settings.channelKeys) else { return }
+        Task { await session.send(message) }
     }
 
     /// Replaces the settings. With `connectNow`, connects — or reconnects if
@@ -373,8 +380,12 @@ final class ServerConnection: Identifiable {
         case .registered(let nickname):
             status = "Online as \(nickname)"
             isOnline = true
+            if settings.invisible {
+                Task { await session.send(IRCMessage(command: "MODE", params: [nickname, "+i"])) }
+            }
         case .readyToJoin:
             rejoinChannels(using: session)
+            runLoginCommands()
         case .nicknameChanged(let nickname):
             status = "Online as \(nickname)"
         case .disconnected(_, let retryIn):
@@ -406,8 +417,18 @@ final class ServerConnection: Identifiable {
     private func rejoinChannels(using session: IRCSession) {
         let autojoin = Set(session.config.autojoin.map(IRCCase.fold))
         let channels = state.channelsToRejoin.filter { !autojoin.contains(IRCCase.fold($0)) }
-        guard !channels.isEmpty else { return }
-        Task { await session.send(IRCMessage(command: "JOIN", params: [channels.joined(separator: ",")])) }
+        guard let message = SessionCore.joinMessage(channels, keys: settings.channelKeys) else { return }
+        Task { await session.send(message) }
+    }
+
+    /// "Perform commands on login": each line is run as if typed in the
+    /// server window ("/" is added if missing).
+    private func runLoginCommands() {
+        for line in settings.loginCommands {
+            let command = line.trimmingCharacters(in: .whitespaces)
+            guard !command.isEmpty else { continue }
+            execute(command.hasPrefix("/") ? command : "/" + command, in: NetworkState.serverBufferID)
+        }
     }
 
     private func sessionEnded() {

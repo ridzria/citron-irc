@@ -543,3 +543,24 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)"; "LimeChat import shows port numbers without a thousands separator (Batch 12d)".
 - Commit `Join channels after NickServ identifies` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R) on the imported Rizon (`tmariaz`, NickServ password set, SASL off): Connect → server window shows IDENTIFY, then "Password accepted", then the channels join; in a channel where LimeChat got +v, Citron's member list now shows `+tmariaz`. A server without a NickServ password still joins immediately. Libera (SASL) is unchanged.
+
+### Batch 12e — Server Properties with tabs (LimeChat parity) + import those settings
+**Status:** In progress.
+
+From the user's LimeChat Server Properties screenshots. Claude has changed (read, don't redesign):
+- `SessionKit`: `IRCServerConfig.autojoinKeys`; `SessionCore.joinMessage(_:keys:)` (channels with keys first); `LimeChatServer` + parser: `username`, `alternateNicknames`, `leavingComment`, `loginCommands`, `invisible`, `channelKeys`. Tests: `joinPutsKeyedChannelsFirst` (SessionCoreTests), `readsServerDetails` (LimeChatImportTests).
+- App: `ServerSettings.swift` (`channelKeys`, `username`, `alternateNicknames`, `quitMessage`, `loginCommands`, `invisible`; all decoded with defaults), `ServerSettingsView.swift` rewritten with tabs **General / Details / On Login** (channel table: Channel, Password, Join; + / −; "Perform commands on login"; invisible), `ServerConnection.swift` (quit message, `join(channel:)` with key, MODE +i on register, login commands and keyed rejoin on `.readyToJoin`), `ContentView.swift` (sidebar Join uses the key; server header shows "Rizon (tmariaz)" when two servers share a name), `AppModel.swift` (import fills the new fields).
+- Also commit `docs/PLAN.md` (Settings → Events and Advanced added to Batch 13b).
+
+Steps
+- No new files. Run `swift test --package-path Packages/CitronKit`. Expect **155 tests** (30 IRCKit + 120 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line). If SwiftUI's `Table` with bindings or the sheet's `TabView` fails to compile, report it in full — don't redesign.
+- `CHANGELOG.md` under [Unreleased] → Added: "Server Properties has tabs like LimeChat: login name, alternative nicknames, leaving (quit) message, a channel table with passwords and a Join column, commands to run on login, invisible mode (Batch 12e)"; "LimeChat import brings these settings too (Batch 12e)"; "Servers with the same name show the nickname in the sidebar (Batch 12e)".
+- Commit `Server Properties tabs and more LimeChat settings` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Sidebar: the two Rizon servers show as "Rizon (dematrix)" and "Rizon (tmariaz)".
+  2. ⌘U on Rizon (tmariaz): three tabs. **General**: alt. nicknames, login name. **Details**: leaving comment. **On Login**: the 8 channels in a table, 6 with Join ticked, 2 unticked; + adds a row, − removes the selected one.
+  3. Untick Join on one channel and Save → it stays in the sidebar but isn't joined next connect.
+  4. Details → Leaving comment "Bye from Citron", Save; Disconnect → others see that quit message (check from LimeChat or the other Rizon).
+  5. On Login → commands `/msg NickServ INFO tmariaz`, Save & Connect → NickServ's INFO reply appears after joining.
+  6. Delete the imported Rizon and import again: Details shows "Leaving..." from LimeChat.

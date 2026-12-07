@@ -25,6 +25,18 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     /// Channels kept in the sidebar but not joined automatically (like
     /// LimeChat's channel list). Join them from the right-click menu.
     var savedChannels: [String] = []
+    /// Channel keys (passwords), keyed by case-folded channel name.
+    var channelKeys: [String: String] = [:]
+    /// Login name (ident). Empty = the nickname in lower case.
+    var username = ""
+    /// Tried in order when the nickname is taken.
+    var alternateNicknames: [String] = []
+    /// Quit message. Empty = Citron's default.
+    var quitMessage = ""
+    /// Typed in the server window after logging in (e.g. "/mode me +x").
+    var loginCommands: [String] = []
+    /// Set invisible mode (+i) after connecting.
+    var invisible = false
 
     init() {}
 
@@ -86,17 +98,20 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     func makeConfig(serverPassword: String?, nicknamePassword: String?) -> IRCServerConfig {
         let nick = nickname.trimmingCharacters(in: .whitespaces)
         let password = nicknamePassword.flatMap { $0.isEmpty ? nil : $0 }
+        let login = username.trimmingCharacters(in: .whitespaces)
         return IRCServerConfig(
             host: host.trimmingCharacters(in: .whitespaces),
             port: port,
             useTLS: useTLS,
             nickname: nick,
-            username: nick.lowercased(),
+            alternateNicknames: alternateNicknames,
+            username: login.isEmpty ? nick.lowercased() : login,
             realname: realname.isEmpty ? nick : realname,
             serverPassword: serverPassword.flatMap { $0.isEmpty ? nil : $0 },
             sasl: useSASL ? password.map { SASLCredentials(account: nick, password: $0) } : nil,
             nickServPassword: password,
             autojoin: joinList,
+            autojoinKeys: channelKeys,
             clientVersion: "Citron \(Self.appVersion)"
         )
     }
@@ -115,6 +130,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     private enum CodingKeys: String, CodingKey {
         case id, name, host, port, useTLS, nickname, realname, channels, useSASL, autoConnect
         case saveLogs, rememberedChannels, savedChannels
+        case channelKeys, username, alternateNicknames, quitMessage, loginCommands, invisible
     }
 
     init(from decoder: Decoder) throws {
@@ -134,6 +150,12 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         saveLogs = try container.decodeIfPresent(Bool.self, forKey: .saveLogs) ?? true
         rememberedChannels = try container.decodeIfPresent([String].self, forKey: .rememberedChannels) ?? []
         savedChannels = try container.decodeIfPresent([String].self, forKey: .savedChannels) ?? []
+        channelKeys = try container.decodeIfPresent([String: String].self, forKey: .channelKeys) ?? [:]
+        username = try container.decodeIfPresent(String.self, forKey: .username) ?? ""
+        alternateNicknames = try container.decodeIfPresent([String].self, forKey: .alternateNicknames) ?? []
+        quitMessage = try container.decodeIfPresent(String.self, forKey: .quitMessage) ?? ""
+        loginCommands = try container.decodeIfPresent([String].self, forKey: .loginCommands) ?? []
+        invisible = try container.decodeIfPresent(Bool.self, forKey: .invisible) ?? false
     }
 }
 

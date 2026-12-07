@@ -19,6 +19,8 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
     public var nickServPassword: String?
     /// Channels joined after registration.
     public var autojoin: [String]
+    /// Channel keys (passwords), keyed by case-folded channel name.
+    public var autojoinKeys: [String: String]
     /// Sent in reply to CTCP VERSION, e.g. "Citron 0.1".
     public var clientVersion: String
 
@@ -34,6 +36,7 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         sasl: SASLCredentials? = nil,
         nickServPassword: String? = nil,
         autojoin: [String] = [],
+        autojoinKeys: [String: String] = [:],
         clientVersion: String = "Citron"
     ) {
         self.host = host
@@ -47,6 +50,7 @@ public struct IRCServerConfig: Sendable, Hashable, Codable {
         self.sasl = sasl
         self.nickServPassword = nickServPassword
         self.autojoin = autojoin
+        self.autojoinKeys = autojoinKeys
         self.clientVersion = clientVersion
     }
 }

@@ -155,6 +155,8 @@ Where we are: Batches 1–8e done (connect, IRCv3, SASL, multi-server, mIRC comm
   - View menu: Make Text Bigger / Smaller (⌘+ / ⌘−), **Mark Scrollback** (⌘L: a line marking where you stopped reading; Clear / Go To Mark), **Mark All as Read** (⇧⌘R), Reload Theme.
   - Edit menu: Paste Dialog (⇧⌘V: preview a multi-line paste before sending, flood-safe), Search in Google (selected text), Logs submenu.
   - Window title like LimeChat: `(nick) @#channel (+modes)`.
+  - Settings → **Events** (LimeChat Preferences → Event): a table of events — logged in, disconnected, highlight, new private message, kicked, invited, channel message, channel notice, private message, private notice — each with **Notify** (Notification Center) and **Sound** (macOS sounds: Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi, Submarine, Tink); bounce the Dock icon on private messages; don't notify while Citron is active; join automatically when invited; rejoin to get op back. Import these choices from LimeChat.
+  - Settings → Advanced: ping (pong) interval.
   - DCC file transfers stay in "Later".
 
 - **14 — App icon and first-run.** Icon options (citrus + chat bubble), user picks one; first-run welcome: pick network(s) or import from LimeChat, choose nickname, choose theme.

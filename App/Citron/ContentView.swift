@@ -20,7 +20,7 @@ struct ContentView: View {
                                 .contextMenu { rowMenu(item: item, server: server) }
                         }
                     } header: {
-                        ServerHeader(server: server)
+                        ServerHeader(server: server, title: headerTitle(for: server))
                             .contextMenu { ServerMenu(server: server, model: model) }
                     }
                 }
@@ -134,13 +134,21 @@ struct ContentView: View {
         }
     }
 
+    /// The server's name, plus the nickname when two servers share a name.
+    private func headerTitle(for server: ServerConnection) -> String {
+        let name = server.settings.displayName
+        let sameName = model.servers.filter { $0.settings.displayName == name }.count
+        let nick = server.settings.nickname
+        return sameName > 1 && !nick.isEmpty ? "\(name) (\(nick))" : name
+    }
+
     @ViewBuilder
     private func rowMenu(item: SidebarItem, server: ServerConnection) -> some View {
         if item.kind == .server {
             ServerMenu(server: server, model: model)
         } else {
             if item.kind == .channel, !item.isJoined {
-                Button("Join") { server.execute("/join \(item.name)", in: nil) }
+                Button("Join") { server.join(channel: item.name) }
                     .disabled(!server.isConnected)
             }
             Button(item.kind == .channel && item.isJoined ? "Leave and Close" : "Close") {
@@ -211,13 +219,14 @@ private struct SidebarItem: Identifiable, Equatable {
 /// Section header: server name with a status dot.
 private struct ServerHeader: View {
     let server: ServerConnection
+    let title: String
 
     var body: some View {
         HStack(spacing: 6) {
             Circle()
                 .fill(color)
                 .frame(width: 7, height: 7)
-            Text(server.settings.displayName)
+            Text(title)
         }
         .help(server.status)
     }

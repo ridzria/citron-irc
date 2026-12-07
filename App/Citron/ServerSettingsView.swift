@@ -1,12 +1,27 @@
+import SessionKit
 import SwiftUI
 
-/// Server → Add Server… / Server Properties… (LimeChat style).
+/// Server → Add Server… / Server Properties… (LimeChat style, with tabs:
+/// General, Details, On Login).
 struct ServerSettingsView: View {
+    /// One row of the On Login channel table.
+    struct ChannelRow: Identifiable, Equatable {
+        let id = UUID()
+        var name: String
+        var key: String
+        /// Joined automatically on connect; otherwise only listed in the sidebar.
+        var autoJoin: Bool
+    }
+
     @State private var draft: ServerSettings
     @State private var serverPassword = ""
     @State private var nicknamePassword = ""
-    /// Saved channels as typed ("#a #b"); parsed when saving.
-    @State private var savedChannelsText: String
+    @State private var channels: [ChannelRow]
+    @State private var selectedChannel: ChannelRow.ID?
+    /// Alternative nicknames as typed ("a b c"); parsed when saving.
+    @State private var alternateNicknamesText: String
+    /// Login commands, one per line; parsed when saving.
+    @State private var loginCommandsText: String
     private let isNew: Bool
     let onSave: (ServerSettings, _ serverPassword: String, _ nicknamePassword: String, _ connectNow: Bool) -> Void
     let onCancel: () -> Void
@@ -16,8 +31,11 @@ struct ServerSettingsView: View {
         onSave: @escaping (ServerSettings, String, String, Bool) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        _draft = State(initialValue: editor.settings)
-        _savedChannelsText = State(initialValue: editor.settings.savedChannels.joined(separator: " "))
+        let settings = editor.settings
+        _draft = State(initialValue: settings)
+        _channels = State(initialValue: Self.rows(from: settings))
+        _alternateNicknamesText = State(initialValue: settings.alternateNicknames.joined(separator: " "))
+        _loginCommandsText = State(initialValue: settings.loginCommands.joined(separator: "\n"))
         isNew = editor.isNew
         self.onSave = onSave
         self.onCancel = onCancel
@@ -25,38 +43,12 @@ struct ServerSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Form {
-                if isNew {
-                    Section {
-                        Picker("Network", selection: presetBinding) {
-                            ForEach(ServerSettings.presets.indices, id: \.self) { index in
-                                Text(ServerSettings.presets[index].name.isEmpty ? "Other…" : ServerSettings.presets[index].name)
-                                    .tag(index)
-                            }
-                        }
-                    }
-                }
-                Section("Server") {
-                    TextField("Name", text: $draft.name, prompt: Text("Shown in the sidebar"))
-                    TextField("Address", text: $draft.host, prompt: Text("irc.example.net"))
-                    TextField("Port", value: $draft.port, format: .number.grouping(.never))
-                    Toggle("Use secure connection (TLS)", isOn: $draft.useTLS)
-                    SecureField("Server password", text: $serverPassword, prompt: Text("Usually empty (bouncers use it)"))
-                }
-                Section("You") {
-                    TextField("Nickname", text: $draft.nickname, prompt: Text("Required"))
-                    TextField("Real name", text: $draft.realname)
-                    SecureField("Nickname password", text: $nicknamePassword, prompt: Text("Your NickServ password, if registered"))
-                    Toggle("Log in with SASL when available", isOn: $draft.useSASL)
-                }
-                Section("On connect") {
-                    TextField("Join channels", text: $draft.channels, prompt: Text("#channel #another"))
-                    TextField("Other channels", text: $savedChannelsText, prompt: Text("Listed in the sidebar, not joined"))
-                    Toggle("Connect when Citron starts", isOn: $draft.autoConnect)
-                    Toggle("Save chat logs", isOn: $draft.saveLogs)
-                }
+            TabView {
+                generalTab.tabItem { Text("General") }
+                detailsTab.tabItem { Text("Details") }
+                onLoginTab.tabItem { Text("On Login") }
             }
-            .formStyle(.grouped)
+            .padding([.horizontal, .top])
 
             HStack {
                 Text("Passwords are stored in your Keychain.")
@@ -73,17 +65,153 @@ struct ServerSettingsView: View {
             }
             .padding()
         }
-        .frame(width: 460)
+        .frame(width: 520, height: 600)
         .onAppear {
             serverPassword = Keychain.password(for: draft.serverPasswordKey) ?? ""
             nicknamePassword = Keychain.password(for: draft.nicknamePasswordKey) ?? ""
         }
     }
 
-    /// The edited settings, with the "Other channels" text parsed.
+    // MARK: - General
+
+    private var generalTab: some View {
+        Form {
+            if isNew {
+                Section {
+                    Picker("Network", selection: presetBinding) {
+                        ForEach(ServerSettings.presets.indices, id: \.self) { index in
+                            Text(ServerSettings.presets[index].name.isEmpty ? "Other…" : ServerSettings.presets[index].name)
+                                .tag(index)
+                        }
+                    }
+                }
+            }
+            Section("Server") {
+                TextField("Name", text: $draft.name, prompt: Text("Shown in the sidebar"))
+                TextField("Address", text: $draft.host, prompt: Text("irc.example.net"))
+                TextField("Port", value: $draft.port, format: .number.grouping(.never))
+                Toggle("Use secure connection (TLS)", isOn: $draft.useTLS)
+                SecureField("Server password", text: $serverPassword, prompt: Text("Usually empty (bouncers use it)"))
+                Toggle("Connect when Citron starts", isOn: $draft.autoConnect)
+            }
+            Section("You") {
+                TextField("Nickname", text: $draft.nickname, prompt: Text("Required"))
+                TextField("Alt. nicknames", text: $alternateNicknamesText, prompt: Text("Tried if your nickname is taken"))
+                TextField("Login name", text: $draft.username, prompt: Text("Optional (ident)"))
+                TextField("Real name", text: $draft.realname)
+                SecureField("Nickname password", text: $nicknamePassword, prompt: Text("Your NickServ password, if registered"))
+                Toggle("Log in with SASL when available", isOn: $draft.useSASL)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    // MARK: - Details
+
+    private var detailsTab: some View {
+        Form {
+            Section {
+                TextField("Leaving comment", text: $draft.quitMessage, prompt: Text("Citron's default"))
+            } footer: {
+                Text("Shown to others when you disconnect.")
+            }
+            Section {
+                Toggle("Save chat logs", isOn: $draft.saveLogs)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    // MARK: - On Login
+
+    private var onLoginTab: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Table($channels, selection: $selectedChannel) {
+                TableColumn("Channel") { $row in
+                    TextField("#channel", text: $row.name).labelsHidden()
+                }
+                TableColumn("Password") { $row in
+                    TextField("", text: $row.key, prompt: Text("none")).labelsHidden()
+                }
+                .width(110)
+                TableColumn("Join") { $row in
+                    Toggle("", isOn: $row.autoJoin).labelsHidden()
+                }
+                .width(40)
+            }
+            .frame(minHeight: 200)
+
+            HStack(spacing: 4) {
+                Button { addChannel() } label: { Image(systemName: "plus") }
+                Button { removeChannel() } label: { Image(systemName: "minus") }
+                    .disabled(selectedChannel == nil)
+                Spacer()
+                Text("Unticked channels stay in the sidebar without joining.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Text("Perform commands on login (one per line):")
+                .padding(.top, 8)
+            TextEditor(text: $loginCommandsText)
+                .font(.body.monospaced())
+                .frame(height: 80)
+                .border(.separator)
+            Toggle("Set invisible (+i) mode on login", isOn: $draft.invisible)
+        }
+        .padding()
+    }
+
+    private func addChannel() {
+        let row = ChannelRow(name: "#", key: "", autoJoin: true)
+        channels.append(row)
+        selectedChannel = row.id
+    }
+
+    private func removeChannel() {
+        channels.removeAll { $0.id == selectedChannel }
+        selectedChannel = nil
+    }
+
+    // MARK: - Converting
+
+    static func rows(from settings: ServerSettings) -> [ChannelRow] {
+        var seen = Set<String>()
+        var rows: [ChannelRow] = []
+        func add(_ name: String, autoJoin: Bool) {
+            guard seen.insert(IRCCase.fold(name)).inserted else { return }
+            rows.append(ChannelRow(name: name, key: settings.channelKeys[IRCCase.fold(name)] ?? "", autoJoin: autoJoin))
+        }
+        settings.channelList.forEach { add($0, autoJoin: true) }
+        settings.savedChannels.forEach { add($0, autoJoin: false) }
+        return rows
+    }
+
+    /// The edited settings, with the channel table, alt. nicknames and login
+    /// commands written back.
     private var result: ServerSettings {
         var settings = draft
-        settings.savedChannels = ServerSettings.parseChannels(savedChannelsText)
+        var joined: [String] = []
+        var saved: [String] = []
+        var keys: [String: String] = [:]
+        var seen = Set<String>()
+        for row in channels {
+            guard let name = ServerSettings.parseChannels(row.name).first, name.count > 1,
+                  seen.insert(IRCCase.fold(name)).inserted else { continue }
+            if row.autoJoin { joined.append(name) } else { saved.append(name) }
+            let key = row.key.trimmingCharacters(in: .whitespaces)
+            if !key.isEmpty { keys[IRCCase.fold(name)] = key }
+        }
+        settings.channels = joined.joined(separator: " ")
+        settings.savedChannels = saved
+        settings.channelKeys = keys
+        settings.alternateNicknames = alternateNicknamesText
+            .split(whereSeparator: { $0 == " " || $0 == "," })
+            .map(String.init)
+        settings.loginCommands = loginCommandsText
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
         return settings
     }
 
