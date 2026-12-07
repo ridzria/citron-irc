@@ -584,7 +584,7 @@ Steps
   3. + and − are the same size.
 
 ### Batch 12g — Settings export/import; ★ on your own nickname; topic bar; plain quit message
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `b0d922c`; CI run [47775929804](https://github.com/ridzria/citron-irc/actions/runs/47775929804) passed both jobs.
 
 Claude has changed (read, don't redesign):
 - **Settings export/import**: new `App/Citron/SettingsBackup.swift` (`SettingsBackup` — `.citronsettings` JSON with servers, appearance, custom themes, log restore count; never passwords — and `SettingsBackupUI` panels/alerts: Add or Replace). `AppModel.swift`: `makeSettingsBackup()`, `applySettingsBackup(_:replace:)`. `Theme.swift`: `AppearanceStore.Saved` is now internal and tolerant of missing keys; `saved`, `apply(_:themes:replace:)`. `CitronCommands.swift`: File menu → Import from LimeChat…, Export Settings…, Import Settings….
