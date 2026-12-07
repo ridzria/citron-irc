@@ -789,7 +789,7 @@ Steps
   6. ⇧⌘M → Mentions lists the mention and the private message; filter works; double-click → main window shows that conversation.
 
 ### Batch 13g — Clickable nicknames and #channels, away status, LimeChat sounds
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `cdaea31`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47807632822) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47807632917) passed.
 
 Also from 13f testing, fixed here (`AppModel.swift`, `SettingsView.swift`): **no notification while Citron was minimised** — "you're looking at it" now also needs the main window to be the key window, visible, not minimised and not covered (`isLookingAtMainWindow`); **invitations always notify** (like kicks); the **sound menus line up** on the right in Settings → Notifications. If `NSApp.keyWindow?.identifier` for the main window doesn't start with "main", report its actual value (don't redesign). Add to `CHANGELOG.md` → Fixed: "Notifications arrive while Citron's window is minimised or hidden (Batch 13g)"; Changed: "Invitations always notify (Batch 13g)". User check: minimise Citron, mention it from LimeChat → notification; invite it while looking at the server window → notification.
 
