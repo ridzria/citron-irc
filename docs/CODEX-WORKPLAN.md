@@ -641,7 +641,7 @@ Steps
 - User checks in Xcode (⌘R): #ubuntu → expand → the bar is just tall enough for the topic (no empty space); a very long topic scrolls; the window still resizes freely.
 
 ### Batch 13a — Connection options, quit confirmation, text size, Mark All as Read
-**Status:** To do.
+**Status:** Done 2026-12-07. Commit `3e9d0c9`; CI run [47788908503](https://github.com/ridzria/citron-irc/actions/runs/47788908503) passed both jobs.
 
 Claude has written all Swift code (read, don't redesign):
 - **SessionKit**: `IRCServerConfig.Proxy` (`system` / `none` / `socks5`), `allowInvalidCertificates`, `fallbackEncoding`; `IRCConnection.connect(…proxy:allowInvalidCertificates:fallbackEncoding:)` and `static func parameters(…)` (TLS verify block for self-signed certs; `preferNoProxies`; SOCKS 5 through `ProxyConfiguration` + `NWParameters.PrivacyContext`); `IRCLineBuffer(fallbackEncoding:)`; `IRCSession` passes them through; `NetworkState.markAllAsRead()`; `LimeChatServer.fallbackEncoding`. New test file `Tests/SessionKitTests/EncodingTests.swift` (3 tests); 1 new test in `NetworkStateTests.swift`; `LimeChatImportTests` updated.
