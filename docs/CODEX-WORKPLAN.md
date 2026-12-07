@@ -497,7 +497,7 @@ Steps
   4. Quit and reopen: the remaining grey channel is still listed.
 
 ### Batch 12b3 — LimeChat import assistant (servers, security, passwords, review)
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `7df86e1`; CI run [47763121945](https://github.com/ridzria/citron-irc/actions/runs/47763121945) passed both jobs.
 
 The one-page import sheet becomes a four-step assistant. Claude has changed (read, don't redesign):
 - `SessionKit/LimeChatImport.swift`: `LimeChatServer.clientID`; `keychainServices`, `keychainAccounts(clientID:)` (LimeChat names its Keychain entries `<clientID>_nickservPassword`), `secureNetworks` and `secureUpgrade(host:useTLS:)` (port 6697 TLS for Libera, Rizon, OFTC, …). Tests: 2 new in `LimeChatImportTests.swift`, one updated.
