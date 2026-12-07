@@ -751,3 +751,17 @@ Steps
   3. Member list → right-click someone → Ignore → added (then remove it in ⌘U → Ignores).
   4. Channel → Delete Channel… → asks "Delete #…?" → Cancel keeps it; Delete removes it.
   5. `/ctcp #citron VERSION` → server window says "You sent CTCP VERSION to #citron." (once).
+
+### Batch 13e2 — Fixes from 13e testing
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- `SettingsView.swift`: Notifications → Highlight words — the text box was invisible (only its label showed); now a visible rounded field "Type a word or phrase to add".
+- `MemberListView.swift` (`MemberAction.unignore`, `isIgnored` passed to the menu), `ContentView.swift` (passes `server.isIgnored`), `ServerConnection.swift` (`isIgnored(_:)`), `AppModel.swift` (runs `/unignore`): the member right-click menu shows **Unignore** for someone already ignored.
+- `site/help/troubleshooting.html`: "Colours don't show, but the colour numbers do" (some networks strip colours from topics).
+
+Steps
+- No new files. Run `swift test` (expect **173**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Settings → Notifications: the highlight word box is visible (Batch 13e2)"; Added: "Member menu shows Unignore for ignored people (Batch 13e2)".
+- Commit `Fix highlight word field; Unignore in member menu` and push `main`. Confirm CI and Pages pass.
+- User checks in Xcode (⌘R): Settings → Notifications → type `citron` → Add → listed. Right-click an ignored member → "Unignore" → messages show again.

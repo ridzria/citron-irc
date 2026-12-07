@@ -70,6 +70,9 @@
 /cs set #yourchannel keeptopic on</code></pre>
 <p>Check the network’s ChanServ help (<code>/cs help</code>) for the exact commands.</p>
 
+<h2 id="no-colours">Colours don’t show, but the colour numbers do</h2>
+<p>If a topic or message shows numbers like <code>04my</code> where a colour should be, the network or channel removed the colour codes and left the numbers. Some networks strip colours from topics, and channels with mode <strong>+c</strong> strip them from messages. Citron sends the colours correctly; they just don’t survive on that network or channel.</p>
+
 <h2 id="quit-empty">My quit message doesn’t show</h2>
 <p>Some networks hide quit messages from people who quit soon after connecting. This is an anti-spam measure on the network’s side. Stay connected a few minutes and your <strong>Leaving comment</strong> (in <strong>Server Properties → Details</strong>) will show as normal.</p>
 

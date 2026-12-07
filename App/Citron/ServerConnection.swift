@@ -153,6 +153,12 @@ final class ServerConnection: Identifiable {
         state.highlightWords = words
     }
 
+    /// True if this nickname is on the ignore list (as a plain nick mask).
+    func isIgnored(_ nick: String) -> Bool {
+        let mask = IRCCase.fold(IgnoreMask.normalize(nick))
+        return settings.ignores.contains { IRCCase.fold($0) == mask }
+    }
+
     /// `/ignore mask` (nil: show the list).
     private func ignore(_ mask: String?, noteIn bufferID: String?) {
         guard let mask else {

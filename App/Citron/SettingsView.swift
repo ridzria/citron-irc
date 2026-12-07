@@ -58,7 +58,10 @@ private struct NotificationSettingsView: View {
                     }
                 }
                 HStack {
-                    TextField("Word or phrase", text: $newWord)
+                    TextField("Word or phrase", text: $newWord, prompt: Text("Type a word or phrase to add"))
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: .infinity)
                         .onSubmit(add)
                     Button("Add", action: add)
                         .disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)

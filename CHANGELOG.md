@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Member menu shows Unignore for ignored people (Batch 13e2)
 - Highlight words (Settings → Notifications): highlighted and notified like your nickname (Batch 13e)
 - Ignore list: /ignore, /unignore, right-click → Ignore, Server Properties → Ignores; imported from LimeChat (Batch 13e)
 - Formatting buttons (B, I, U, colour) beside the message box; they format the selection or what you type next (Batch 13d)
@@ -59,6 +60,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Fixed
+- Settings → Notifications: the highlight word box is visible (Batch 13e2)
 - The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)
 - Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)
 - The ★ sits inside the nickname brackets: <nick ★> (Batch 12h)

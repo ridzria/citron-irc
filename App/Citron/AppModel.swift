@@ -517,6 +517,7 @@ final class AppModel {
         case .ban: run("/ban \(nick)")
         case .kickban: run("/kickban \(nick)")
         case .ignore: run("/ignore \(nick)")
+        case .unignore: run("/unignore \(nick)")
         }
     }
 

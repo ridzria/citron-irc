@@ -69,7 +69,8 @@ struct ContentView: View {
                         canModerate: ownPrefix.contains { "~&@%".contains($0) },
                         ownNickname: server.state.nickname,
                         style: AppearanceStore.shared.style,
-                        onAction: { action, nick in model.memberAction(action, nick: nick, in: ref) }
+                        onAction: { action, nick in model.memberAction(action, nick: nick, in: ref) },
+                        isIgnored: { nick in server.isIgnored(nick) }
                     )
                     .equatable()
                     .inspectorColumnWidth(min: 140, ideal: 180, max: 280)

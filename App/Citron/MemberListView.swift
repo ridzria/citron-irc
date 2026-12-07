@@ -7,7 +7,7 @@ enum MemberAction: Int, CaseIterable {
     case query, whois, copy, insert
     case ctcpVersion, ctcpPing, ctcpTime
     case op, deop, voice, devoice, kick, ban, kickban
-    case ignore
+    case ignore, unignore
 
     var title: String {
         switch self {
@@ -26,6 +26,7 @@ enum MemberAction: Int, CaseIterable {
         case .ban: "Ban"
         case .kickban: "Kick + Ban"
         case .ignore: "Ignore"
+        case .unignore: "Unignore"
         }
     }
 
@@ -53,6 +54,7 @@ struct MemberListView: View, Equatable {
     /// Theme colours, so nicknames match the messages.
     let style: RenderStyle
     let onAction: (MemberAction, String) -> Void
+    var isIgnored: ((String) -> Bool)? = nil
 
     nonisolated static func == (lhs: MemberListView, rhs: MemberListView) -> Bool {
         MainActor.assumeIsolated {
@@ -80,7 +82,8 @@ struct MemberListView: View, Equatable {
                 canModerate: canModerate,
                 ownNickname: ownNickname,
                 style: style,
-                onAction: onAction
+                onAction: onAction,
+                isIgnored: isIgnored
             )
         }
         .background(style.background.map { Color(nsColor: $0) } ?? .clear)
@@ -95,6 +98,7 @@ private struct MemberTableView: NSViewRepresentable {
     let ownNickname: String
     let style: RenderStyle
     let onAction: (MemberAction, String) -> Void
+    var isIgnored: ((String) -> Bool)? = nil
 
     func makeNSView(context: Context) -> NSScrollView {
         let table = NSTableView()
@@ -123,6 +127,7 @@ private struct MemberTableView: NSViewRepresentable {
 
         context.coordinator.table = table
         context.coordinator.onAction = onAction
+        context.coordinator.isIgnored = isIgnored
         context.coordinator.canModerate = canModerate
         context.coordinator.apply(members, version: version, key: bufferKey, style: style, ownNickname: ownNickname)
         return scrollView
@@ -130,6 +135,7 @@ private struct MemberTableView: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.onAction = onAction
+        context.coordinator.isIgnored = isIgnored
         context.coordinator.canModerate = canModerate
         context.coordinator.apply(members, version: version, key: bufferKey, style: style, ownNickname: ownNickname)
     }
@@ -142,6 +148,8 @@ private struct MemberTableView: NSViewRepresentable {
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
         weak var table: NSTableView?
         var onAction: ((MemberAction, String) -> Void)?
+        /// Asked when the menu opens, to offer Ignore or Unignore.
+        var isIgnored: ((String) -> Bool)?
         var canModerate = false
         private var menuNick: String?
         private var members: [ChatMember] = []
@@ -228,7 +236,7 @@ private struct MemberTableView: NSViewRepresentable {
             }
             ctcp.submenu = ctcpMenu
             menu.addItem(ctcp)
-            menu.addItem(item(for: .ignore))
+            menu.addItem(item(for: isIgnored?(nick) == true ? .unignore : .ignore))
             menu.addItem(.separator())
             for action in [MemberAction.op, .deop, .voice, .devoice] {
                 menu.addItem(item(for: action))
