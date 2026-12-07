@@ -57,6 +57,18 @@
 <h2 id="modes">Channel modes</h2>
 <p><strong>Channel → Mode…</strong> (<kbd>⌘O</kbd>) shows the channel’s modes as checkboxes: <strong>+s</strong> secret, <strong>+p</strong> private, <strong>+n</strong> no outside messages, <strong>+t</strong> topic set only by operators, <strong>+i</strong> invite only, <strong>+m</strong> moderated, a <strong>+k</strong> password and a <strong>+l</strong> member limit. Citron sends only what you changed, in one message. You need to be a channel operator (<code>@</code>).</p>
 
+<h2 id="properties">Adding, editing and deleting channels</h2>
+<ul>
+  <li><strong>Channel → Add Channel…</strong> adds a channel to the selected server: its name, a password if it needs one, and <strong>Join on connect</strong>. With Join on connect on, Citron joins it straight away; off, it stays in the sidebar for later.</li>
+  <li><strong>Channel → Channel Properties…</strong> (<kbd>⌘I</kbd>) edits the same things for the selected channel.</li>
+  <li><strong>When creating the channel</strong>: the <strong>Modes</strong> (for example <code>+nt</code>) and <strong>Initial topic</strong> are set automatically when you’re the first one in — that is, the channel is new and you’re its operator. Registered channels keep their own settings with ChanServ.</li>
+  <li><strong>Channel → Delete Channel</strong> leaves the channel and removes it from the server’s list.</li>
+</ul>
+
+<h2 id="paste">Pasting several lines</h2>
+<p>When you paste text with more than one line (<kbd>⌘V</kbd>), Citron shows it first so you can check or edit it. <strong>Send</strong> sends one line every half second, so the server doesn’t treat it as flooding. Blank lines are skipped, and lines starting with <code>/</code> are sent as text, not run as commands. <strong>Edit → Paste Dialog…</strong> (<kbd>⇧⌘V</kbd>) opens it for any clipboard text.</p>
+<p>To look something up, select text in the messages, right-click and choose <strong>Search With Google</strong> (a standard macOS option).</p>
+
 <h2 id="mark">Mark where you stopped reading</h2>
 <p><strong>View → Mark Scrollback</strong> (<kbd>⌘L</kbd>) draws a line after the newest message. When you come back to a busy channel, <strong>Go To Mark</strong> (<kbd>⌥⌘L</kbd>) scrolls to it; <strong>Clear Mark</strong> (<kbd>⇧⌘L</kbd>) removes it.</p>
 

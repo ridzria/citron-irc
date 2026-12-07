@@ -34,6 +34,8 @@ struct ChatInputField: NSViewRepresentable {
     /// Theme text colour and font (nil = system).
     var textColor: NSColor? = nil
     var font: NSFont? = nil
+    /// ⌘V with several lines on the clipboard: show them first (paste dialog).
+    var onMultilinePaste: ((String) -> Void)? = nil
 
     /// mIRC formatting shortcuts (Ctrl + key → control code).
     nonisolated static let formattingKeys: [String: String] = [
@@ -73,9 +75,22 @@ struct ChatInputField: NSViewRepresentable {
             }
         }
         // Ctrl+B/K/U/I/R/O while typing here insert formatting codes.
-        context.coordinator.keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak field] event in
+        context.coordinator.keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak field, weak coordinator = context.coordinator] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
             let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
+            if flags == .command, key == "v",
+               let text = NSPasteboard.general.string(forType: .string),
+               text.contains(where: \.isNewline) {
+                let handled = MainActor.assumeIsolated { () -> Bool in
+                    guard let field, let coordinator,
+                          let handler = coordinator.parent.onMultilinePaste,
+                          let editor = field.currentEditor() as? NSTextView,
+                          field.window?.firstResponder === editor else { return false }
+                    handler(text)
+                    return true
+                }
+                if handled { return nil }
+            }
             guard flags == .control, let code = ChatInputField.formattingKeys[key] else { return event }
             let inserted = MainActor.assumeIsolated { () -> Bool in
                 guard let field,

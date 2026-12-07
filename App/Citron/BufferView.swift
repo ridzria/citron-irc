@@ -64,7 +64,8 @@ struct BufferView: View {
                     onEdit: { model.inputChanged() },
                     onSpecialKey: handleSpecialKey,
                     textColor: appearance.style.background == nil ? nil : appearance.style.text,
-                    font: appearance.style.background == nil ? nil : appearance.style.font
+                    font: appearance.style.background == nil ? nil : appearance.style.font,
+                    onMultilinePaste: buffer.kind == .server ? nil : { text in model.pasteText = text }
                 )
             }
             .padding(.horizontal, 14)

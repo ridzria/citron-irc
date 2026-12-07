@@ -122,6 +122,33 @@ final class ServerConnection: Identifiable {
         send([message], noteIn: bufferID)
     }
 
+    /// Channel Properties → "When creating the channel": if we're the only
+    /// one in the channel and an operator, it was just created — set its
+    /// modes and topic.
+    private func applyChannelSetup(_ channel: String, using session: IRCSession) {
+        let folded = IRCCase.fold(channel)
+        guard let setup = settings.channelSetup[folded], !setup.isEmpty,
+              let buffer = state.buffer(id: folded), buffer.members.count == 1,
+              buffer.members[IRCCase.fold(state.nickname)]?.prefix.contains("@") == true else { return }
+        var messages: [IRCMessage] = []
+        let modes = setup.modes.split(separator: " ").map(String.init)
+        if !modes.isEmpty {
+            messages.append(IRCMessage(command: "MODE", params: [channel] + modes))
+        }
+        let topic = setup.topic.trimmingCharacters(in: .whitespaces)
+        if !topic.isEmpty {
+            messages.append(IRCMessage(command: "TOPIC", params: [channel, topic]))
+        }
+        Task {
+            for message in messages { await session.send(message) }
+        }
+    }
+
+    /// Lists a channel in the sidebar without joining it.
+    func listChannel(_ name: String) {
+        state.addChannel(name)
+    }
+
     func markAllAsRead() {
         state.markAllAsRead()
     }
@@ -420,6 +447,9 @@ final class ServerConnection: Identifiable {
                 onFocusRequest?(IRCCase.fold(channel), true)
                 // Ask for the channel's modes (for the title bar and Mode…).
                 Task { await session.send(IRCMessage(command: "MODE", params: [channel])) }
+            }
+            if message.command == "366", message.params.count >= 2 { // end of NAMES
+                applyChannelSetup(message.params[1], using: session)
             }
         default:
             break

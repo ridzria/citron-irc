@@ -32,6 +32,7 @@
 		F1A2B3C4D5E67890F1A2B3C4 /* SettingsBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1B2C3D4E56789F0A1B2C4 /* SettingsBackup.swift */; };
 		F2A3B4C5D6E78901F2A3B4C5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A4B5C6D7E89012F3A4B5C6 /* AppDelegate.swift */; };
 		F4A5B6C7D8E90123F4A5B6C7 /* ChannelModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A6B7C8D9E01234F5A6B7C8 /* ChannelModeView.swift */; };
+		F6A7B8C9D0E12345F6A7B8C9 /* ChannelPropertiesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A8B9C0D1E23456F7A8B9C0 /* ChannelPropertiesView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -60,6 +61,7 @@
 		F0A1B2C3D4E56789F0A1B2C4 /* SettingsBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBackup.swift; sourceTree = "<group>"; };
 		F3A4B5C6D7E89012F3A4B5C6 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		F5A6B7C8D9E01234F5A6B7C8 /* ChannelModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelModeView.swift; sourceTree = "<group>"; };
+		F7A8B9C0D1E23456F7A8B9C0 /* ChannelPropertiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelPropertiesView.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -117,6 +119,7 @@
 				13B0B3E25B8984106FA39452 /* CitronApp.swift */,
 				F3A4B5C6D7E89012F3A4B5C6 /* AppDelegate.swift */,
 				F5A6B7C8D9E01234F5A6B7C8 /* ChannelModeView.swift */,
+				F7A8B9C0D1E23456F7A8B9C0 /* ChannelPropertiesView.swift */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
 				B1C2D3E4F5A60718293A4B5C /* AppModel.swift */,
 				B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */,
@@ -235,6 +238,7 @@
 				F1A2B3C4D5E67890F1A2B3C4 /* SettingsBackup.swift in Sources */,
 				F2A3B4C5D6E78901F2A3B4C5 /* AppDelegate.swift in Sources */,
 				F4A5B6C7D8E90123F4A5B6C7 /* ChannelModeView.swift in Sources */,
+				F6A7B8C9D0E12345F6A7B8C9 /* ChannelPropertiesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

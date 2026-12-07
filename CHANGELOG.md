@@ -7,6 +7,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Channel → Add Channel…, Delete Channel and Channel Properties… (⌘I): password, join on connect, and modes/topic set when you create a channel (Batch 13c)
+- Pasting several lines shows them first and sends one line every half second; Edit → Paste Dialog… (⇧⌘V) (Batch 13c)
 - Quitting asks first while you're connected (Settings → General), and disconnects every server so your leaving comment is sent (Batch 13a)
 - View → Make Text Bigger / Smaller / Actual Size (⌘+ / ⌘− / ⌘0) and Mark All as Read (⇧⌘R) (Batch 13a)
 - Server Properties → Details: fallback encoding for non-UTF-8 messages, proxy (macOS settings, none or SOCKS 5), accept invalid certificates for private servers (Batch 13a)
@@ -70,6 +72,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Channels in the sidebar use a radio-waves icon instead of "#" (Batch 5b)
 - Error messages are in plain English instead of network error codes (Batch 3)
 
+### Fixed
 - Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)
 - Member list nickname colours now match the messages (Batch 9b)
 - Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)

@@ -47,6 +47,9 @@ struct CitronCommands: Commands {
                 .keyboardShortcut("g", modifiers: .command)
             Button("Find Previous") { model.find(.previousMatch) }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
+            Button("Paste Dialog…") { model.showPasteDialog() }
+                .keyboardShortcut("v", modifiers: [.command, .shift])
+                .disabled(!model.canSend || model.selectedBuffer?.kind == .server)
             Divider()
             Button("Search All Logs…") { model.logSearchRequested = true }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
@@ -93,6 +96,14 @@ struct CitronCommands: Commands {
             Button("Mode…") { model.isShowingModeEditor = true }
                 .keyboardShortcut("o", modifiers: .command)
                 .disabled(!model.isInChannel)
+            Divider()
+            Button("Add Channel…") { model.addChannel() }
+                .disabled(model.selectedServer == nil)
+            Button("Delete Channel") { model.deleteSelectedChannel() }
+                .disabled(model.selectedBuffer?.kind != .channel)
+            Button("Channel Properties…") { model.editSelectedChannel() }
+                .keyboardShortcut("i", modifiers: .command)
+                .disabled(model.selectedBuffer?.kind != .channel)
             Divider()
             Button("Clear Window") { model.clearSelectedBuffer() }
                 .keyboardShortcut("k", modifiers: [.command, .shift])

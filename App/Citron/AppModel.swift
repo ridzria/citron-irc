@@ -25,6 +25,17 @@ final class AppModel {
         var id: String { rawValue }
     }
 
+    /// Channel → Add Channel… / Channel Properties….
+    struct ChannelEditor: Identifiable {
+        let id = UUID()
+        let serverID: UUID
+        let isNew: Bool
+        var name: String
+        var key: String
+        var autoJoin: Bool
+        var setup: ChannelSetup
+    }
+
     /// The server properties sheet: adding a new server or editing one.
     struct Editor: Identifiable {
         var settings: ServerSettings
@@ -52,6 +63,10 @@ final class AppModel {
     private(set) var markJumpID = 0
     /// Channel → Mode… sheet.
     var isShowingModeEditor = false
+    /// Channel → Add Channel… / Channel Properties… sheet.
+    var channelEditor: ChannelEditor?
+    /// The paste dialog (multi-line paste, or Edit → Paste Dialog…): the text to send.
+    var pasteText: String?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
     private(set) var findCommand: FindCommand?
 
@@ -243,6 +258,88 @@ final class AppModel {
     func goToMark() {
         guard hasMark else { return }
         markJumpID += 1
+    }
+
+    // MARK: - Channels (Add / Properties / Delete)
+
+    func addChannel() {
+        guard let server = selectedServer else { return }
+        channelEditor = ChannelEditor(
+            serverID: server.id, isNew: true, name: "#", key: "", autoJoin: true,
+            setup: ChannelSetup(modes: "+nt", topic: "")
+        )
+    }
+
+    func editSelectedChannel() {
+        guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind == .channel else { return }
+        let settings = server.settings
+        let folded = IRCCase.fold(buffer.name)
+        let autoJoin = settings.joinList.contains { IRCCase.fold($0) == folded }
+        channelEditor = ChannelEditor(
+            serverID: server.id, isNew: false, name: buffer.name,
+            key: settings.channelKeys[folded] ?? "", autoJoin: autoJoin,
+            setup: settings.channelSetup[folded] ?? ChannelSetup()
+        )
+    }
+
+    /// Saves Channel Properties. A new channel is joined straight away when
+    /// "Join on connect" is on and the server is connected; otherwise it's listed.
+    func saveChannel(_ editor: ChannelEditor) {
+        channelEditor = nil
+        guard let server = servers.first(where: { $0.id == editor.serverID }),
+              let name = ServerSettings.parseChannels(editor.name).first, name.count > 1 else { return }
+        var settings = server.settings
+        settings.setChannel(name, key: editor.key, autoJoin: editor.autoJoin, setup: editor.setup)
+        server.update(settings, connectNow: false)
+        if editor.isNew {
+            if editor.autoJoin, server.isConnected {
+                server.join(channel: name)
+            } else {
+                server.listChannel(name)
+            }
+            selection = BufferRef(serverID: server.id, bufferID: IRCCase.fold(name))
+        }
+    }
+
+    /// Channel → Delete Channel: leaves it and removes it from the server's list.
+    func deleteSelectedChannel() {
+        guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind == .channel else { return }
+        var settings = server.settings
+        settings.removeChannel(buffer.name)
+        server.update(settings, connectNow: false)
+        server.close(bufferID: buffer.id)
+    }
+
+    // MARK: - Paste dialog
+
+    /// Edit → Paste Dialog…: the clipboard text, to check before sending.
+    func showPasteDialog() {
+        guard canSend, selectedBuffer?.kind != .server else { return }
+        pasteText = NSPasteboard.general.string(forType: .string) ?? ""
+    }
+
+    /// Sends pasted text one line at a time (0.5 s apart, so the server
+    /// doesn't disconnect you for flooding). Lines are sent as messages, even
+    /// ones starting with "/".
+    func sendPasted(_ text: String) {
+        pasteText = nil
+        guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind != .server else { return }
+        let lines = Self.pasteLines(text)
+        let target = buffer.name
+        let bufferID = buffer.id
+        Task { @MainActor in
+            for (index, line) in lines.enumerated() {
+                if index > 0 { try? await Task.sleep(for: .milliseconds(500)) }
+                server.sendRaw(IRCMessage(command: "PRIVMSG", params: [target, line]), noteIn: bufferID)
+            }
+        }
+    }
+
+    /// The lines a paste sends: blank lines dropped, trailing spaces trimmed.
+    static func pasteLines(_ text: String) -> [String] {
+        text.split(whereSeparator: \.isNewline)
+            .map { String($0).replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression) }
+            .filter { !$0.isEmpty }
     }
 
     /// Channel → Mode…: sends the changes as one MODE message.

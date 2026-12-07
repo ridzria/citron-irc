@@ -46,6 +46,9 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     var allowInvalidCertificates = false
     /// `String.Encoding` raw value for lines that aren't UTF-8.
     var fallbackEncoding = String.Encoding.isoLatin1.rawValue
+    /// Channel Properties: modes and topic set when you create a channel
+    /// (you're its only member), keyed by case-folded channel name.
+    var channelSetup: [String: ChannelSetup] = [:]
 
     init() {}
 
@@ -159,6 +162,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         case saveLogs, rememberedChannels, savedChannels
         case channelKeys, username, alternateNicknames, quitMessage, loginCommands, invisible
         case proxyMode, proxyHost, proxyPort, proxyUsername, allowInvalidCertificates, fallbackEncoding
+        case channelSetup
     }
 
     init(from decoder: Decoder) throws {
@@ -190,6 +194,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         proxyUsername = try container.decodeIfPresent(String.self, forKey: .proxyUsername) ?? ""
         allowInvalidCertificates = try container.decodeIfPresent(Bool.self, forKey: .allowInvalidCertificates) ?? false
         fallbackEncoding = try container.decodeIfPresent(UInt.self, forKey: .fallbackEncoding) ?? String.Encoding.isoLatin1.rawValue
+        channelSetup = try container.decodeIfPresent([String: ChannelSetup].self, forKey: .channelSetup) ?? [:]
     }
 }
 
@@ -242,5 +247,42 @@ enum FallbackEncodings {
 
     private static func cf(_ encoding: CFStringEncodings) -> UInt {
         UInt(CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(encoding.rawValue)))
+    }
+}
+
+/// Channel Properties → "When creating the channel".
+struct ChannelSetup: Codable, Equatable {
+    /// e.g. "+nt" or "+snt"; empty = leave the server's defaults.
+    var modes = ""
+    var topic = ""
+
+    var isEmpty: Bool {
+        modes.trimmingCharacters(in: .whitespaces).isEmpty && topic.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+}
+
+extension ServerSettings {
+    /// Adds or updates one channel (Channel Properties / Add Channel…).
+    mutating func setChannel(_ name: String, key: String, autoJoin: Bool, setup: ChannelSetup) {
+        let folded = IRCCase.fold(name)
+        removeChannel(name)
+        if autoJoin {
+            channels = (channelList + [name]).joined(separator: " ")
+        } else {
+            savedChannels.append(name)
+        }
+        let trimmedKey = key.trimmingCharacters(in: .whitespaces)
+        if !trimmedKey.isEmpty { channelKeys[folded] = trimmedKey }
+        if !setup.isEmpty { channelSetup[folded] = setup }
+    }
+
+    /// Forgets a channel everywhere (Channel → Delete Channel).
+    mutating func removeChannel(_ name: String) {
+        let folded = IRCCase.fold(name)
+        channels = channelList.filter { IRCCase.fold($0) != folded }.joined(separator: " ")
+        savedChannels.removeAll { IRCCase.fold($0) == folded }
+        rememberedChannels.removeAll { IRCCase.fold($0) == folded }
+        channelKeys[folded] = nil
+        channelSetup[folded] = nil
     }
 }

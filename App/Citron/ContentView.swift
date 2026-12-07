@@ -122,6 +122,23 @@ struct ContentView: View {
                 }
             }
         }
+        .sheet(item: $model.channelEditor) { editor in
+            ChannelPropertiesView(editor: editor) { edited in
+                model.saveChannel(edited)
+            } onCancel: {
+                model.channelEditor = nil
+            }
+        }
+        .sheet(isPresented: Binding(
+            get: { model.pasteText != nil },
+            set: { if !$0 { model.pasteText = nil } }
+        )) {
+            PasteDialogView(text: model.pasteText ?? "", target: model.selectedBuffer?.name ?? "") { text in
+                model.sendPasted(text)
+            } onCancel: {
+                model.pasteText = nil
+            }
+        }
         .sheet(item: $model.prompt) { prompt in
             PromptView(prompt: prompt, model: model)
         }

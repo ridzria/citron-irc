@@ -681,3 +681,27 @@ Steps
   3. ⌘O in a channel where you're @ → tick +m and +l 10 → OK → server window/channel shows "sets mode +ml 10"; title shows +lmnst; ⌘O again → untick both → OK → back.
   4. ⇧⌘J opens the Channel List.
   5. Open the website link from Codex's report in your browser.
+
+### Batch 13c — Channel Properties, Add/Delete Channel, paste dialog
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- New `App/Citron/ChannelPropertiesView.swift` (`ChannelPropertiesView` — Add Channel… / Channel Properties… ⌘I: name, password, Join on connect, "When creating the channel" modes and topic; `PasteDialogView` — multi-line paste / Edit → Paste Dialog… ⇧⌘V, one line every 0.5 s).
+- `ServerSettings.swift`: `channelSetup`, `ChannelSetup`, `setChannel(_:key:autoJoin:setup:)`, `removeChannel(_:)`.
+- `AppModel.swift`: `ChannelEditor`, `channelEditor`, `addChannel()`, `editSelectedChannel()`, `saveChannel(_:)`, `deleteSelectedChannel()`, `pasteText`, `showPasteDialog()`, `sendPasted(_:)`, `pasteLines(_:)`.
+- `ServerConnection.swift`: `listChannel(_:)`; on end of NAMES (366) applies the channel setup when you're the only member and @.
+- `ChatInputField.swift`: ⌘V with several lines → `onMultilinePaste`. `BufferView.swift` wires it (not in the server window). `ContentView.swift`: the two sheets. `CitronCommands.swift`: Edit → Paste Dialog… ⇧⌘V; Channel → Add Channel…, Delete Channel, Channel Properties… ⌘I.
+- `site/help/` (channels, shortcuts, coming-soon) updated.
+
+Steps
+- Add `ChannelPropertiesView.swift` to the `Citron` target.
+- Run `swift test` (expect **163**, no package changes). Build **Debug and Release**. No new warnings.
+- Optional tidy: if newer major versions of `actions/configure-pages`, `actions/upload-pages-artifact` or `actions/deploy-pages` exist that run on Node 24, update `.github/workflows/pages.yml`; otherwise leave it.
+- `CHANGELOG.md` under [Unreleased] → Added: "Channel → Add Channel…, Delete Channel and Channel Properties… (⌘I): password, join on connect, and modes/topic set when you create a channel (Batch 13c)"; "Pasting several lines shows them first and sends one line every half second; Edit → Paste Dialog… (⇧⌘V) (Batch 13c)".
+- Commit `Channel properties, add/delete channel, paste dialog` and push `main`. Confirm CI and Pages pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. Libera → Channel → Add Channel… → `#citron-test4`, Modes `+nt`, Initial topic `Testing Citron` → Add & Join → joins; the channel gets +nt and the topic (you're the first one in).
+  2. ⌘I on it → untick Join on connect → Save; ⌘U → On Login shows it unticked.
+  3. Channel → Delete Channel → it leaves and disappears; not in ⌘U → On Login.
+  4. Copy three lines of text, click the message box in #citron, ⌘V → the paste dialog shows "3 lines" → Send → three messages, half a second apart.
+  5. ⇧⌘V → dialog with the clipboard; Cancel.
