@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Menu bar, laid out like LimeChat's Server and Channel menus.
@@ -8,6 +9,19 @@ struct CitronCommands: Commands {
     var body: some Commands {
         // One main window; ⌘N is Nickname… as in LimeChat.
         CommandGroup(replacing: .newItem) {}
+
+        CommandGroup(replacing: .help) {
+            Button("Citron Help") { model.showHelp() }
+                .keyboardShortcut("?", modifiers: .command)
+            Button("Keyboard Shortcuts") { model.showHelp("shortcuts.html") }
+            Button("Coming from LimeChat") { model.showHelp("limechat.html") }
+            Divider()
+            Button("What's New") { model.showWhatsNew() }
+            Button("Report a Bug…") { model.reportBug() }
+            Divider()
+            Button("Citron Website") { NSWorkspace.shared.open(AppModel.websiteURL) }
+            Button("Join #citron on Libera.Chat") { model.joinSupportChannel() }
+        }
 
         CommandGroup(replacing: .importExport) {
             Button("Import from LimeChat…") { model.isShowingLimeChatImport = true }

@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)
 - When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)
 - Welcome window on first launch: import from LimeChat or set up a network, nickname and theme in one step (Batch 14)
 - A bar tells you when macOS is blocking Citron's notifications, with a button to System Settings (Batch 14)

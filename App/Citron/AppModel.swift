@@ -73,6 +73,9 @@ final class AppModel {
     var mentionsRequested = false
     /// First launch with no servers: the welcome sheet.
     var isShowingWelcome = false
+    /// Help window: the page to show, and a flag to open it (ContentView opens it).
+    var helpPage: String?
+    var helpRequested = false
     /// macOS is blocking Citron's notifications (bar above the messages).
     private(set) var showNotificationsBlockedBar = false
     @ObservationIgnored private var notificationsBarDismissed = false
@@ -212,6 +215,69 @@ final class AppModel {
         servers.contains {
             $0.settings.host.lowercased() == host.lowercased()
                 && IRCCase.fold($0.settings.nickname) == IRCCase.fold(nickname)
+        }
+    }
+
+    // MARK: - Help menu
+
+    static let websiteURL = URL(string: "https://ridzria.github.io/citron-irc/")!
+    static let repositoryURL = URL(string: "https://github.com/ridzria/citron-irc")!
+
+    /// Help → Citron Help / Keyboard Shortcuts: opens the help window on a page.
+    func showHelp(_ page: String = "index.html") {
+        helpPage = page
+        helpRequested = true
+    }
+
+    /// Help → What's New: the changelog on GitHub.
+    func showWhatsNew() {
+        NSWorkspace.shared.open(Self.repositoryURL.appending(path: "blob/main/CHANGELOG.md"))
+    }
+
+    /// Help → Report a Bug…: a new GitHub issue with the versions filled in
+    /// (nothing else from this Mac is included).
+    func reportBug() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        let body = [
+            "**Citron:** \(version) (\(build))",
+            "**macOS:** \(system.majorVersion).\(system.minorVersion).\(system.patchVersion)",
+            "",
+            "**What happened?**",
+            "",
+            "",
+            "**What did you expect?**",
+            "",
+            "",
+            "**Steps to reproduce**",
+            "1. ",
+        ].joined(separator: "\n")
+        var components = URLComponents(url: Self.repositoryURL.appending(path: "issues/new"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "body", value: body)]
+        if let url = components?.url {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    /// Help → Join #citron on Libera.Chat: joins on your Libera server, or
+    /// offers to add Libera with #citron if you don't have it.
+    func joinSupportChannel() {
+        if let libera = servers.first(where: { $0.settings.host.lowercased().hasSuffix("libera.chat") }) {
+            selection = BufferRef(serverID: libera.id, bufferID: NetworkState.serverBufferID)
+            if libera.isConnected {
+                libera.joinAndShow("#citron")
+            } else {
+                var settings = libera.settings
+                if !settings.joinList.contains(where: { IRCCase.fold($0) == "#citron" }) {
+                    settings.setChannel("#citron", key: "", autoJoin: true, setup: ChannelSetup())
+                }
+                libera.update(settings, connectNow: true)
+            }
+        } else {
+            var preset = ServerSettings.libera
+            preset.channels = "#citron"
+            addServer(from: preset)
         }
     }
 

@@ -18,6 +18,11 @@ struct CitronApp: App {
             SettingsView()
         }
 
+        Window("Citron Help", id: "help") {
+            HelpView(model: model)
+        }
+        .defaultSize(width: 900, height: 640)
+
         Window("Mentions", id: "mentions") {
             MentionsView(model: model)
         }

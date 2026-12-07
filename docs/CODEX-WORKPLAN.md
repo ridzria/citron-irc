@@ -847,3 +847,24 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "The notifications-blocked bar no longer overlaps the window title (Batch 14b)"; Added: "When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)".
 - Commit `Fix blocked bar position; SASL-required advice; drop old settings key`, push `main`, hand off with the CI link ("CI running").
 - User checks in Xcode (⌘R): turn Citron's notifications off in System Settings → the orange bar sits below the title, above the topic, with the button visible; turn them back on.
+
+### Batch 15a — In-app Help and the Help menu
+**Status:** In progress.
+
+Claude has written (read, don't redesign):
+- New `App/Citron/HelpView.swift`: `HelpView` (Help window: sidebar of the help pages with "Search Help" across all of them, page in a `WKWebView`, search text highlighted; help links stay in the window, other links open in the browser), `HelpLibrary` (loads `site/help/*.html` from the app bundle), `HelpWebView`.
+- `AppModel.swift`: `helpPage`, `helpRequested`, `showHelp(_:)`, `showWhatsNew()`, `reportBug()` (GitHub issue with Citron and macOS versions only), `joinSupportChannel()`, `websiteURL`, `repositoryURL`. `CitronApp.swift`: `Window("Citron Help", id: "help")`. `ContentView.swift`: opens it. `CitronCommands.swift`: **Help menu** — Citron Help (⌘?), Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat.
+
+Steps
+- First: check the Batch 14b CI and Pages runs passed (rule 10).
+- Add `HelpView.swift` to the `Citron` target. Link **WebKit.framework** if Xcode doesn't do it automatically.
+- **Bundle the help:** add the repo's `site/` folder to the `Citron` target as a **folder reference** (blue folder, "Create folder references"), in Copy Bundle Resources, so the app contains `Contents/Resources/site/help/*.html` and `site/assets/`. Don't copy files; reference the existing folder. `README-site.md` inside it may be included or excluded (exclude if easy).
+- Run `swift test` (expect **181**). Build **Debug and Release**. No new warnings. Check the built app contains `Citron.app/Contents/Resources/site/help/index.html` (report the path).
+- `CHANGELOG.md` under [Unreleased] → Added: "Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)".
+- Commit `In-app help and Help menu`, push `main`, hand off with the CI link ("CI running").
+- User checks in Xcode (⌘R):
+  1. Help → Citron Help (⌘?) → window with the page list on the left and Help Home on the right, in light or dark to match macOS.
+  2. Type `ignore` in Search Help → only matching pages; open one → the word is highlighted.
+  3. Click a link inside a help page → stays in the window, sidebar follows. Click a GitHub link → opens in the browser.
+  4. Help → Keyboard Shortcuts → opens on that page. Help → Report a Bug… → GitHub "New issue" with Citron and macOS versions filled in (don't submit). Help → What's New → changelog. Help → Citron Website → the site.
+  5. Help → Join #citron on Libera.Chat → selects Libera and joins #citron.

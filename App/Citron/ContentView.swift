@@ -101,6 +101,11 @@ struct ContentView: View {
                 model.editor = nil
             }
         }
+        .onChange(of: model.helpRequested) { _, requested in
+            guard requested else { return }
+            openWindow(id: "help")
+            model.helpRequested = false
+        }
         .onChange(of: model.mentionsRequested) { _, requested in
             guard requested else { return }
             openWindow(id: "mentions")
