@@ -260,7 +260,8 @@ enum LineRenderer {
         let nickColor = style.nickColor(nick, isSelf: line.isSelf)
         switch line.kind {
         case .message:
-            let shownNick = style.nickStyle.format(nick) + (line.isSelf && style.markOwnNick ? " ★" : "")
+            // "<nick ★>", "nick ★:" — the star sits inside the nickname style.
+            let shownNick = style.nickStyle.format(line.isSelf && style.markOwnNick ? nick + " ★" : nick)
             result.append(NSAttributedString(string: shownNick, attributes: base.merging([
                 .font: style.boldFont, .foregroundColor: nickColor,
             ]) { $1 }))

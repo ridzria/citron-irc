@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import SessionKit
 
@@ -202,9 +203,19 @@ private struct TopicBar: View {
                 .font(.callout)
                 .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
                 .lineLimit(isExpanded ? nil : 2)
-                .textSelection(.enabled)
+                // Selectable text ignores lineLimit on macOS and overflows the
+                // bar, so the topic is copied from the right-click menu instead.
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .help(plain ?? "")
+                .contextMenu {
+                    if let plain {
+                        Button("Copy Topic") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(plain, forType: .string)
+                        }
+                    }
+                }
             if let plain, plain.count > 80 {
                 Button {
                     isExpanded.toggle()
@@ -212,9 +223,11 @@ private struct TopicBar: View {
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                 }
                 .buttonStyle(.borderless)
+                .fixedSize()
                 .help(isExpanded ? "Show less" : "Show the whole topic")
             }
         }
+        .layoutPriority(1)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(style.background.map { Color(nsColor: $0) } ?? .clear)

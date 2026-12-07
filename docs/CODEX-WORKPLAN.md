@@ -604,3 +604,16 @@ Steps
   3. File → Export Settings… → save to Desktop; Finder Get Info → Kind "Citron Settings"; open it in TextEdit → servers listed, **no passwords**.
   4. Change the theme; File → Import Settings… → that file → Add → "Imported 0 servers" (all already exist) and the theme is back.
   5. Disconnect a server with an empty Leaving comment (after 5+ min) → others see "Quit: Citron IRC for Mac".
+
+### Batch 12h — Topic bar arrow and height; ★ inside the nickname style
+**Status:** In progress.
+
+Found in 12g testing: the topic's expand arrow didn't appear and the third line was cut in half (selectable text ignores `lineLimit` on macOS); with `<nick>` style the star showed as `<dematrix> ★`. Claude has changed (read, don't redesign):
+- `BufferView.swift` `TopicBar`: no `.textSelection` (right-click → Copy Topic instead), `fixedSize(vertical)`, `layoutPriority(1)`, arrow button `fixedSize()`; `import AppKit` for the pasteboard.
+- `MessageLogView.swift`: star inside the nickname style → `<dematrix ★>`, `dematrix ★:`, `dematrix ★`.
+
+Steps
+- No new files. Run `swift test` (expect **156**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)"; "The ★ sits inside the nickname brackets: <nick ★> (Batch 12h)".
+- Commit `Fix topic bar and own-nick star placement` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): #ubuntu shows exactly 2 topic lines with an arrow on the right; the arrow expands to the whole topic and back; links open; right-click → Copy Topic. Own messages show `<tmariaz ★>` with the `<nick>` style.
