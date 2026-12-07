@@ -49,6 +49,8 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     /// Channel Properties: modes and topic set when you create a channel
     /// (you're its only member), keyed by case-folded channel name.
     var channelSetup: [String: ChannelSetup] = [:]
+    /// Server Properties → Ignores (`/ignore`): masks like "nick!*@*".
+    var ignores: [String] = []
 
     init() {}
 
@@ -162,7 +164,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         case saveLogs, rememberedChannels, savedChannels
         case channelKeys, username, alternateNicknames, quitMessage, loginCommands, invisible
         case proxyMode, proxyHost, proxyPort, proxyUsername, allowInvalidCertificates, fallbackEncoding
-        case channelSetup
+        case channelSetup, ignores
     }
 
     init(from decoder: Decoder) throws {
@@ -195,6 +197,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         allowInvalidCertificates = try container.decodeIfPresent(Bool.self, forKey: .allowInvalidCertificates) ?? false
         fallbackEncoding = try container.decodeIfPresent(UInt.self, forKey: .fallbackEncoding) ?? String.Encoding.isoLatin1.rawValue
         channelSetup = try container.decodeIfPresent([String: ChannelSetup].self, forKey: .channelSetup) ?? [:]
+        ignores = try container.decodeIfPresent([String].self, forKey: .ignores) ?? []
     }
 }
 
@@ -285,4 +288,21 @@ extension ServerSettings {
         channelKeys[folded] = nil
         channelSetup[folded] = nil
     }
+}
+
+/// Settings → Notifications → Highlight words (all servers).
+enum HighlightSettings {
+    static let wordsKey = "highlight.words"
+
+    static var words: [String] {
+        get { UserDefaults.standard.stringArray(forKey: wordsKey) ?? [] }
+        set {
+            UserDefaults.standard.set(newValue, forKey: wordsKey)
+            NotificationCenter.default.post(name: .citronHighlightWordsChanged, object: nil)
+        }
+    }
+}
+
+extension Notification.Name {
+    static let citronHighlightWordsChanged = Notification.Name("CitronHighlightWordsChanged")
 }

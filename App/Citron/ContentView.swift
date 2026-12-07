@@ -158,6 +158,20 @@ struct ContentView: View {
         } message: {
             Text("This removes the server, its windows and its saved passwords. You can't undo this.")
         }
+        .confirmationDialog(
+            "Delete \(model.channelPendingDeletion ?? "channel")?",
+            isPresented: Binding(
+                get: { model.channelPendingDeletion != nil },
+                set: { if !$0 { model.channelPendingDeletion = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Delete Channel", role: .destructive) {
+                model.deleteSelectedChannel()
+            }
+        } message: {
+            Text("Citron leaves the channel and removes it from \(model.selectedServer?.settings.displayName ?? "the server")'s list, with its password and settings. You can't undo this.")
+        }
     }
 
     /// "Libera.Chat · @tmariaz · +nst · 42 members" in a joined channel

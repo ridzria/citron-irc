@@ -38,6 +38,8 @@ public enum CommandCatalog {
         CommandInfo(name: "list", aliases: [], usage: "/list", summary: "List the channels on this server"),
         CommandInfo(name: "clear", aliases: [], usage: "/clear", summary: "Clear this window"),
         CommandInfo(name: "close", aliases: [], usage: "/close", summary: "Close this window"),
+        CommandInfo(name: "ignore", aliases: [], usage: "/ignore [nick|mask]", summary: "Hide someone's messages (no name: show the list)"),
+        CommandInfo(name: "unignore", aliases: [], usage: "/unignore nick|mask", summary: "Stop ignoring someone"),
         CommandInfo(name: "help", aliases: [], usage: "/help", summary: "Show all commands"),
         CommandInfo(name: "quit", aliases: ["disconnect"], usage: "/quit [message]", summary: "Disconnect from the server"),
         CommandInfo(name: "raw", aliases: ["quote"], usage: "/raw command", summary: "Send a raw IRC command"),

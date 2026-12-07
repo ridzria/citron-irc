@@ -19,6 +19,8 @@ struct ServerSettingsView: View {
     @State private var proxyPassword = ""
     @State private var channels: [ChannelRow]
     @State private var selectedChannel: ChannelRow.ID?
+    @State private var newIgnore = ""
+    @State private var selectedIgnore: String?
     /// Alternative nicknames as typed ("a b c"); parsed when saving.
     @State private var alternateNicknamesText: String
     /// Login commands, one per line; parsed when saving.
@@ -48,6 +50,7 @@ struct ServerSettingsView: View {
                 generalTab.tabItem { Text("General") }
                 detailsTab.tabItem { Text("Details") }
                 onLoginTab.tabItem { Text("On Login") }
+                ignoresTab.tabItem { Text("Ignores") }
             }
             .padding([.horizontal, .top])
 
@@ -207,6 +210,52 @@ struct ServerSettingsView: View {
             Toggle("Set invisible (+i) mode on login", isOn: $draft.invisible)
         }
         .padding()
+    }
+
+    // MARK: - Ignores
+
+    private var ignoresTab: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Messages, private messages, notices and CTCP from these people are hidden. Use a nickname, or a mask like nick!user@host with * and ? wildcards.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            List(selection: $selectedIgnore) {
+                ForEach(draft.ignores, id: \.self) { mask in
+                    Text(mask).tag(mask)
+                }
+            }
+            .frame(minHeight: 200)
+            .overlay {
+                if draft.ignores.isEmpty {
+                    Text("Nobody is ignored.").foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                TextField("nick or nick!user@host", text: $newIgnore)
+                    .onSubmit(addIgnore)
+                Button("Add", action: addIgnore)
+                    .disabled(IgnoreMask.normalize(newIgnore).isEmpty)
+                Button("Remove") {
+                    draft.ignores.removeAll { $0 == selectedIgnore }
+                    selectedIgnore = nil
+                }
+                .disabled(selectedIgnore == nil)
+            }
+            Text("Tip: type /ignore nick in any window, or right-click someone in the member list → Ignore.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+
+    private func addIgnore() {
+        let mask = IgnoreMask.normalize(newIgnore)
+        guard !mask.isEmpty else { return }
+        if !draft.ignores.contains(where: { $0.lowercased() == mask.lowercased() }) {
+            draft.ignores.append(mask)
+        }
+        newIgnore = ""
     }
 
     private func addChannel() {

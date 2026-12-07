@@ -52,6 +52,8 @@ final class ServerConnection: Identifiable {
         for channel in settings.savedChannels {
             state.addChannel(channel)
         }
+        state.ignoreMasks = settings.ignores
+        state.highlightWords = HighlightSettings.words
         self.state = state
     }
 
@@ -83,6 +85,8 @@ final class ServerConnection: Identifiable {
             for channel in settings.savedChannels {
                 state.addChannel(channel)
             }
+            state.ignoreMasks = settings.ignores
+            state.highlightWords = HighlightSettings.words
             if active != nil { onFocusRequest?(NetworkState.serverBufferID, false) }
             connectedHost = config.host
             historyRestored = false
@@ -144,6 +148,39 @@ final class ServerConnection: Identifiable {
         }
     }
 
+    /// Settings → Notifications → Highlight words changed.
+    func setHighlightWords(_ words: [String]) {
+        state.highlightWords = words
+    }
+
+    /// `/ignore mask` (nil: show the list).
+    private func ignore(_ mask: String?, noteIn bufferID: String?) {
+        guard let mask else {
+            let list = settings.ignores.isEmpty ? "nobody" : settings.ignores.joined(separator: ", ")
+            state.appendNote("Ignored on \(settings.displayName): \(list).", bufferID: bufferID)
+            return
+        }
+        let normalized = IgnoreMask.normalize(mask)
+        if !settings.ignores.contains(where: { IRCCase.fold($0) == IRCCase.fold(normalized) }) {
+            var updated = settings
+            updated.ignores.append(normalized)
+            update(updated, connectNow: false)
+        }
+        state.appendNote("Ignoring \(normalized). Type /unignore \(mask) to undo.", bufferID: bufferID)
+    }
+
+    private func unignore(_ mask: String, noteIn bufferID: String?) {
+        let normalized = IRCCase.fold(IgnoreMask.normalize(mask))
+        var updated = settings
+        updated.ignores.removeAll { IRCCase.fold($0) == normalized || IRCCase.fold($0) == IRCCase.fold(mask) }
+        guard updated.ignores.count != settings.ignores.count else {
+            state.appendNote("\(mask) wasn't on the ignore list.", isError: true, bufferID: bufferID)
+            return
+        }
+        update(updated, connectNow: false)
+        state.appendNote("No longer ignoring \(mask).", bufferID: bufferID)
+    }
+
     /// Lists a channel in the sidebar without joining it.
     func listChannel(_ name: String) {
         state.addChannel(name)
@@ -165,6 +202,7 @@ final class ServerConnection: Identifiable {
         let changed = newSettings != settings
         let oldSaved = Set(settings.savedChannels.map(IRCCase.fold))
         settings = newSettings
+        state.ignoreMasks = newSettings.ignores
         syncSavedChannels(previous: oldSaved)
         // Newly unticked channels aren't rejoined when reconnecting.
         for channel in newSettings.savedChannels where !oldSaved.contains(IRCCase.fold(channel)) {
@@ -246,6 +284,10 @@ final class ServerConnection: Identifiable {
             disconnect(reason: reason)
         case .clear:
             state.clear(bufferID: bufferID)
+        case .ignore(let mask):
+            ignore(mask, noteIn: bufferID)
+        case .unignore(let mask):
+            unignore(mask, noteIn: bufferID)
         case .close:
             close(bufferID: bufferID)
         case .help:

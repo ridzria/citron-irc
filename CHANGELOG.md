@@ -7,6 +7,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Highlight words (Settings → Notifications): highlighted and notified like your nickname (Batch 13e)
+- Ignore list: /ignore, /unignore, right-click → Ignore, Server Properties → Ignores; imported from LimeChat (Batch 13e)
 - Formatting buttons (B, I, U, colour) beside the message box; they format the selection or what you type next (Batch 13d)
 - Colour palette on Ctrl+K or the colour button: 16 colours with names, ⇧-click for background (Batch 13d)
 - The message box shows bold, italic, underline and colours as you type (Batch 13d)
@@ -69,6 +71,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- Channel → Delete Channel… asks first (Batch 13e)
 - Settings import says "No new servers" when you already have them all (Batch 13a)
 - The default quit message is plain text without a link (Batch 12g)
 - Themes now cover the topic bar, input box and member list (Batch 9b)
@@ -77,6 +80,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Error messages are in plain English instead of network error codes (Batch 3)
 
 ### Fixed
+- Topic colours now show in the topic bar (Batch 13e)
+- Your own CTCP requests no longer show as requests from yourself (Batch 13e)
 - Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)
 - Member list nickname colours now match the messages (Batch 9b)
 - Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)

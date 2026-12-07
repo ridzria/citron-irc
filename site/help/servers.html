@@ -80,7 +80,7 @@
 <p>If two servers have the same name, the sidebar shows the nickname after the name so you can tell them apart.</p>
 
 <h2 id="properties">Server Properties</h2>
-<p><strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>) has three tabs, like LimeChat: <strong>General</strong>, <strong>Details</strong> and <strong>On Login</strong>. When you’re done, click <strong>Save</strong>, or <strong>Save &amp; Connect</strong> to connect with the new settings.</p>
+<p><strong>Server → Server Properties…</strong> (<kbd>⌘U</kbd>) has four tabs, like LimeChat: <strong>General</strong>, <strong>Details</strong>, <strong>On Login</strong> and <strong>Ignores</strong>. When you’re done, click <strong>Save</strong>, or <strong>Save &amp; Connect</strong> to connect with the new settings.</p>
 <figure class="shot">
   <!-- SCREENSHOT: server-properties-general.png — Server Properties, General tab, filled in for Libera.Chat -->
   <div class="shot-box" role="img" aria-label="Screenshot placeholder: Server Properties, General tab">Screenshot: Server Properties → General</div>
@@ -130,6 +130,9 @@
   <!-- SCREENSHOT: server-properties-on-login.png — Server Properties, On Login tab: channel table with a password and an unticked Join box, login commands, invisible checkbox -->
   <div class="shot-box" role="img" aria-label="Screenshot placeholder: Server Properties, On Login tab">Screenshot: Server Properties → On Login</div>
 </figure>
+
+<h3 id="ignores">Ignores</h3>
+<p>The people whose messages Citron hides on this server. Add a nickname or a mask like <code>nick!user@host</code> (<code>*</code> and <code>?</code> are wildcards), or remove one. See <a href="notifications.html#ignore">Ignoring someone</a>.</p>
 
 <h2 id="identify">Logging in to your nickname: SASL or NickServ</h2>
 <p>On most networks you register your nickname with <strong>NickServ</strong>. Put the password in <strong>Nickname password</strong>, and Citron logs you in when it connects:</p>

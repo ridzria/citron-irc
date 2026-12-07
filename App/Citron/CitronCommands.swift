@@ -99,7 +99,7 @@ struct CitronCommands: Commands {
             Divider()
             Button("Add Channel…") { model.addChannel() }
                 .disabled(model.selectedServer == nil)
-            Button("Delete Channel") { model.deleteSelectedChannel() }
+            Button("Delete Channel…") { model.confirmDeleteSelectedChannel() }
                 .disabled(model.selectedBuffer?.kind != .channel)
             Button("Channel Properties…") { model.editSelectedChannel() }
                 .keyboardShortcut("i", modifiers: .command)

@@ -9,6 +9,9 @@ public enum InputCommand: Sendable, Equatable {
     case disconnect(reason: String?)
     /// Clear the current window's lines.
     case clear
+    /// `/ignore mask` (nil: list the ignore list).
+    case ignore(String?)
+    case unignore(String)
     /// Close the current window (leaving the channel first).
     case close
     case help
@@ -190,6 +193,14 @@ public enum InputParser {
 
         case "clear":
             return .clear
+
+        case "ignore":
+            let (mask, _) = splitWord(rest)
+            return .ignore(mask.isEmpty ? nil : mask)
+
+        case "unignore":
+            let (mask, _) = splitWord(rest)
+            return mask.isEmpty ? .error("Usage: /unignore nick|mask") : .unignore(mask)
 
         case "close":
             return .close

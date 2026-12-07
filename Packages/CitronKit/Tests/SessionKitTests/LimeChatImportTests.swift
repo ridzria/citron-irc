@@ -96,6 +96,7 @@ struct LimeChatImportTests {
             "host": "irc.rizon.net", "nick": "tmariaz", "username": "tm",
             "alt_nicks": ["tmariaz_", "tm2"], "leaving_comment": "Leaving...",
             "login_commands": ["/mode tmariaz +x", ""], "invisible": true, "fallback_encoding": 1251,
+            "ignores": ["spammer", ["nick": "bot*", "text": ""]],
             "channels": [keyed, channel("#open", autoJoin: true)],
         ]])
         let server = try #require(try LimeChatImport.servers(fromPropertyList: data).first)
@@ -106,6 +107,7 @@ struct LimeChatImportTests {
         #expect(server.invisible)
         #expect(server.channelKeys == ["#secret": "opensesame"])
         #expect(server.fallbackEncoding == 1251)
+        #expect(server.ignores == ["spammer!*@*", "bot*!*@*"])
     }
 
     @Test func suggestsTLSOnlyForKnownNetworks() {

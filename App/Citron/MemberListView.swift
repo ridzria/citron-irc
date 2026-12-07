@@ -7,6 +7,7 @@ enum MemberAction: Int, CaseIterable {
     case query, whois, copy, insert
     case ctcpVersion, ctcpPing, ctcpTime
     case op, deop, voice, devoice, kick, ban, kickban
+    case ignore
 
     var title: String {
         switch self {
@@ -24,6 +25,7 @@ enum MemberAction: Int, CaseIterable {
         case .kick: "Kick"
         case .ban: "Ban"
         case .kickban: "Kick + Ban"
+        case .ignore: "Ignore"
         }
     }
 
@@ -226,6 +228,7 @@ private struct MemberTableView: NSViewRepresentable {
             }
             ctcp.submenu = ctcpMenu
             menu.addItem(ctcp)
+            menu.addItem(item(for: .ignore))
             menu.addItem(.separator())
             for action in [MemberAction.op, .deop, .voice, .devoice] {
                 menu.addItem(item(for: action))

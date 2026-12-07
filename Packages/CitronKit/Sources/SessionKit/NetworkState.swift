@@ -12,6 +12,10 @@ public struct NetworkState: Sendable {
     /// Server window first, then channels and queries in the order they appeared.
     public private(set) var buffers: [ChatBuffer]
     public private(set) var nickname: String
+    /// Settings → Notifications → highlight words: highlighted like your nickname.
+    public var highlightWords: [String] = []
+    /// Server Properties → Ignores (`/ignore`): their messages are hidden.
+    public var ignoreMasks: [String] = []
     public private(set) var networkName: String
     public private(set) var enabledCapabilities: Set<String> = []
     /// The most recent line that mentions us or is a private message to us.
@@ -212,6 +216,10 @@ public struct NetworkState: Sendable {
         switch message.command {
         case "PRIVMSG", "NOTICE":
             guard params.count >= 2 else { return }
+            if !isSelf, let sender = message.source, !sender.isServer,
+               ignoreMasks.contains(where: { IgnoreMask.matches($0, source: sender) }) {
+                return
+            }
             route(
                 command: message.command,
                 from: source,
@@ -427,9 +435,17 @@ public struct NetworkState: Sendable {
                 text = String(text.dropFirst(min(7, text.count)))
             } else {
                 let verb = text.split(separator: " ", maxSplits: 1).first.map(String.init) ?? text
-                let description = command == "NOTICE"
-                    ? "CTCP \(verb) reply from \(source ?? "server"): \(text.dropFirst(verb.count).drop(while: { $0 == " " }))"
-                    : "CTCP \(verb) request from \(source ?? "server")."
+                let description: String
+                if isSelf {
+                    // Our own CTCP (echoed back with echo-message). Our automatic
+                    // replies to others aren't worth showing.
+                    guard command != "NOTICE" else { return }
+                    description = "You sent CTCP \(verb) to \(target)."
+                } else if command == "NOTICE" {
+                    description = "CTCP \(verb) reply from \(source ?? "server"): \(text.dropFirst(verb.count).drop(while: { $0 == " " }))"
+                } else {
+                    description = "CTCP \(verb) request from \(source ?? "server")."
+                }
                 append(.info, description, to: 0, date: date)
                 return
             }
@@ -461,7 +477,9 @@ public struct NetworkState: Sendable {
         }
 
         let isPrivate = buffers[index].kind == .query && kind != .notice
-        let highlight = !isSelf && (isPrivate || Self.mentions(nickname, in: IRCFormatting.strip(text)))
+        let plain = IRCFormatting.strip(text)
+        let highlight = !isSelf && (isPrivate || Self.mentions(nickname, in: plain)
+            || highlightWords.contains { Self.containsWord($0, in: plain) })
         append(kind, text, nick: source ?? nickname, isSelf: isSelf, highlight: highlight, to: index, date: date)
     }
 
@@ -639,6 +657,14 @@ public struct NetworkState: Sendable {
     }
 
     /// True if `text` contains `nick` as a whole word (case-insensitive).
+    /// A highlight word as a whole word (or phrase), ignoring case.
+    static func containsWord(_ word: String, in text: String) -> Bool {
+        let trimmed = word.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: trimmed) + "(?![\\p{L}\\p{N}])"
+        return text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
     static func mentions(_ nick: String, in text: String) -> Bool {
         let target = IRCCase.fold(nick)
         guard !target.isEmpty else { return false }

@@ -729,3 +729,25 @@ Steps
   6. A channel with a coloured topic (or set one: `/topic ` + Ctrl+K 4 + `red` ) → the topic bar shows the colour; links still open.
   7. Settings → Appearance → untick "Show formatting buttons" → they disappear.
   8. Japanese/Chinese input method (if you use one) still works in the message box.
+
+### Batch 13e — Highlight words, ignore list, Delete Channel asks first, own CTCP display
+**Status:** To do.
+
+Also found in 13d testing and fixed here: **coloured topics didn't show their colours** — the topic text had one view-wide `foregroundStyle` that painted over the per-run colours. `BufferView.swift` `TopicBar` now gives every run its own colour (theme colour by default). Add to `CHANGELOG.md` → Fixed: "Topic colours now show in the topic bar (Batch 13e)". User check: set a topic with a red word → it's red in the topic bar.
+
+Claude has changed (read, don't redesign):
+- **SessionKit**: new `Sources/SessionKit/IgnoreMask.swift` (normalise + wildcard match); `NetworkState.highlightWords`, `ignoreMasks` (ignored PRIVMSG/NOTICE/CTCP dropped), `containsWord`; your own CTCP shows as "You sent CTCP VERSION to #c." (was shown as a request from yourself because of echo-message), own automatic replies hidden; `InputCommand.ignore` / `.unignore`, `/ignore` and `/unignore` in `InputParser` and `CommandCatalog`; `LimeChatServer.ignores`. New test file `Tests/SessionKitTests/IgnoreAndHighlightTests.swift` (6 tests); `LimeChatImportTests` updated.
+- **App**: `ServerSettings.swift` (`ignores`, `HighlightSettings`, `.citronHighlightWordsChanged`), `ServerConnection.swift` (ignore list and highlight words into the state; `/ignore`, `/unignore` with notes), `AppModel.swift` (highlight-words observer, `channelPendingDeletion`, `confirmDeleteSelectedChannel()`, member action Ignore, import fills ignores), `ContentView.swift` (Delete Channel confirmation), `CitronCommands.swift` (Delete Channel…), `MemberListView.swift` (right-click → Ignore), `ServerSettingsView.swift` (**Ignores** tab), `SettingsView.swift` (**Notifications** tab: Highlight words).
+- `site/help/` (commands, notifications, servers, channels, coming-soon) updated.
+
+Steps
+- No new app files. Run `swift test --package-path Packages/CitronKit`. Expect **173 tests** (34 IRCKit + 134 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Highlight words (Settings → Notifications): highlighted and notified like your nickname (Batch 13e)"; "Ignore list: /ignore, /unignore, right-click → Ignore, Server Properties → Ignores; imported from LimeChat (Batch 13e)". → Changed: "Channel → Delete Channel… asks first (Batch 13e)". → Fixed: "Your own CTCP requests no longer show as requests from yourself (Batch 13e)".
+- Commit `Highlight words, ignore list, delete confirmation` and push `main`. Confirm CI and Pages pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. Settings → Notifications → add `citron` → from LimeChat say "I like Citron" in #citron → highlighted + notification; "citronella" isn't.
+  2. In Citron: `/ignore tmariaz` (the LimeChat nick) → note "Ignoring tmariaz!*@*"; LimeChat's messages in #citron and private messages no longer appear. `/ignore` lists it. ⌘U → Ignores shows it. `/unignore tmariaz` → messages appear again.
+  3. Member list → right-click someone → Ignore → added (then remove it in ⌘U → Ignores).
+  4. Channel → Delete Channel… → asks "Delete #…?" → Cancel keeps it; Delete removes it.
+  5. `/ctcp #citron VERSION` → server window says "You sent CTCP VERSION to #citron." (once).

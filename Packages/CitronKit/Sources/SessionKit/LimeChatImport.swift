@@ -32,6 +32,8 @@ public struct LimeChatServer: Equatable, Sendable {
     public var channelKeys: [String: String] = [:]
     /// `String.Encoding` raw value LimeChat falls back to (nil = not set).
     public var fallbackEncoding: UInt?
+    /// Ignore list (nicknames or masks).
+    public var ignores: [String] = []
 
     public init(
         name: String, host: String, port: UInt16, useTLS: Bool,
@@ -156,6 +158,11 @@ public enum LimeChatImport {
         server.loginCommands = strings(client["login_commands"])
         server.invisible = bool(client["invisible"], default: false)
         server.channelKeys = keys
+        // LimeChat ignores: plain strings, or items with a "nick" (newer versions).
+        server.ignores = (client["ignores"] as? [Any] ?? []).compactMap { item in
+            let nick = (item as? String) ?? string((item as? [String: Any])?["nick"])
+            return nick.isEmpty ? nil : IgnoreMask.normalize(nick)
+        }
         // LimeChat stores NSStringEncoding numbers (5 = ISO Latin-1).
         if let encoding = int(client["fallback_encoding"]), encoding > 0 {
             server.fallbackEncoding = UInt(encoding)

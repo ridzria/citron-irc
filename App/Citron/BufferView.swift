@@ -260,9 +260,10 @@ private struct TopicBar: View {
     }
 
     private func topicText(_ plain: String?, lineLimit: Int?) -> some View {
-        Text(topic.map { Self.formatted($0) } ?? AttributedString("No topic"))
+        // Each piece carries its own colour: a view-wide foregroundStyle would
+        // paint over the topic's mIRC colours.
+        Text(topic.map { Self.formatted($0, color: Color(nsColor: style.events)) } ?? Self.noTopic(style))
             .font(.callout)
-            .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
             .lineLimit(lineLimit)
             // Selectable text ignores lineLimit on macOS and overflows the
             // bar, so the topic is copied from the right-click menu instead.
@@ -280,7 +281,13 @@ private struct TopicBar: View {
     }
 
     /// The topic with its mIRC bold/italic/underline/colours, and clickable links.
-    static func formatted(_ raw: String) -> AttributedString {
+    private static func noTopic(_ style: RenderStyle) -> AttributedString {
+        var text = AttributedString("No topic")
+        text.foregroundColor = Color(nsColor: style.timestamp)
+        return text
+    }
+
+    static func formatted(_ raw: String, color defaultColor: Color) -> AttributedString {
         var result = AttributedString()
         for run in IRCFormatting.parse(raw) {
             var piece = AttributedString(run.text)
@@ -301,7 +308,7 @@ private struct TopicBar: View {
             if runStyle.reverse {
                 swap(&foreground, &background)
             }
-            if let foreground { piece.foregroundColor = Color(nsColor: foreground) }
+            piece.foregroundColor = foreground.map { Color(nsColor: $0) } ?? defaultColor
             if let background { piece.backgroundColor = Color(nsColor: background) }
             result += piece
         }

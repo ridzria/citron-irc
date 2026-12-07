@@ -65,6 +65,8 @@ final class AppModel {
     var isShowingModeEditor = false
     /// Channel → Add Channel… / Channel Properties… sheet.
     var channelEditor: ChannelEditor?
+    /// Channel → Delete Channel asks first.
+    var channelPendingDeletion: String?
     /// The paste dialog (multi-line paste, or Edit → Paste Dialog…): the text to send.
     var pasteText: String?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
@@ -76,6 +78,7 @@ final class AppModel {
     @ObservationIgnored private var networkAvailable: Bool?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
     @ObservationIgnored private var activeObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var highlightObserver: NSObjectProtocol?
     @ObservationIgnored private let notifier = Notifier()
     /// Chat logs (nil if the database couldn't be opened; Citron still works).
     @ObservationIgnored let logStore: LogStore? = AppLogStore.shared
@@ -100,6 +103,14 @@ final class AppModel {
         }
         notifier.requestPermission()
         Self.current = self
+        highlightObserver = NotificationCenter.default.addObserver(
+            forName: .citronHighlightWordsChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let words = HighlightSettings.words
+                self?.servers.forEach { $0.setHighlightWords(words) }
+            }
+        }
         for server in servers where server.settings.autoConnect && server.settings.isComplete {
             server.connect()
         }
@@ -211,6 +222,7 @@ final class AppModel {
             settings.quitMessage = item.leavingComment
             settings.loginCommands = item.loginCommands
             settings.invisible = item.invisible
+            settings.ignores = item.ignores
             if let encoding = item.fallbackEncoding, encoding != String.Encoding.utf8.rawValue {
                 settings.fallbackEncoding = encoding
             }
@@ -301,8 +313,15 @@ final class AppModel {
         }
     }
 
-    /// Channel → Delete Channel: leaves it and removes it from the server's list.
+    /// Channel → Delete Channel: asks first (ContentView shows the question).
+    func confirmDeleteSelectedChannel() {
+        guard selectedBuffer?.kind == .channel else { return }
+        channelPendingDeletion = selectedBuffer?.name
+    }
+
+    /// Leaves the selected channel and removes it from the server's list.
     func deleteSelectedChannel() {
+        channelPendingDeletion = nil
         guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind == .channel else { return }
         var settings = server.settings
         settings.removeChannel(buffer.name)
@@ -497,6 +516,7 @@ final class AppModel {
         case .kick: run("/kick \(nick)")
         case .ban: run("/ban \(nick)")
         case .kickban: run("/kickban \(nick)")
+        case .ignore: run("/ignore \(nick)")
         }
     }
 

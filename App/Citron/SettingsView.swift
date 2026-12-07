@@ -11,6 +11,8 @@ struct SettingsView: View {
                 .tabItem { Label("General", systemImage: "gearshape") }
             AppearanceSettingsView()
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
+            NotificationSettingsView()
+                .tabItem { Label("Notifications", systemImage: "bell.badge") }
             LogsSettingsView()
                 .tabItem { Label("Logs", systemImage: "archivebox") }
         }
@@ -32,6 +34,58 @@ private struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Settings → Notifications: words highlighted like your nickname.
+private struct NotificationSettingsView: View {
+    @State private var words = HighlightSettings.words
+    @State private var newWord = ""
+    @State private var selection: String?
+
+    var body: some View {
+        Form {
+            Section {
+                List(selection: $selection) {
+                    ForEach(words, id: \.self) { word in
+                        Text(word).tag(word)
+                    }
+                }
+                .frame(minHeight: 160)
+                .overlay {
+                    if words.isEmpty {
+                        Text("Only your nickname is highlighted.").foregroundStyle(.secondary)
+                    }
+                }
+                HStack {
+                    TextField("Word or phrase", text: $newWord)
+                        .onSubmit(add)
+                    Button("Add", action: add)
+                        .disabled(newWord.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Remove") {
+                        words.removeAll { $0 == selection }
+                        selection = nil
+                        HighlightSettings.words = words
+                    }
+                    .disabled(selection == nil)
+                }
+            } header: {
+                Text("Highlight words")
+            } footer: {
+                Text("Messages containing these words are highlighted and notified, like your nickname. Whole words only; capitals don't matter.")
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func add() {
+        let word = newWord.trimmingCharacters(in: .whitespaces)
+        guard !word.isEmpty else { return }
+        if !words.contains(where: { $0.lowercased() == word.lowercased() }) {
+            words.append(word)
+            HighlightSettings.words = words
+        }
+        newWord = ""
     }
 }
 
