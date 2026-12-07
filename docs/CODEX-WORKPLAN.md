@@ -516,7 +516,7 @@ Steps
   5. Import and Connect (LimeChat quit) → connects over TLS, NickServ "Password accepted", channels join.
 
 ### Batch 12b4 — Saved channels survive connecting; edit them in Server Properties
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `2bc4f99`; CI run [47763789773](https://github.com/ridzria/citron-irc/actions/runs/47763789773) passed both jobs.
 
 Found in 12b2 testing: the grey saved channels vanished on the first connect (the channel list is reset when a server first connects), and Server Properties had no way to see or edit them. Claude has changed (read, don't redesign):
 - `ServerConnection.swift`: re-lists saved channels after the reset in `connect()`; `update(_:connectNow:)` lists newly saved channels and removes ones taken off the list (if not joined).
