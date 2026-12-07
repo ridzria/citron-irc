@@ -478,7 +478,7 @@ Steps
   5. LimeChat still works and has all its servers.
 
 ### Batch 12b2 — LimeChat import keeps every channel
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `cc05885`; CI run [47761903257](https://github.com/ridzria/citron-irc/actions/runs/47761903257) passed both jobs.
 
 Found in Batch 12b testing: channels LimeChat lists but doesn't auto-join were left behind. Now they're imported as **saved channels**: shown in the sidebar (grey, not joined), joined from the right-click menu. Claude has changed (read, don't redesign):
 - `SessionKit/NetworkState.swift`: `addChannel(_:)` (lists a channel without joining). Test `savedChannelsAreListedButNotJoined` in `NetworkStateTests.swift`.
