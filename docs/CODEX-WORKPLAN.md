@@ -630,7 +630,7 @@ Steps
 - User checks in Xcode (⌘R): #ubuntu shows a green arrow at the right end of the topic; click → whole topic, and the **window doesn't change size** (a very long topic scrolls inside the bar); click → 2 lines.
 
 ### Batch 12h3 — Expanded topic fits its text
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `1950222`; CI run [47785726263](https://github.com/ridzria/citron-irc/actions/runs/47785726263) passed both jobs.
 
 Found in 12h2 testing: the expanded topic bar was always 120 pt tall, leaving a gap under short topics. Claude has changed `BufferView.swift` `TopicBar`: measures the full topic (`onGeometryChange`) and sizes the bar to it, at most 120 pt (then it scrolls).
 
