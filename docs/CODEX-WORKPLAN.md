@@ -767,7 +767,7 @@ Steps
 - User checks in Xcode (⌘R): Settings → Notifications → type `citron` → Add → listed. Right-click an ignored member → "Unignore" → messages show again.
 
 ### Batch 13f — Events with notifications and sounds; Mentions window
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `cf53b3e`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47804880120) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47804879966) passed.
 
 Claude has written (read, don't redesign):
 - **SessionKit**: `ChatEvent` (kinds: highlight, new private message, private message, private notice, channel message, channel notice, kicked, invited, logged in, disconnected) in `ChatModels.swift`; `NetworkState.drainEvents()` and events from messages, KICK (you) and INVITE. New test file `Tests/SessionKitTests/ChatEventTests.swift` (4 tests).
