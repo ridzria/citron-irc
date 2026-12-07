@@ -606,7 +606,7 @@ Steps
   5. Disconnect a server with an empty Leaving comment (after 5+ min) → others see "Quit: Citron IRC for Mac".
 
 ### Batch 12h — Topic bar arrow and height; ★ inside the nickname style
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `4ca8e07`; CI run [47778340038](https://github.com/ridzria/citron-irc/actions/runs/47778340038) passed both jobs.
 
 Found in 12g testing: the topic's expand arrow didn't appear and the third line was cut in half (selectable text ignores `lineLimit` on macOS); with `<nick>` style the star showed as `<dematrix> ★`. Claude has changed (read, don't redesign):
 - `BufferView.swift` `TopicBar`: no `.textSelection` (right-click → Copy Topic instead), `fixedSize(vertical)`, `layoutPriority(1)`, arrow button `fixedSize()`; `import AppKit` for the pasteboard.
