@@ -51,15 +51,6 @@ struct ContentView: View {
                     ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if model.showNotificationsBlockedBar {
-                    NotificationsBlockedBar {
-                        model.openNotificationSettings()
-                    } onDismiss: {
-                        model.dismissNotificationsBar()
-                    }
-                }
-            }
             // The member panel sits outside the per-channel view, so switching
             // channels swaps its names instead of rebuilding it.
             .inspector(isPresented: Binding(

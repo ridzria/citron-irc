@@ -22,6 +22,16 @@ struct BufferView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Inside the conversation (not a safe-area inset), so it sits
+            // below the title like the topic bar does.
+            if model.showNotificationsBlockedBar {
+                NotificationsBlockedBar {
+                    model.openNotificationSettings()
+                } onDismiss: {
+                    model.dismissNotificationsBar()
+                }
+                Divider()
+            }
             if buffer.kind == .channel {
                 TopicBar(topic: buffer.topic, style: appearance.style)
                 Divider()

@@ -396,7 +396,11 @@ public struct NetworkState: Sendable {
             ))
 
         case "ERROR":
-            append(.error, params.last ?? "Server error.", to: 0, date: date)
+            let reason = params.last ?? "Server error."
+            append(.error, reason, to: 0, date: date)
+            if let advice = Self.advice(forClosing: reason) {
+                append(.info, advice, to: 0, date: date)
+            }
 
         case "AWAY": // away-notify: "AWAY :message" = away, "AWAY" = back
             guard let source else { return }
@@ -737,6 +741,20 @@ public struct NetworkState: Sendable {
     }
 
     /// True if `text` contains `nick` as a whole word (case-insensitive).
+    /// Plain-words help for common reasons a server closes the connection.
+    static func advice(forClosing reason: String) -> String? {
+        let lower = reason.lowercased()
+        if lower.contains("sasl"), lower.contains("required") || lower.contains("must") {
+            return "This network only accepts registered nicknames from your current connection (often a VPN, cloud or mobile network). "
+                + "Connect without the VPN and register your nickname with NickServ, or put your registered nickname's password in "
+                + "Server Properties (⌘U) → Nickname password with \"Log in with SASL\" on."
+        }
+        if lower.contains("k-lined") || lower.contains("g-lined") || lower.contains("banned") {
+            return "The network has banned this connection. If you think it's a mistake, contact the network's staff (see its website)."
+        }
+        return nil
+    }
+
     /// A highlight word as a whole word (or phrase), ignoring case.
     static func containsWord(_ word: String, in text: String) -> Bool {
         let trimmed = word.trimmingCharacters(in: .whitespaces)

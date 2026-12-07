@@ -831,3 +831,19 @@ Steps
   1. To see the welcome without losing your setup (passwords included): quit Citron, then in Terminal `defaults export com.ridzria.citron ~/Desktop/citron-backup.plist && defaults delete com.ridzria.citron servers.v1`, then ⌘R → **Welcome to Citron** with Import from LimeChat… / Set Up a Network / Skip. Try Set Up a Network → Libera.Chat, a test nickname, theme → Connect → connects. Then quit Citron and restore everything exactly: `defaults import com.ridzria.citron ~/Desktop/citron-backup.plist`, ⌘R.
   2. System Settings → Notifications → Citron → turn **Allow notifications** off → switch back to Citron → orange bar "macOS is blocking Citron's notifications…" → **Open Notification Settings** opens Citron's page; turn it back on → switch back → the bar is gone. ✕ hides it until next launch.
   3. Settings → Appearance → Export a theme → Finder Get Info → Kind "Citron Theme"; Import it back works.
+
+### Batch 14b — Fixes from Batch 14 testing
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- `BufferView.swift` / `ContentView.swift`: the notifications-blocked bar is now inside the conversation, above the topic bar — it overlapped the title under macOS 26's transparent toolbar.
+- `ServerSettings.swift` (`ServerStore.load`): removes the old `serverSettings.v1` entry once `servers.v1` exists (it brought a server back when `servers.v1` was deleted).
+- `SessionKit/NetworkState.swift`: `advice(forClosing:)` — after `ERROR` a plain-words explanation when a network requires SASL from your connection (e.g. Libera on a VPN) or has banned the connection. Test `explainsSASLRequiredDisconnects` in `NetworkStateTests.swift`.
+- `.gitignore`: ignores the `Claude outputs/` scratch folder. `site/help/troubleshooting.html`: SASL-required entry.
+
+Steps
+- First: check the Batch 14 CI and Pages runs passed (rule 10).
+- No new files. Run `swift test` (expect **181**: 30… report exact numbers). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "The notifications-blocked bar no longer overlaps the window title (Batch 14b)"; Added: "When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)".
+- Commit `Fix blocked bar position; SASL-required advice; drop old settings key`, push `main`, hand off with the CI link ("CI running").
+- User checks in Xcode (⌘R): turn Citron's notifications off in System Settings → the orange bar sits below the title, above the topic, with the button visible; turn them back on.

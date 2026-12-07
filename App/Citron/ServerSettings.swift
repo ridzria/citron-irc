@@ -211,12 +211,15 @@ enum ServerStore {
         let defaults = UserDefaults.standard
         if let data = defaults.data(forKey: key),
            let servers = try? JSONDecoder().decode([ServerSettings].self, from: data) {
+            // Already moved over: the old single-server entry must not come back.
+            defaults.removeObject(forKey: legacyKey)
             return servers
         }
         if let data = defaults.data(forKey: legacyKey),
            let server = try? JSONDecoder().decode(ServerSettings.self, from: data) {
             let migrated = [server]
             save(migrated)
+            defaults.removeObject(forKey: legacyKey)
             return migrated
         }
         return []

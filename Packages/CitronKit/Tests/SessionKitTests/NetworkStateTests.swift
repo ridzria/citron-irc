@@ -411,6 +411,14 @@ struct LoggingHookTests {
         #expect(state.buffers.allSatisfy { $0.unreadCount == 0 && $0.highlightCount == 0 })
     }
 
+    @Test func explainsSASLRequiredDisconnects() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: "ERROR :Closing Link: 1.2.3.4 (SASL authentication to a NickServ account with a verified email address is required to connect from your current network.)")))
+        let texts = state.buffers[0].lines.map(\.text)
+        #expect(texts.contains { $0.contains("only accepts registered nicknames") })
+        #expect(NetworkState.advice(forClosing: "Closing Link: (Quit: bye)") == nil)
+    }
+
     @Test func kindRawValuesAreStable() {
         #expect(ChatLine.Kind.message.rawValue == "message")
         #expect(ChatLine.Kind(rawValue: "action") == .action)

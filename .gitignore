@@ -20,3 +20,6 @@ Package.resolved
 *.provisionprofile
 .env
 Config/Local.xcconfig
+
+# Scratch files from design sessions (icon preview sheets)
+Claude outputs/
