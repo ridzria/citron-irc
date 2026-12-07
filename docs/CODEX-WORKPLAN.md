@@ -445,7 +445,7 @@ Your part:
 - User checks in Xcode (⌘R): the Dock shows the new icon (if the old blank one stays, run `killall Dock`); Citron → About Citron shows it; System Settings → Appearance → Icon & widget style → Dark / Clear / Tinted: the icon follows each style.
 
 ### Batch 12a — Housekeeping: Release warnings, CI, test count
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `a302c72`; CI run [47751974867](https://github.com/ridzria/citron-irc/actions/runs/47751974867) passed both jobs with no Node.js deprecation annotation.
 
 Small clean-up from the Batch 14a report, before the bigger Batch 12 work. Claude has changed:
 - `App/Citron/ChatInputField.swift`: the `Coordinator` is now `@MainActor` (same fix as the member list in 9b), which should remove the main-actor isolation warnings in Release builds.
