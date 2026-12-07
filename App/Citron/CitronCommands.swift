@@ -35,6 +35,8 @@ struct CitronCommands: Commands {
                 .keyboardShortcut("l", modifiers: [.command, .option])
                 .disabled(!model.hasMark)
             Divider()
+            Button("Mentions") { model.mentionsRequested = true }
+                .keyboardShortcut("m", modifiers: [.command, .shift])
             Button("Mark All as Read") { model.markAllAsRead() }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
             Divider()

@@ -18,6 +18,11 @@ struct CitronApp: App {
             SettingsView()
         }
 
+        Window("Mentions", id: "mentions") {
+            MentionsView(model: model)
+        }
+        .defaultSize(width: 720, height: 480)
+
         Window("Search All Logs", id: "log-search") {
             LogSearchView(model: model)
         }

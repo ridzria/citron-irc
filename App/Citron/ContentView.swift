@@ -101,6 +101,11 @@ struct ContentView: View {
                 model.editor = nil
             }
         }
+        .onChange(of: model.mentionsRequested) { _, requested in
+            guard requested else { return }
+            openWindow(id: "mentions")
+            model.mentionsRequested = false
+        }
         .onChange(of: model.logSearchRequested) { _, requested in
             guard requested else { return }
             openWindow(id: "log-search")

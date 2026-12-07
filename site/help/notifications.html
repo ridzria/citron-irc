@@ -52,11 +52,14 @@
 <p class="lead">Citron lets you know about things that are meant for you — not every line in every channel.</p>
 
 <h2 id="when">When Citron notifies you</h2>
+<p>By default Citron notifies you, with a sound, when someone <strong>mentions your nickname</strong> (or a highlight word) and when someone sends you a <strong>private message</strong>. It also tells you when you’re <strong>invited</strong> to a channel or <strong>kicked</strong> from one.</p>
+<p>You choose for each event in <strong>Settings → Notifications → Events</strong>, like LimeChat’s Event preferences: <strong>Notify</strong> on or off, and a <strong>sound</strong> — the default notification sound, one of the macOS sounds (Glass, Ping, Submarine…) or none. The events are: highlight, new private message, private message, private notice, channel message, channel notice, kicked, invited, logged in and disconnected.</p>
+<p>Citron only notifies you about windows you’re not looking at. Also in that tab:</p>
 <ul>
-  <li>Someone <strong>mentions your nickname</strong> in a channel.</li>
-  <li>Someone sends you a <strong>private message</strong>.</li>
+  <li><strong>Bounce the Dock icon on private messages</strong> (while Citron is in the background).</li>
+  <li><strong>Don’t notify while Citron is in front</strong>.</li>
+  <li><strong>Join a channel automatically when invited</strong>.</li>
 </ul>
-<p>Citron only notifies you about windows you’re not looking at. Notifications show up even while Citron is in front, with a sound.</p>
 <p><strong>Click a notification</strong> to bring Citron forward on that conversation.</p>
 <figure class="shot">
   <!-- SCREENSHOT: notification-banner.png — macOS notification banner from Citron for a private message -->
@@ -83,8 +86,8 @@
 <h2 id="ignore">Ignoring someone</h2>
 <p>Type <code>/ignore nick</code>, or right-click someone in the member list and choose <strong>Ignore</strong>. Their channel messages, private messages, notices and CTCP requests are hidden. <code>/ignore</code> on its own shows the list; <code>/unignore nick</code> undoes it. You can also manage the list in <strong>Server Properties → Ignores</strong> (<kbd>⌘U</kbd>), using masks like <code>*!*@spam.example.net</code>.</p>
 
-<h2 id="later">Coming later</h2>
-<p>A Mentions window that collects mentions from all servers, and per-event notification and sound choices, are planned. See <a href="coming-soon.html">Coming soon</a>.</p>
+<h2 id="mentions">The Mentions window</h2>
+<p><strong>View → Mentions</strong> (<kbd>⇧⌘M</kbd>) collects every mention and private message from all your servers since Citron started, newest first. Filter it with the search field, double-click one to go to that conversation, and use <strong>Clear</strong> to empty the list.</p>
 <nav class="page-nav" aria-label="Previous and next page">
   <a href="themes.html" rel="prev">← Themes and appearance</a>
   <a href="logs.html" rel="next">Logs and search →</a>

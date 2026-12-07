@@ -765,3 +765,25 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Settings → Notifications: the highlight word box is visible (Batch 13e2)"; Added: "Member menu shows Unignore for ignored people (Batch 13e2)".
 - Commit `Fix highlight word field; Unignore in member menu` and push `main`. Confirm CI and Pages pass.
 - User checks in Xcode (⌘R): Settings → Notifications → type `citron` → Add → listed. Right-click an ignored member → "Unignore" → messages show again.
+
+### Batch 13f — Events with notifications and sounds; Mentions window
+**Status:** In progress.
+
+Claude has written (read, don't redesign):
+- **SessionKit**: `ChatEvent` (kinds: highlight, new private message, private message, private notice, channel message, channel notice, kicked, invited, logged in, disconnected) in `ChatModels.swift`; `NetworkState.drainEvents()` and events from messages, KICK (you) and INVITE. New test file `Tests/SessionKitTests/ChatEventTests.swift` (4 tests).
+- **App**: new `App/Citron/Events.swift` (`EventSetting`, `EventSettings` — per-event notify + sound, defaults keep today's behaviour; Dock bounce, quiet while active, join when invited; `Mention`). New `App/Citron/MentionsView.swift` (View → Mentions ⇧⌘M: table, filter, double-click to go there, Clear). `Notifier.swift` (`post(…sound:)`: Default, a macOS sound via NSSound, or none). `ServerConnection.swift` (`onEvent`; logged in / disconnected events). `AppModel.swift` (`handle(_:serverID:)` replaces the notification code in `highlighted`, `mentions`, `mentionsRequested`, `showMention`, `clearMentions`). `CitronApp.swift` (`Window("Mentions")`). `ContentView.swift` (opens it). `CitronCommands.swift` (View → Mentions ⇧⌘M). `SettingsView.swift` (Notifications → **Events** table + 3 options).
+- `site/help/` (notifications, shortcuts, coming-soon) updated.
+
+Steps
+- Add `Events.swift` and `MentionsView.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **177 tests** (34 IRCKit + 138 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Settings → Notifications → Events: notification and sound for each event (highlight, private messages, notices, channel messages, kicked, invited, logged in, disconnected), Dock bounce, quiet while in front, join when invited (Batch 13f)"; "View → Mentions (⇧⌘M): every mention and private message from all servers, with filter; double-click to go there (Batch 13f)".
+- Commit `Events with sounds, Mentions window` and push `main`. Confirm CI and Pages pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. Settings → Notifications → Events: 10 rows with Notify and a sound menu; choosing a sound plays it.
+  2. Set **Highlight** to sound "Submarine". From LimeChat, mention Citron's nick in a channel you're not looking at → notification + Submarine.
+  3. Turn **Channel message** Notify on → any message in another channel notifies; turn it off again.
+  4. From LimeChat, `/invite <citron nick> #citron-test5` → "… invited you to #citron-test5" notification. With "Join a channel automatically when invited" on → Citron joins.
+  5. Put Citron in the background, send a private message from LimeChat → the Dock icon bounces once.
+  6. ⇧⌘M → Mentions lists the mention and the private message; filter works; double-click → main window shows that conversation.

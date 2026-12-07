@@ -39,12 +39,42 @@ private struct GeneralSettingsView: View {
 
 /// Settings → Notifications: words highlighted like your nickname.
 private struct NotificationSettingsView: View {
+    @State private var events = EventSettings.all
+    @AppStorage(EventSettings.bounceKey) private var bounceOnPrivateMessage = true
+    @AppStorage(EventSettings.quietKey) private var quietWhileActive = false
+    @AppStorage(EventSettings.autoJoinKey) private var joinWhenInvited = false
     @State private var words = HighlightSettings.words
     @State private var newWord = ""
     @State private var selection: String?
 
     var body: some View {
         Form {
+            Section {
+                ForEach(ChatEvent.Kind.allCases, id: \.self) { kind in
+                    LabeledContent(EventSettings.title(kind)) {
+                        HStack(spacing: 12) {
+                            Toggle("Notify", isOn: notifyBinding(kind))
+                            Picker("Sound", selection: soundBinding(kind)) {
+                                Text("No sound").tag("")
+                                Text("Default").tag("Default")
+                                Divider()
+                                ForEach(EventSettings.sounds, id: \.self) { Text($0).tag($0) }
+                            }
+                            .labelsHidden()
+                            .frame(width: 130)
+                        }
+                    }
+                }
+            } header: {
+                Text("Events")
+            } footer: {
+                Text("Choose a sound to hear it. Notifications for a conversation you're looking at are skipped.")
+            }
+            Section {
+                Toggle("Bounce the Dock icon on private messages", isOn: $bounceOnPrivateMessage)
+                Toggle("Don't notify while Citron is in front", isOn: $quietWhileActive)
+                Toggle("Join a channel automatically when invited", isOn: $joinWhenInvited)
+            }
             Section {
                 List(selection: $selection) {
                     ForEach(words, id: \.self) { word in
@@ -79,6 +109,27 @@ private struct NotificationSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func notifyBinding(_ kind: ChatEvent.Kind) -> Binding<Bool> {
+        Binding(
+            get: { events[kind]?.notify ?? false },
+            set: { value in
+                events[kind, default: EventSettings.defaultSetting(kind)].notify = value
+                EventSettings.all = events
+            }
+        )
+    }
+
+    private func soundBinding(_ kind: ChatEvent.Kind) -> Binding<String> {
+        Binding(
+            get: { events[kind]?.sound ?? "" },
+            set: { value in
+                events[kind, default: EventSettings.defaultSetting(kind)].sound = value
+                EventSettings.all = events
+                EventSettings.play(value) // preview
+            }
+        )
     }
 
     private func add() {

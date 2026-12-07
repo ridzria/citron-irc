@@ -67,6 +67,10 @@ final class AppModel {
     var channelEditor: ChannelEditor?
     /// Channel → Delete Channel asks first.
     var channelPendingDeletion: String?
+    /// The Mentions window: recent highlights and private messages, newest first.
+    private(set) var mentions: [Mention] = []
+    /// Set to true to open the Mentions window (ContentView opens it).
+    var mentionsRequested = false
     /// The paste dialog (multi-line paste, or Edit → Paste Dialog…): the text to send.
     var pasteText: String?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
@@ -570,6 +574,9 @@ final class AppModel {
         connection.onHighlight = { [weak self] highlight in
             self?.highlighted(highlight, serverID: serverID)
         }
+        connection.onEvent = { [weak self] event in
+            self?.handle(event, serverID: serverID)
+        }
         return connection
     }
 
@@ -594,18 +601,82 @@ final class AppModel {
 
     // MARK: - Notifications and Dock badge
 
+    /// Mentions and private messages: the Dock badge. (Notifications and
+    /// sounds come from `handle(_:serverID:)`.)
     private func highlighted(_ highlight: HighlightEvent, serverID: UUID) {
-        defer { updateDockBadge() }
+        updateDockBadge()
+    }
+
+    /// Settings → Notifications → Events: notification, sound, Dock bounce,
+    /// join when invited; and the Mentions window.
+    private func handle(_ event: ChatEvent, serverID: UUID) {
         // Old lines replayed by a bouncer or history don't notify.
-        guard Date().timeIntervalSince(highlight.line.date) < 300 else { return }
-        let ref = BufferRef(serverID: serverID, bufferID: highlight.bufferID)
-        if isAppActive, selection == ref { return }
-        let serverName = servers.first { $0.id == serverID }?.settings.displayName ?? ""
-        let nick = highlight.line.nick ?? "Someone"
-        let title = highlight.isPrivate ? "\(nick) (\(serverName))" : "\(nick) in \(highlight.bufferName) (\(serverName))"
-        var body = IRCFormatting.strip(highlight.line.text)
-        if highlight.line.kind == .action { body = "* \(nick) \(body)" }
-        notifier.post(title: title, body: body, ref: ref)
+        guard Date().timeIntervalSince(event.date) < 300,
+              let server = servers.first(where: { $0.id == serverID }) else { return }
+        let serverName = server.settings.displayName
+        // An invitation opens the server window (you're not in that channel yet).
+        let ref = BufferRef(
+            serverID: serverID,
+            bufferID: event.kind == .invited ? NetworkState.serverBufferID : event.bufferID
+        )
+        let nick = event.nick ?? "Someone"
+
+        switch event.kind {
+        case .highlight, .newPrivateMessage, .privateMessage:
+            mentions.insert(Mention(
+                ref: ref, serverName: serverName, bufferName: event.bufferName, nick: nick,
+                text: event.text, date: event.date, isPrivate: event.kind != .highlight
+            ), at: 0)
+            if mentions.count > 500 { mentions.removeLast(mentions.count - 500) }
+            if event.kind != .highlight, EventSettings.bounceOnPrivateMessage, !isAppActive {
+                NSApp.requestUserAttention(.informationalRequest)
+            }
+        case .invited:
+            if EventSettings.joinWhenInvited {
+                server.join(channel: event.bufferName)
+            }
+        default:
+            break
+        }
+
+        if isAppActive, selection == ref, event.kind != .kicked { return }
+        let setting = EventSettings.setting(for: event.kind)
+        let quiet = isAppActive && EventSettings.quietWhileActive
+        if setting.notify, !quiet {
+            notifier.post(title: Self.notificationTitle(event, nick: nick, serverName: serverName),
+                          body: Self.notificationBody(event, nick: nick), ref: ref, sound: setting.sound)
+        } else if !quiet {
+            EventSettings.play(setting.sound)
+        }
+    }
+
+    private static func notificationTitle(_ event: ChatEvent, nick: String, serverName: String) -> String {
+        switch event.kind {
+        case .highlight, .channelMessage, .channelNotice: "\(nick) in \(event.bufferName) (\(serverName))"
+        case .newPrivateMessage, .privateMessage, .privateNotice: "\(nick) (\(serverName))"
+        case .kicked: "Kicked from \(event.bufferName) (\(serverName))"
+        case .invited: "\(nick) invited you to \(event.bufferName)"
+        case .loggedIn: "Connected to \(serverName)"
+        case .disconnected: "Disconnected from \(serverName)"
+        }
+    }
+
+    private static func notificationBody(_ event: ChatEvent, nick: String) -> String {
+        switch event.kind {
+        case .kicked: event.text.isEmpty ? "by \(nick)" : "by \(nick): \(event.text)"
+        case .invited: "Type /join \(event.bufferName) to join."
+        default: event.text
+        }
+    }
+
+    /// Mentions window: double-click shows that conversation.
+    func showMention(_ mention: Mention) {
+        selection = mention.ref
+        NSApp.activate()
+    }
+
+    func clearMentions() {
+        mentions = []
     }
 
     /// Dock badge: mentions and private messages you haven't seen yet.

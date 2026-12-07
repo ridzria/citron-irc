@@ -32,6 +32,8 @@ final class ServerConnection: Identifiable {
     @ObservationIgnored var onFocusRequest: ((_ bufferID: String, _ onlyFromServerWindow: Bool) -> Void)?
     /// A new mention or private message arrived.
     @ObservationIgnored var onHighlight: ((HighlightEvent) -> Void)?
+    /// Something for Settings → Notifications → Events (notification / sound).
+    @ObservationIgnored var onEvent: ((ChatEvent) -> Void)?
 
     @ObservationIgnored private var session: IRCSession?
     @ObservationIgnored private var connectedHost: String?
@@ -454,6 +456,9 @@ final class ServerConnection: Identifiable {
                 ChannelListStore.save(saved, serverID: serverID)
             }
         }
+        for chatEvent in state.drainEvents() {
+            onEvent?(chatEvent)
+        }
         if let highlight = state.lastHighlight, highlight.sequence != previousHighlight {
             onHighlight?(highlight)
         }
@@ -472,6 +477,10 @@ final class ServerConnection: Identifiable {
         case .registered(let nickname):
             status = "Online as \(nickname)"
             isOnline = true
+            onEvent?(ChatEvent(
+                kind: .loggedIn, bufferID: NetworkState.serverBufferID, bufferName: settings.displayName,
+                nick: nil, text: "Online as \(nickname)", date: Date()
+            ))
             if settings.invisible {
                 Task { await session.send(IRCMessage(command: "MODE", params: [nickname, "+i"])) }
             }
@@ -480,7 +489,13 @@ final class ServerConnection: Identifiable {
             runLoginCommands()
         case .nicknameChanged(let nickname):
             status = "Online as \(nickname)"
-        case .disconnected(_, let retryIn):
+        case .disconnected(let reason, let retryIn):
+            if isOnline {
+                onEvent?(ChatEvent(
+                    kind: .disconnected, bufferID: NetworkState.serverBufferID, bufferName: settings.displayName,
+                    nick: nil, text: reason ?? "Disconnected", date: Date()
+                ))
+            }
             isOnline = false
             isReconnecting = retryIn != nil
             status = retryIn.map { "Offline, retrying in \($0.components.seconds)s" } ?? "Not connected"

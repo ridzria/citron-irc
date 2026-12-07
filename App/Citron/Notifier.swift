@@ -17,11 +17,14 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
-    func post(title: String, body: String, ref: BufferRef) {
+    /// `sound`: "" silent, "Default" the notification sound, or a macOS
+    /// sound name (played here; notifications can't use system sounds).
+    func post(title: String, body: String, ref: BufferRef, sound: String = "Default") {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = .default
+        content.sound = sound == "Default" ? .default : nil
+        EventSettings.play(sound)
         content.threadIdentifier = "\(ref.serverID.uuidString)/\(ref.bufferID)"
         content.userInfo = ["server": ref.serverID.uuidString, "buffer": ref.bufferID]
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)

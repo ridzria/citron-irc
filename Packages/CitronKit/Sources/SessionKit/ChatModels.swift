@@ -83,6 +83,31 @@ public struct ChatBuffer: Identifiable, Sendable, Hashable {
 }
 
 /// A message that mentions us or was sent to us privately (for notifications).
+/// Something worth a notification or a sound (Settings → Notifications → Events).
+public struct ChatEvent: Sendable, Equatable {
+    public enum Kind: String, Sendable, CaseIterable, Codable {
+        case highlight, newPrivateMessage, privateMessage, privateNotice
+        case channelMessage, channelNotice, kicked, invited, loggedIn, disconnected
+    }
+
+    public let kind: Kind
+    /// Where it happened (for kicked/invited: the channel's name in `bufferName`).
+    public let bufferID: String
+    public let bufferName: String
+    public let nick: String?
+    public let text: String
+    public let date: Date
+
+    public init(kind: Kind, bufferID: String, bufferName: String, nick: String?, text: String, date: Date) {
+        self.kind = kind
+        self.bufferID = bufferID
+        self.bufferName = bufferName
+        self.nick = nick
+        self.text = text
+        self.date = date
+    }
+}
+
 public struct HighlightEvent: Sendable, Equatable {
     public let sequence: Int
     public let bufferID: String

@@ -27,6 +27,8 @@ public struct NetworkState: Sendable {
     private var collectingChannelList: [ChannelListing] = []
     /// Lines added since the last `drainAppendedLines()` (restored history excluded).
     private var appendedLines: [AppendedLine] = []
+    /// Events since the last `drainEvents()` (notifications and sounds).
+    private var pendingEvents: [ChatEvent] = []
 
     /// The buffer the user is looking at. Its unread counts stay at zero.
     public var activeBufferID: String? {
@@ -93,6 +95,11 @@ public struct NetworkState: Sendable {
     }
 
     /// Lines added since the last call, for saving to the logs.
+    public mutating func drainEvents() -> [ChatEvent] {
+        defer { pendingEvents.removeAll(keepingCapacity: true) }
+        return pendingEvents
+    }
+
     public mutating func drainAppendedLines() -> [AppendedLine] {
         defer { appendedLines.removeAll(keepingCapacity: true) }
         return appendedLines
@@ -265,6 +272,10 @@ public struct NetworkState: Sendable {
             if IRCCase.fold(victim) == IRCCase.fold(nickname) {
                 leave(index)
                 append(.kick, "You were kicked by \(kicker)\(reason).", to: index, date: date)
+                pendingEvents.append(ChatEvent(
+                    kind: .kicked, bufferID: buffers[index].id, bufferName: buffers[index].name,
+                    nick: kicker, text: params.count > 2 ? params[2] : "", date: date
+                ))
             } else {
                 buffers[index].members[IRCCase.fold(victim)] = nil
                 append(.kick, "\(victim) was kicked by \(kicker)\(reason).", to: index, date: date)
@@ -371,6 +382,10 @@ public struct NetworkState: Sendable {
         case "INVITE":
             guard params.count >= 2 else { return }
             append(.info, "\(source ?? "Someone") invited you to \(params[1]).", to: 0, date: date)
+            pendingEvents.append(ChatEvent(
+                kind: .invited, bufferID: IRCCase.fold(params[1]), bufferName: params[1],
+                nick: source, text: "", date: date
+            ))
 
         case "ERROR":
             append(.error, params.last ?? "Server error.", to: 0, date: date)
@@ -454,6 +469,7 @@ public struct NetworkState: Sendable {
         // STATUSMSG targets like "@#channel" go to the channel.
         let channelName = String(target.drop(while: { prefixSymbols.contains($0) }))
         let index: Int
+        var isNewConversation = false
         if isChannelName(channelName) {
             index = channelIndex(channelName, create: false) ?? 0
         } else if isSelf {
@@ -470,6 +486,7 @@ public struct NetworkState: Sendable {
                 // unless a conversation with that nick is already open.
                 index = queryIndex(source, create: false) ?? 0
             } else {
+                isNewConversation = queryIndex(source, create: false) == nil
                 index = queryIndex(source, create: true) ?? 0
             }
         } else {
@@ -481,6 +498,21 @@ public struct NetworkState: Sendable {
         let highlight = !isSelf && (isPrivate || Self.mentions(nickname, in: plain)
             || highlightWords.contains { Self.containsWord($0, in: plain) })
         append(kind, text, nick: source ?? nickname, isSelf: isSelf, highlight: highlight, to: index, date: date)
+
+        guard !isSelf, !fromServer, let source else { return }
+        let eventKind: ChatEvent.Kind? = switch (buffers[index].kind, kind) {
+        case (.query, .notice), (.server, .notice): .privateNotice
+        case (.query, _): isNewConversation ? .newPrivateMessage : .privateMessage
+        case (.channel, .notice): .channelNotice
+        case (.channel, _): highlight ? .highlight : .channelMessage
+        default: nil
+        }
+        if let eventKind {
+            pendingEvents.append(ChatEvent(
+                kind: eventKind, bufferID: buffers[index].id, bufferName: buffers[index].name,
+                nick: source, text: plain, date: date
+            ))
+        }
     }
 
     // MARK: - Helpers

@@ -7,6 +7,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Settings → Notifications → Events: notification and sound for each event (highlight, private messages, notices, channel messages, kicked, invited, logged in, disconnected), Dock bounce, quiet while in front, join when invited (Batch 13f)
+- View → Mentions (⇧⌘M): every mention and private message from all servers, with filter; double-click to go there (Batch 13f)
 - Member menu shows Unignore for ignored people (Batch 13e2)
 - Highlight words (Settings → Notifications): highlighted and notified like your nickname (Batch 13e)
 - Ignore list: /ignore, /unignore, right-click → Ignore, Server Properties → Ignores; imported from LimeChat (Batch 13e)
