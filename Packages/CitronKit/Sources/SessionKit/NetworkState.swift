@@ -29,6 +29,9 @@ public struct NetworkState: Sendable {
     private var appendedLines: [AppendedLine] = []
     /// Events since the last `drainEvents()` (notifications and sounds).
     private var pendingEvents: [ChatEvent] = []
+    /// Channels whose WHO reply Citron asked for itself (for away status):
+    /// those replies update the member list without filling the server window.
+    private var silentWho: Set<String> = []
 
     /// The buffer the user is looking at. Its unread counts stay at zero.
     public var activeBufferID: String? {
@@ -95,6 +98,11 @@ public struct NetworkState: Sendable {
     }
 
     /// Lines added since the last call, for saving to the logs.
+    /// Citron is about to send `WHO #channel` to learn who's away.
+    public mutating func expectSilentWho(_ channel: String) {
+        silentWho.insert(IRCCase.fold(channel))
+    }
+
     public mutating func drainEvents() -> [ChatEvent] {
         defer { pendingEvents.removeAll(keepingCapacity: true) }
         return pendingEvents
@@ -390,13 +398,18 @@ public struct NetworkState: Sendable {
         case "ERROR":
             append(.error, params.last ?? "Server error.", to: 0, date: date)
 
+        case "AWAY": // away-notify: "AWAY :message" = away, "AWAY" = back
+            guard let source else { return }
+            setAway(source, params.last.map { !$0.isEmpty } ?? false)
+
         case "PING", "PONG", "CAP", "AUTHENTICATE", "BATCH", "TAGMSG",
-             "ACCOUNT", "AWAY", "CHGHOST", "SETNAME", "333", "329", "366",
+             "ACCOUNT", "CHGHOST", "SETNAME", "333", "329", "366",
              // SASL numerics: SessionCore reports these as events (one clear line each).
              "900", "901", "902", "903", "904", "905", "906", "907", "908":
             break
 
         default:
+            if handleWho(message) { return }
             let isNumeric = message.command.count == 3 && message.command.allSatisfy(\.isNumber)
             guard isNumeric else {
                 append(.info, ([source, message.command].compactMap { $0 } + params).joined(separator: " "), to: 0, date: date)
@@ -605,6 +618,41 @@ public struct NetworkState: Sendable {
             rest = rest[..<bang]
         }
         return ChatMember(nick: String(rest), prefix: prefix)
+    }
+
+    /// Marks someone away (or back) in every channel they're in.
+    private mutating func setAway(_ nick: String, _ away: Bool) {
+        let key = IRCCase.fold(nick)
+        for index in buffers.indices where buffers[index].kind == .channel {
+            if buffers[index].members[key]?.isAway != nil, buffers[index].members[key]?.isAway != away {
+                buffers[index].members[key]?.isAway = away
+            }
+        }
+    }
+
+    /// WHO replies: 352 `me #channel user host server nick H|G…` gives away
+    /// status. Returns true when the reply was one Citron asked for itself
+    /// (not shown in the server window).
+    private mutating func handleWho(_ message: IRCMessage) -> Bool {
+        let params = message.params
+        switch message.command {
+        case "352":
+            guard params.count >= 7 else { return false }
+            let channel = IRCCase.fold(params[1])
+            let key = IRCCase.fold(params[5])
+            if let index = index(of: channel), buffers[index].members[key] != nil {
+                let away = params[6].contains("G")
+                if buffers[index].members[key]?.isAway != away {
+                    buffers[index].members[key]?.isAway = away
+                }
+            }
+            return silentWho.contains(channel)
+        case "315": // end of WHO
+            guard params.count >= 2 else { return false }
+            return silentWho.remove(IRCCase.fold(params[1])) != nil
+        default:
+            return false
+        }
     }
 
     private mutating func applyChannelModes(at index: Int, modes: String, arguments: [String]) {

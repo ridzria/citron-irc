@@ -198,11 +198,14 @@ private struct MemberTableView: NSViewRepresentable {
             // Same colour as the nickname in the messages (theme palette,
             // "Colour nicknames" setting, own colour for yourself).
             let isSelf = IRCCase.fold(member.nick) == IRCCase.fold(ownNickname)
+            // Away people are dimmed, with a tooltip.
+            let colour = style.nickColor(member.nick, isSelf: isSelf)
             text.append(NSAttributedString(string: member.nick, attributes: [
                 .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
-                .foregroundColor: style.nickColor(member.nick, isSelf: isSelf),
+                .foregroundColor: member.isAway ? colour.withAlphaComponent(0.45) : colour,
             ]))
             cell.textField?.attributedStringValue = text
+            cell.toolTip = member.isAway ? "\(member.nick) is away" : nil
             return cell
         }
 

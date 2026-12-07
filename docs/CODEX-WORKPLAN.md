@@ -787,3 +787,24 @@ Steps
   4. From LimeChat, `/invite <citron nick> #citron-test5` → "… invited you to #citron-test5" notification. With "Join a channel automatically when invited" on → Citron joins.
   5. Put Citron in the background, send a private message from LimeChat → the Dock icon bounces once.
   6. ⇧⌘M → Mentions lists the mention and the private message; filter works; double-click → main window shows that conversation.
+
+### Batch 13g — Clickable nicknames and #channels, away status, LimeChat sounds
+**Status:** In progress.
+
+Also from 13f testing, fixed here (`AppModel.swift`, `SettingsView.swift`): **no notification while Citron was minimised** — "you're looking at it" now also needs the main window to be the key window, visible, not minimised and not covered (`isLookingAtMainWindow`); **invitations always notify** (like kicks); the **sound menus line up** on the right in Settings → Notifications. If `NSApp.keyWindow?.identifier` for the main window doesn't start with "main", report its actual value (don't redesign). Add to `CHANGELOG.md` → Fixed: "Notifications arrive while Citron's window is minimised or hidden (Batch 13g)"; Changed: "Invitations always notify (Batch 13g)". User check: minimise Citron, mention it from LimeChat → notification; invite it while looking at the server window → notification.
+
+Claude has written (read, don't redesign):
+- **SessionKit**: `ChatMember.isAway`; `NetworkState` handles `AWAY` (away-notify), WHO replies 352/315 (`expectSilentWho` — Citron's own WHO after joining doesn't fill the server window); `LimeChatEventSettings.read(fromPropertyList:)` (LimeChat `event<Name>Sound` / `event<Name>Growl`). New test file `Tests/SessionKitTests/AwayTests.swift` (2 tests); 1 new test in `LimeChatImportTests.swift`.
+- **App**: `MessageLogView.swift` (nicknames carry `.citronNick`, #channels `.citronChannel` + underline; `MessageTextView` single-click → nickname menu / join channel; normal selection otherwise). `BufferView.swift` passes the handlers. `ServerConnection.swift` (`askWhoIsAway` after joining, ≤ 500 members; `joinAndShow(_:)`). `MemberListView.swift` (away members dimmed, tooltip). `Events.swift` ("Beep" sound, `EventSettings.apply(_:)`). `LimeChatImportView.swift` (Review step: "Also copy LimeChat's notification sounds").
+- `site/help/` (channels, limechat, coming-soon) updated.
+
+Steps
+- No new app files. Run `swift test --package-path Packages/CitronKit`. Expect **180 tests** (34 IRCKit + 141 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Click a nickname in the messages for its menu; click a #channel to join it (Batch 13g)"; "Away people are dimmed in the member list (away-notify and WHO) (Batch 13g)"; "LimeChat import can copy your notification sounds; \"Beep\" sound (Batch 13g)".
+- Commit `Clickable nicknames and channels, away status, LimeChat sounds` and push `main`. Confirm CI and Pages pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. Click a nickname in a message → menu (Open Conversation, Whois, …, Ignore). Dragging across text still selects.
+  2. Someone types `#citron-test6` → it's underlined; click → Citron joins it and shows it.
+  3. Mark LimeChat `/away lunch` → its nick dims in Citron's member list (hover: "… is away"); `/away` → normal again. The server window doesn't fill with WHO lines when you join.
+  4. Server → Import from LimeChat… → Review shows "Also copy LimeChat's notification sounds (4 events)"; Cancel or import a server you don't have — then Settings → Notifications → Events: Logged in = Beep, New private message = Blow, Private message = Bottle, Private notice = Frog.

@@ -639,7 +639,9 @@ final class AppModel {
             break
         }
 
-        if isAppActive, selection == ref, event.kind != .kicked { return }
+        // Skip only what's on screen right now. Being kicked or invited always
+        // notifies: you need to act on it.
+        if isLookingAtMainWindow, selection == ref, event.kind != .kicked, event.kind != .invited { return }
         let setting = EventSettings.setting(for: event.kind)
         let quiet = isAppActive && EventSettings.quietWhileActive
         if setting.notify, !quiet {
@@ -667,6 +669,14 @@ final class AppModel {
         case .invited: "Type /join \(event.bufferName) to join."
         default: event.text
         }
+    }
+
+    /// Citron is in front *and* its main window is on screen (not minimised,
+    /// hidden or covered by another app's window or Space).
+    private var isLookingAtMainWindow: Bool {
+        guard isAppActive, NSApp.isActive, let window = NSApp.keyWindow,
+              window.identifier?.rawValue.hasPrefix("main") == true else { return false }
+        return window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
     }
 
     /// Mentions window: double-click shows that conversation.

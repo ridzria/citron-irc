@@ -16,7 +16,7 @@ enum EventSettings {
     static let autoJoinKey = "events.joinWhenInvited"
 
     /// macOS's built-in alert sounds (/System/Library/Sounds).
-    static let sounds = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse",
+    static let sounds = ["Beep", "Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse",
                          "Ping", "Pop", "Purr", "Sosumi", "Submarine", "Tink"]
 
     static func title(_ kind: ChatEvent.Kind) -> String {
@@ -59,6 +59,20 @@ enum EventSettings {
         }
     }
 
+    /// LimeChat import: copies the sounds and on/off choices LimeChat saved.
+    static func apply(_ limeChat: LimeChatEventSettings) {
+        var settings = all
+        for kind in ChatEvent.Kind.allCases {
+            if let sound = limeChat.sounds[kind.rawValue] {
+                settings[kind, default: defaultSetting(kind)].sound = sounds.contains(sound) ? sound : (sound.isEmpty ? "" : "Default")
+            }
+            if let notify = limeChat.notify[kind.rawValue] {
+                settings[kind, default: defaultSetting(kind)].notify = notify
+            }
+        }
+        all = settings
+    }
+
     static func setting(for kind: ChatEvent.Kind) -> EventSetting {
         all[kind] ?? defaultSetting(kind)
     }
@@ -71,6 +85,10 @@ enum EventSettings {
     @MainActor
     static func play(_ sound: String) {
         guard !sound.isEmpty, sound != "Default" else { return }
+        if sound == "Beep" {
+            NSSound.beep() // the classic alert sound (LimeChat's "Beep")
+            return
+        }
         NSSound(named: NSSound.Name(sound))?.play()
     }
 }

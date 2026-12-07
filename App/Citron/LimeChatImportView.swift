@@ -58,6 +58,9 @@ struct LimeChatImportView: View {
     @State private var rows: [Row] = []
     @State private var problem: String?
     @State private var keychainNote: String?
+    /// LimeChat's Preferences → Event sounds and on/off choices.
+    @State private var limeChatEvents = LimeChatEventSettings()
+    @State private var copyEvents = true
 
     private var chosen: [Row] { rows.filter(\.isChosen) }
 
@@ -129,6 +132,9 @@ struct LimeChatImportView: View {
     }
 
     private func finish(connect: Bool) {
+        if copyEvents, !limeChatEvents.isEmpty {
+            EventSettings.apply(limeChatEvents)
+        }
         model.importLimeChatServers(chosen.map(\.result), connect: connect)
     }
 
@@ -310,6 +316,12 @@ struct LimeChatImportView: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if !limeChatEvents.isEmpty {
+                Toggle(isOn: $copyEvents) {
+                    Text("Also copy LimeChat's notification sounds (\(limeChatEvents.count) event\(limeChatEvents.count == 1 ? "" : "s"))")
+                }
+                .help("Settings → Notifications → Events gets the sounds you chose in LimeChat")
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(chosen) { row in
@@ -364,7 +376,9 @@ struct LimeChatImportView: View {
 
     private func load(_ file: URL) {
         do {
-            let servers = try LimeChatImport.servers(fromPropertyList: Data(contentsOf: file))
+            let data = try Data(contentsOf: file)
+            limeChatEvents = LimeChatEventSettings.read(fromPropertyList: data)
+            let servers = try LimeChatImport.servers(fromPropertyList: data)
             rows = servers.map { server in
                 let added = model.hasServer(host: server.host, nickname: server.nickname)
                 return Row(

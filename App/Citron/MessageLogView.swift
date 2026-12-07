@@ -24,6 +24,11 @@ struct MessageLogView: NSViewRepresentable {
     var markAfterID: Int? = nil
     /// Changes when View → Go To Mark is chosen.
     var markJumpID = 0
+    /// Clicking a nickname in the messages: its menu (same as the member list).
+    var onNickAction: ((MemberAction, String) -> Void)? = nil
+    var isIgnored: ((String) -> Bool)? = nil
+    /// Clicking a #channel in the messages.
+    var onChannel: ((String) -> Void)? = nil
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
@@ -61,6 +66,9 @@ struct MessageLogView: NSViewRepresentable {
 
         context.coordinator.textView = textView
         context.coordinator.log = log
+        textView.onNickAction = onNickAction
+        textView.isIgnored = isIgnored
+        textView.onChannel = onChannel
         context.coordinator.lastFindID = findCommand?.id
         context.coordinator.lastMarkJumpID = markJumpID
         context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: true)
@@ -68,6 +76,11 @@ struct MessageLogView: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        if let textView = context.coordinator.textView {
+            textView.onNickAction = onNickAction
+            textView.isIgnored = isIgnored
+            textView.onChannel = onChannel
+        }
         context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: false)
         if let findCommand, findCommand.id != context.coordinator.lastFindID {
             context.coordinator.lastFindID = findCommand.id
@@ -260,6 +273,76 @@ enum MessageLogCache {
 /// The log's text view. Typing a normal key here sends it to the input box,
 /// so clicking in the log never "eats" what you type.
 final class MessageTextView: NSTextView {
+    var onNickAction: ((MemberAction, String) -> Void)?
+    var isIgnored: ((String) -> Bool)?
+    var onChannel: ((String) -> Void)?
+    private var menuNick: String?
+
+    /// A single click on a nickname opens its menu; on a #channel joins it.
+    /// Anything else (selecting, links) works as usual.
+    override func mouseDown(with event: NSEvent) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard event.clickCount == 1, flags.isEmpty, let storage = textStorage,
+              let index = clickedCharacter(event), index < storage.length else {
+            super.mouseDown(with: event)
+            return
+        }
+        if let nick = storage.attribute(.citronNick, at: index, effectiveRange: nil) as? String, onNickAction != nil {
+            showMenu(for: nick, event: event)
+            return
+        }
+        if let channel = storage.attribute(.citronChannel, at: index, effectiveRange: nil) as? String, let onChannel {
+            onChannel(channel)
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    /// The character under the mouse, only if the click is on its glyph.
+    private func clickedCharacter(_ event: NSEvent) -> Int? {
+        guard let layoutManager, let textContainer else { return nil }
+        var point = convert(event.locationInWindow, from: nil)
+        point.x -= textContainerOrigin.x
+        point.y -= textContainerOrigin.y
+        let glyph = layoutManager.glyphIndex(for: point, in: textContainer)
+        let rect = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: textContainer)
+        guard rect.contains(point) else { return nil }
+        return layoutManager.characterIndexForGlyph(at: glyph)
+    }
+
+    private func showMenu(for nick: String, event: NSEvent) {
+        menuNick = nick
+        let menu = NSMenu()
+        let title = NSMenuItem(title: nick, action: nil, keyEquivalent: "")
+        title.isEnabled = false
+        menu.addItem(title)
+        menu.addItem(.separator())
+        for action in [MemberAction.query, .whois, .copy, .insert] {
+            menu.addItem(item(action))
+        }
+        let ctcp = NSMenuItem(title: "CTCP", action: nil, keyEquivalent: "")
+        let ctcpMenu = NSMenu()
+        for action in [MemberAction.ctcpVersion, .ctcpPing, .ctcpTime] {
+            ctcpMenu.addItem(item(action))
+        }
+        ctcp.submenu = ctcpMenu
+        menu.addItem(ctcp)
+        menu.addItem(item(isIgnored?(nick) == true ? .unignore : .ignore))
+        NSMenu.popUpContextMenu(menu, with: event, for: self)
+    }
+
+    private func item(_ action: MemberAction) -> NSMenuItem {
+        let item = NSMenuItem(title: action.title, action: #selector(nickMenuChosen(_:)), keyEquivalent: "")
+        item.target = self
+        item.tag = action.rawValue
+        return item
+    }
+
+    @objc private func nickMenuChosen(_ sender: NSMenuItem) {
+        guard let nick = menuNick, let action = MemberAction(rawValue: sender.tag) else { return }
+        onNickAction?(action, nick)
+    }
+
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if !flags.contains(.command), !flags.contains(.control),
@@ -270,6 +353,13 @@ final class MessageTextView: NSTextView {
         }
         super.keyDown(with: event)
     }
+}
+
+extension NSAttributedString.Key {
+    /// A nickname in the messages (value: the nick); click for its menu.
+    static let citronNick = NSAttributedString.Key("CitronNick")
+    /// A channel name in the messages (value: the channel); click to join.
+    static let citronChannel = NSAttributedString.Key("CitronChannel")
 }
 
 extension Notification.Name {
@@ -323,12 +413,14 @@ enum LineRenderer {
             let shownNick = style.nickStyle.format(line.isSelf && style.markOwnNick ? nick + " ★" : nick)
             result.append(NSAttributedString(string: shownNick, attributes: base.merging([
                 .font: style.boldFont, .foregroundColor: nickColor,
+                .citronNick: nick, .cursor: NSCursor.pointingHand,
             ]) { $1 }))
             result.append(NSAttributedString(string: "  ", attributes: base))
             result.append(formatted(line.text, base: base, style: style))
         case .action:
             result.append(NSAttributedString(string: "• \(nick) ", attributes: base.merging([
                 .font: style.italicFont, .foregroundColor: nickColor,
+                .citronNick: nick, .cursor: NSCursor.pointingHand,
             ]) { $1 }))
             result.append(formatted(line.text, base: base.merging([.font: style.italicFont]) { $1 }, style: style))
         case .notice:
@@ -347,6 +439,7 @@ enum LineRenderer {
         switch line.kind {
         case .message, .action, .notice, .topic, .info, .error:
             addLinks(to: result)
+            addChannelLinks(to: result, style: style)
         case .join, .part, .quit, .kick, .nick, .mode:
             break
         }
@@ -383,6 +476,24 @@ enum LineRenderer {
             result.append(NSAttributedString(string: run.text, attributes: attributes))
         }
         return result
+    }
+
+    private static let channelPattern = try? NSRegularExpression(pattern: "(?<![\\w#&])[#&][^\\s,:;!?\\x07\\x02\\x03\\x0F\\x16\\x1D\\x1F]*[^\\s,:;.!?\\)\\]\\x07]")
+
+    /// "#channel" in a message becomes clickable (underlined, link colour).
+    private static func addChannelLinks(to text: NSMutableAttributedString, style: RenderStyle) {
+        guard let channelPattern else { return }
+        let string = text.string
+        for match in channelPattern.matches(in: string, range: NSRange(location: 0, length: (string as NSString).length)) {
+            guard text.attribute(.link, at: match.range.location, effectiveRange: nil) == nil else { continue }
+            let name = (string as NSString).substring(with: match.range)
+            text.addAttributes([
+                .citronChannel: name,
+                .foregroundColor: style.link,
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .cursor: NSCursor.pointingHand,
+            ], range: match.range)
+        }
     }
 
     private static func addLinks(to text: NSMutableAttributedString) {

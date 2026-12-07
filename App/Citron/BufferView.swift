@@ -32,7 +32,10 @@ struct BufferView: View {
                 findCommand: model.findCommand,
                 style: appearance.style,
                 markAfterID: model.marks[ref],
-                markJumpID: model.markJumpID
+                markJumpID: model.markJumpID,
+                onNickAction: { action, nick in model.memberAction(action, nick: nick, in: ref) },
+                isIgnored: { nick in model.servers.first { $0.id == ref.serverID }?.isIgnored(nick) ?? false },
+                onChannel: { channel in model.servers.first { $0.id == ref.serverID }?.joinAndShow(channel) }
             )
                 .overlay(alignment: .bottomLeading) {
                     if !visibleMatches.isEmpty {

@@ -7,6 +7,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Click a nickname in the messages for its menu; click a #channel to join it (Batch 13g)
+- Away people are dimmed in the member list (away-notify and WHO) (Batch 13g)
+- LimeChat import can copy your notification sounds; "Beep" sound (Batch 13g)
 - Settings → Notifications → Events: notification and sound for each event (highlight, private messages, notices, channel messages, kicked, invited, logged in, disconnected), Dock bounce, quiet while in front, join when invited (Batch 13f)
 - View → Mentions (⇧⌘M): every mention and private message from all servers, with filter; double-click to go there (Batch 13f)
 - Member menu shows Unignore for ignored people (Batch 13e2)
@@ -62,6 +65,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Fixed
+- Notifications arrive while Citron's window is minimised or hidden (Batch 13g)
 - Settings → Notifications: the highlight word box is visible (Batch 13e2)
 - The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)
 - Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)
@@ -75,6 +79,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- Invitations always notify (Batch 13g)
 - Channel → Delete Channel… asks first (Batch 13e)
 - Settings import says "No new servers" when you already have them all (Batch 13a)
 - The default quit message is plain text without a link (Batch 12g)

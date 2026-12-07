@@ -127,6 +127,25 @@ struct LimeChatImportTests {
         #expect(LimeChatImport.keychainAccounts(clientID: "").nickname.isEmpty)
     }
 
+    @Test func readsEventSounds() throws {
+        // As found in a real LimeChat preferences file.
+        let root: [String: Any] = [
+            "eventLoginSound": "Beep", "eventNewtalkSound": "Blow",
+            "eventTalkTextSound": "Bottle", "eventTalkNoticeSound": "Frog",
+            "eventHighlightGrowl": false, "eventKickedSound": "-",
+        ]
+        let data = try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
+        let events = LimeChatEventSettings.read(fromPropertyList: data)
+        #expect(events.sounds["loggedIn"] == "Beep")
+        #expect(events.sounds["newPrivateMessage"] == "Blow")
+        #expect(events.sounds["privateMessage"] == "Bottle")
+        #expect(events.sounds["privateNotice"] == "Frog")
+        #expect(events.sounds["kicked"] == "")
+        #expect(events.notify["highlight"] == false)
+        #expect(events.count == 6)
+        #expect(LimeChatEventSettings.read(fromPropertyList: Data("x".utf8)).isEmpty)
+    }
+
     @Test func looksInTheUsualPlaces() {
         let files = LimeChatImport.preferenceFiles(home: URL(filePath: "/Users/me"))
         #expect(files.first?.path(percentEncoded: false) == "/Users/me/Library/Preferences/net.limechat.LimeChat-AppStore.plist")

@@ -44,6 +44,8 @@ public struct ChatMember: Identifiable, Sendable, Hashable {
     public var nick: String
     /// Status symbols, highest first, e.g. `"@+"`. Empty for regular users.
     public var prefix: String
+    /// Marked away (IRCv3 away-notify, or a WHO reply).
+    public var isAway = false
     public var id: String { IRCCase.fold(nick) }
 }
 

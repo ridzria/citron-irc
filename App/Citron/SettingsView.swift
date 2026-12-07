@@ -61,7 +61,8 @@ private struct NotificationSettingsView: View {
                                 ForEach(EventSettings.sounds, id: \.self) { Text($0).tag($0) }
                             }
                             .labelsHidden()
-                            .frame(width: 130)
+                            .fixedSize()
+                            .frame(width: 140, alignment: .trailing)
                         }
                     }
                 }

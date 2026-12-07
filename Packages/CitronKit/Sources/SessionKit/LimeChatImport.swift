@@ -204,3 +204,40 @@ public enum LimeChatImport {
         }
     }
 }
+
+/// LimeChat's Preferences → Event choices (only saved once you change them).
+public struct LimeChatEventSettings: Equatable, Sendable {
+    public init() {}
+
+    /// Keyed by `ChatEvent.Kind` raw value → sound name ("Beep", "Glass", …).
+    public var sounds: [String: String] = [:]
+    /// Keyed by `ChatEvent.Kind` raw value → notify on/off.
+    public var notify: [String: Bool] = [:]
+
+    public var isEmpty: Bool { sounds.isEmpty && notify.isEmpty }
+    public var count: Int { Set(sounds.keys).union(notify.keys).count }
+
+    /// LimeChat's event names → Citron's events.
+    static let names: [String: ChatEvent.Kind] = [
+        "Login": .loggedIn, "Disconnect": .disconnected, "Highlight": .highlight,
+        "Newtalk": .newPrivateMessage, "Kicked": .kicked, "Invited": .invited,
+        "ChannelText": .channelMessage, "ChannelNotice": .channelNotice,
+        "TalkText": .privateMessage, "TalkNotice": .privateNotice,
+    ]
+
+    /// Reads `event<Name>Sound` and `event<Name>Growl` from LimeChat's preferences.
+    public static func read(fromPropertyList data: Data) -> LimeChatEventSettings {
+        guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
+              let root = plist as? [String: Any] else { return LimeChatEventSettings() }
+        var result = LimeChatEventSettings()
+        for (name, kind) in names {
+            if let sound = root["event\(name)Sound"] as? String {
+                result.sounds[kind.rawValue] = sound == "-" ? "" : sound
+            }
+            if let notify = root["event\(name)Growl"] as? NSNumber {
+                result.notify[kind.rawValue] = notify.boolValue
+            }
+        }
+        return result
+    }
+}

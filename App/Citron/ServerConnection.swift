@@ -189,6 +189,24 @@ final class ServerConnection: Identifiable {
         state.appendNote("No longer ignoring \(mask).", bufferID: bufferID)
     }
 
+    /// After joining: one quiet WHO to learn who's away (skipped for very
+    /// big channels; away-notify keeps it up to date afterwards).
+    private func askWhoIsAway(in channel: String, using session: IRCSession) {
+        guard let buffer = state.buffer(id: IRCCase.fold(channel)), buffer.members.count <= 500 else { return }
+        state.expectSilentWho(channel)
+        Task { await session.send(IRCMessage(command: "WHO", params: [channel])) }
+    }
+
+    /// Clicking a #channel in the messages: join it (and show it once joined).
+    func joinAndShow(_ channel: String) {
+        if let buffer = state.buffer(id: IRCCase.fold(channel)), buffer.isJoined {
+            onFocusRequest?(buffer.id, false)
+            return
+        }
+        pendingFocus = channel
+        join(channel: channel)
+    }
+
     /// Lists a channel in the sidebar without joining it.
     func listChannel(_ name: String) {
         state.addChannel(name)
@@ -513,6 +531,7 @@ final class ServerConnection: Identifiable {
             }
             if message.command == "366", message.params.count >= 2 { // end of NAMES
                 applyChannelSetup(message.params[1], using: session)
+                askWhoIsAway(in: message.params[1], using: session)
             }
         default:
             break
