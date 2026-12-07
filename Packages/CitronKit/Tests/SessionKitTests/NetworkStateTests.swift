@@ -392,6 +392,15 @@ struct LoggingHookTests {
         #expect(state.buffer(id: "#saved")?.isJoined == true)
     }
 
+    @Test func stopRejoiningKeepsTheWindow() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")))
+        #expect(state.channelsToRejoin == ["#c"])
+        state.stopRejoining("#C")
+        #expect(state.channelsToRejoin.isEmpty)
+        #expect(state.buffer(id: "#c")?.isJoined == true)
+    }
+
     @Test func kindRawValuesAreStable() {
         #expect(ChatLine.Kind.message.rawValue == "message")
         #expect(ChatLine.Kind(rawValue: "action") == .action)

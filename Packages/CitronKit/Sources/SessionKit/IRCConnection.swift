@@ -73,6 +73,17 @@ public actor IRCConnection {
         })
     }
 
+    /// Sends a last message (QUIT) and waits until the network stack has
+    /// taken it, so closing straight afterwards doesn't drop it.
+    public func sendFinal(_ message: IRCMessage) async {
+        guard let connection else { return }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            connection.send(content: message.wireData, completion: .contentProcessed { _ in
+                done.resume()
+            })
+        }
+    }
+
     /// Closes the socket. `reason` is reported in the final `.disconnected` event.
     public func disconnect(reason: String? = nil) {
         close(reason: reason)

@@ -564,3 +564,21 @@ Steps
   4. Details → Leaving comment "Bye from Citron", Save; Disconnect → others see that quit message (check from LimeChat or the other Rizon).
   5. On Login → commands `/msg NickServ INFO tmariaz`, Save & Connect → NickServ's INFO reply appears after joining.
   6. Delete the imported Rizon and import again: Details shows "Leaving..." from LimeChat.
+
+### Batch 12f — Fixes from 12e testing: unticked channels, quit message, +/− buttons
+**Status:** In progress.
+
+Found in Batch 12e testing. Claude has changed (read, don't redesign):
+- **Unticked channel still joined after reconnect** (it was also in "channels open last time"): `AppModel.saveEditor` drops unticked channels from `rememberedChannels`; `ServerConnection.update` calls new `NetworkState.stopRejoining(_:)` for newly unticked channels. Test `stopRejoiningKeepsTheWindow` in `NetworkStateTests.swift`.
+- **Quit message not shown** ("Remote host closed the connection"): QUIT was queued and the socket closed straight away. New `IRCConnection.sendFinal(_:)` waits until QUIT is handed to the network, then `IRCSession.stop` waits 0.3 s before closing.
+- **+ and − buttons different sizes** in On Login: fixed-size icons (`ServerSettingsView.swift`).
+
+Steps
+- No new files. Run `swift test --package-path Packages/CitronKit`. Expect **156 tests** (30 IRCKit + 121 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Unticking Join for a channel in Server Properties stops Citron rejoining it (Batch 12f)"; "Your quit message (Leaving comment) is sent reliably when disconnecting (Batch 12f)"; "Equal-size + / − buttons in Server Properties → On Login (Batch 12f)".
+- Commit `Fix unticked channels rejoining and quit message` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. ⌘U → On Login: untick Join on #citron, Save & Connect → after reconnecting #citron is grey, not joined. Tick it again, Save & Connect → joined.
+  2. Details → Leaving comment "Bye from Citron", Save; Server → Disconnect → LimeChat (in the same channel) shows "tmariaz has quit (Quit: Bye from Citron)" or similar.
+  3. + and − are the same size.

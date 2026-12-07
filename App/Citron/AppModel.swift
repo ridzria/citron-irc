@@ -209,6 +209,10 @@ final class AppModel {
         if let current = servers.first(where: { $0.id == edited.id }) {
             settings.rememberedChannels = current.settings.rememberedChannels
         }
+        // A channel unticked in On Login → Join must not be rejoined just
+        // because it was open last time.
+        let notJoined = Set(settings.savedChannels.map(IRCCase.fold))
+        settings.rememberedChannels.removeAll { notJoined.contains(IRCCase.fold($0)) }
         let passwordsChanged = serverPassword != (Keychain.password(for: settings.serverPasswordKey) ?? "")
             || nicknamePassword != (Keychain.password(for: settings.nicknamePasswordKey) ?? "")
         Keychain.setPassword(serverPassword, for: settings.serverPasswordKey)

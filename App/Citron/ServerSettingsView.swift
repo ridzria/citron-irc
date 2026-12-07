@@ -142,9 +142,13 @@ struct ServerSettingsView: View {
             .frame(minHeight: 200)
 
             HStack(spacing: 4) {
-                Button { addChannel() } label: { Image(systemName: "plus") }
-                Button { removeChannel() } label: { Image(systemName: "minus") }
-                    .disabled(selectedChannel == nil)
+                Button { addChannel() } label: {
+                    Image(systemName: "plus").frame(width: 14, height: 14)
+                }
+                Button { removeChannel() } label: {
+                    Image(systemName: "minus").frame(width: 14, height: 14)
+                }
+                .disabled(selectedChannel == nil)
                 Spacer()
                 Text("Unticked channels stay in the sidebar without joining.")
                     .font(.caption)

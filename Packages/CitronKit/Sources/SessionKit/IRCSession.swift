@@ -46,7 +46,11 @@ public actor IRCSession {
     public func stop(quitMessage: String? = nil) async {
         wantsConnection = false
         if core.phase == .registered {
-            await connection.send(IRCMessage(command: "QUIT", params: quitMessage.map { [$0] } ?? []))
+            // Wait until QUIT is on its way; otherwise the server may see the
+            // socket close first and show "Remote host closed the connection"
+            // instead of the quit message.
+            await connection.sendFinal(IRCMessage(command: "QUIT", params: quitMessage.map { [$0] } ?? []))
+            try? await Task.sleep(for: .milliseconds(300))
         }
         backoffTask?.cancel()
         watchdogTask?.cancel()

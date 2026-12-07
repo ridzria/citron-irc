@@ -126,6 +126,10 @@ final class ServerConnection: Identifiable {
         let oldSaved = Set(settings.savedChannels.map(IRCCase.fold))
         settings = newSettings
         syncSavedChannels(previous: oldSaved)
+        // Newly unticked channels aren't rejoined when reconnecting.
+        for channel in newSettings.savedChannels where !oldSaved.contains(IRCCase.fold(channel)) {
+            state.stopRejoining(channel)
+        }
         if changed { onSettingsChange?(newSettings) }
         guard connectNow else { return }
         if isRunning {

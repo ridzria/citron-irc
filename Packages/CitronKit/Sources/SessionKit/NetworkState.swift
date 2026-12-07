@@ -101,6 +101,13 @@ public struct NetworkState: Sendable {
         _ = channelIndex(name, create: true)
     }
 
+    /// Keeps a channel open but doesn't rejoin it after a reconnect (the user
+    /// unticked "Join" for it in Server Properties).
+    public mutating func stopRejoining(_ name: String) {
+        guard let index = index(of: IRCCase.fold(name)) else { return }
+        buffers[index].wantsJoin = false
+    }
+
     /// Puts saved lines into a buffer that has none yet (on launch), followed
     /// by a separator. Creates the buffer (not joined) if needed. Restored
     /// lines don't count as unread and aren't reported for logging.
