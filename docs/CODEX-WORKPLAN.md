@@ -458,7 +458,7 @@ Your part:
 - User checks in Xcode (⌘R): typing, ↑/↓ history, Tab completion, Return to send, Ctrl+B/K formatting and the "/" command helper all still work.
 
 ### Batch 12b — Import servers from LimeChat
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `523d4c6`; CI run [47756481442](https://github.com/ridzria/citron-irc/actions/runs/47756481442) passed both jobs.
 
 Spec: PLAN.md §9 Batch 12 (LimeChat import part; settings export comes in 12c). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
 - Package `SessionKit`: new `Sources/SessionKit/LimeChatImport.swift` (`LimeChatServer`, `LimeChatImport.servers(fromPropertyList:)`, `preferenceFiles(home:)`), tests in new `Tests/SessionKitTests/LimeChatImportTests.swift` (6 tests).
