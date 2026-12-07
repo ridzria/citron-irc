@@ -476,3 +476,22 @@ Steps
   3. Connect → it joins those channels. (Quit LimeChat first if it's using the same nickname.)
   4. Cancel and Choose File… with a wrong file (any other .plist) → "That file isn't LimeChat's settings file."
   5. LimeChat still works and has all its servers.
+
+### Batch 12b2 — LimeChat import keeps every channel
+**Status:** In progress.
+
+Found in Batch 12b testing: channels LimeChat lists but doesn't auto-join were left behind. Now they're imported as **saved channels**: shown in the sidebar (grey, not joined), joined from the right-click menu. Claude has changed (read, don't redesign):
+- `SessionKit/NetworkState.swift`: `addChannel(_:)` (lists a channel without joining). Test `savedChannelsAreListedButNotJoined` in `NetworkStateTests.swift`.
+- App: `ServerSettings.swift` (`savedChannels`, decoded with a default), `ServerConnection.swift` (lists saved channels at launch, restores their log history, forgets one when it's closed), `ContentView.swift` (sidebar right-click → **Join** on a channel you're not in; "Close" instead of "Leave and Close" for those), `AppModel.swift` (import fills `savedChannels`), `LimeChatImportView.swift` ("8 channels (6 join automatically)").
+- `docs/PLAN.md`: quit confirmation added to Batch 13 — commit it in this batch.
+
+Steps
+- No new files. Run `swift test --package-path Packages/CitronKit`. Expect **148 tests** (30 IRCKit + 113 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "LimeChat import keeps every channel: ones LimeChat didn't join automatically stay in the sidebar; right-click → Join (Batch 12b2)".
+- Commit `Keep non-auto-join channels from LimeChat` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Delete the imported Rizon (`tmariaz`). Server → Import from LimeChat… → Rizon shows "8 channels (6 join automatically)". Import.
+  2. The sidebar shows all 8 under it; Connect → 6 join (the banned one says +b), #python and the other stay grey.
+  3. Right-click #python → Join → it joins. Right-click a grey channel → Close → it's gone, and still gone after quitting and reopening Citron.
+  4. Quit and reopen: the remaining grey channel is still listed.

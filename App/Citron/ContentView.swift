@@ -139,7 +139,11 @@ struct ContentView: View {
         if item.kind == .server {
             ServerMenu(server: server, model: model)
         } else {
-            Button(item.kind == .channel ? "Leave and Close" : "Close") {
+            if item.kind == .channel, !item.isJoined {
+                Button("Join") { server.execute("/join \(item.name)", in: nil) }
+                    .disabled(!server.isConnected)
+            }
+            Button(item.kind == .channel && item.isJoined ? "Leave and Close" : "Close") {
                 server.close(bufferID: item.bufferID)
             }
         }

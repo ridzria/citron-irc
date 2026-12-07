@@ -94,6 +94,13 @@ public struct NetworkState: Sendable {
         return appendedLines
     }
 
+    /// Adds a channel to the sidebar without joining it (LimeChat-style saved
+    /// channels). Does nothing if the channel is already listed.
+    public mutating func addChannel(_ name: String) {
+        guard isChannelName(name) else { return }
+        _ = channelIndex(name, create: true)
+    }
+
     /// Puts saved lines into a buffer that has none yet (on launch), followed
     /// by a separator. Creates the buffer (not joined) if needed. Restored
     /// lines don't count as unread and aren't reported for logging.

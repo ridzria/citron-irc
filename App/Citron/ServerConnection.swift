@@ -49,6 +49,9 @@ final class ServerConnection: Identifiable {
         self.settings = settings
         var state = NetworkState(networkName: settings.displayName, nickname: settings.nickname)
         state.activeBufferID = nil
+        for channel in settings.savedChannels {
+            state.addChannel(channel)
+        }
         self.state = state
     }
 
@@ -216,6 +219,7 @@ final class ServerConnection: Identifiable {
             send([IRCMessage(command: "PART", params: [buffer.name])], noteIn: nil)
         }
         state.removeBuffer(id: buffer.id)
+        forgetSavedChannel(buffer.name)
         rememberOpenChannels()
         memberCache[buffer.id] = nil
         MessageLogCache.removeLog(for: BufferRef(serverID: id, bufferID: buffer.id))
@@ -254,7 +258,7 @@ final class ServerConnection: Identifiable {
         let count = LogSettings.restoreCount
         guard count > 0, settings.saveLogs, let logStore else { return }
         let server = id.uuidString
-        var buffers: [(name: String, isChannel: Bool)] = settings.joinList.map { ($0, true) }
+        var buffers: [(name: String, isChannel: Bool)] = (settings.joinList + settings.savedChannels).map { ($0, true) }
         let recent = await logStore.recentBuffers(server: server, since: Date().addingTimeInterval(-3 * 86_400), limit: 20)
         for summary in recent where !state.isChannelName(summary.bufferName) {
             buffers.append((summary.bufferName, false))
@@ -290,6 +294,16 @@ final class ServerConnection: Identifiable {
         }
         guard !entries.isEmpty else { return }
         Task { await logStore.append(entries) }
+    }
+
+    /// A closed channel no longer stays in the sidebar.
+    private func forgetSavedChannel(_ name: String) {
+        let folded = IRCCase.fold(name)
+        guard settings.savedChannels.contains(where: { IRCCase.fold($0) == folded }) else { return }
+        var updated = settings
+        updated.savedChannels.removeAll { IRCCase.fold($0) == folded }
+        settings = updated
+        onSettingsChange?(updated)
     }
 
     /// Remembers which channels are open, so the next launch rejoins them.

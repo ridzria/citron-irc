@@ -74,8 +74,12 @@ struct LimeChatImportView: View {
         let server = row.server
         var parts = ["\(server.host):\(server.port)\(server.useTLS ? " (TLS)" : "")"]
         if !server.nickname.isEmpty { parts.append(server.nickname) }
-        let count = server.autoJoinChannels.count
-        parts.append(count == 1 ? "1 channel" : "\(count) channels")
+        let count = server.autoJoinChannels.count + server.otherChannels.count
+        var channels = count == 1 ? "1 channel" : "\(count) channels"
+        if !server.otherChannels.isEmpty {
+            channels += " (\(server.autoJoinChannels.count) join automatically)"
+        }
+        parts.append(channels)
         if server.autoConnect { parts.append("connects at startup") }
         if row.alreadyAdded { parts.append("already in Citron") }
         return parts.joined(separator: " · ")

@@ -377,6 +377,21 @@ struct LoggingHookTests {
         #expect(state.buffer(id: "#c")?.lines.count == lines.count)
     }
 
+    @Test func savedChannelsAreListedButNotJoined() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.addChannel("#Saved")
+        state.addChannel("#saved")   // same channel, different case
+        state.addChannel("alice")    // not a channel name: ignored
+        let channels = state.buffers.filter { $0.kind == .channel }
+        #expect(channels.map(\.name) == ["#Saved"])
+        #expect(channels.first?.isJoined == false)
+        #expect(state.channelsToRejoin.isEmpty)
+        // Joining it later uses the same window.
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #saved")))
+        #expect(state.buffers.filter { $0.kind == .channel }.count == 1)
+        #expect(state.buffer(id: "#saved")?.isJoined == true)
+    }
+
     @Test func kindRawValuesAreStable() {
         #expect(ChatLine.Kind.message.rawValue == "message")
         #expect(ChatLine.Kind(rawValue: "action") == .action)

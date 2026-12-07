@@ -22,6 +22,9 @@ struct ServerSettings: Codable, Equatable, Identifiable {
     var saveLogs = true
     /// Channels you were in last time (rejoined on the next launch, like LimeChat).
     var rememberedChannels: [String] = []
+    /// Channels kept in the sidebar but not joined automatically (like
+    /// LimeChat's channel list). Join them from the right-click menu.
+    var savedChannels: [String] = []
 
     init() {}
 
@@ -106,7 +109,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, host, port, useTLS, nickname, realname, channels, useSASL, autoConnect
-        case saveLogs, rememberedChannels
+        case saveLogs, rememberedChannels, savedChannels
     }
 
     init(from decoder: Decoder) throws {
@@ -125,6 +128,7 @@ struct ServerSettings: Codable, Equatable, Identifiable {
         autoConnect = try container.decodeIfPresent(Bool.self, forKey: .autoConnect) ?? false
         saveLogs = try container.decodeIfPresent(Bool.self, forKey: .saveLogs) ?? true
         rememberedChannels = try container.decodeIfPresent([String].self, forKey: .rememberedChannels) ?? []
+        savedChannels = try container.decodeIfPresent([String].self, forKey: .savedChannels) ?? []
     }
 }
 

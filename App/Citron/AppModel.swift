@@ -177,6 +177,7 @@ final class AppModel {
             settings.nickname = item.nickname
             if !item.realname.isEmpty { settings.realname = item.realname }
             settings.channels = item.autoJoinChannels.joined(separator: " ")
+            settings.savedChannels = item.otherChannels
             settings.useSASL = item.useSASL
             settings.autoConnect = item.autoConnect
             Keychain.setPassword(item.serverPassword, for: settings.serverPasswordKey)
