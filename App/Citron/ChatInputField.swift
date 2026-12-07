@@ -125,6 +125,7 @@ struct ChatInputField: NSViewRepresentable {
         Coordinator(parent: self)
     }
 
+    @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: ChatInputField
         var typingObserver: NSObjectProtocol?

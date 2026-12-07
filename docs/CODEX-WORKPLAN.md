@@ -443,3 +443,16 @@ Your part:
 - Also commit the pending `docs/PLAN.md` changes in this batch.
 - Commit `Add working app icon` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): the Dock shows the new icon (if the old blank one stays, run `killall Dock`); Citron → About Citron shows it; System Settings → Appearance → Icon & widget style → Dark / Clear / Tinted: the icon follows each style.
+
+### Batch 12a — Housekeeping: Release warnings, CI, test count
+**Status:** In progress.
+
+Small clean-up from the Batch 14a report, before the bigger Batch 12 work. Claude has changed:
+- `App/Citron/ChatInputField.swift`: the `Coordinator` is now `@MainActor` (same fix as the member list in 9b), which should remove the main-actor isolation warnings in Release builds.
+Your part:
+- **Test count:** run `swift test --package-path Packages/CitronKit` and report the exact total and per-target counts. Expect **141** (30 IRCKit + 106 SessionKit + 5 LogKit). Batch 14a reported 30: find out why (wrong command, filter, or tests not discovered) and report it. If tests are missing from the run, fix the package/test wiring only; don't edit tests or logic.
+- **CI** (`.github/workflows/ci.yml`): rename the job `IRCKit tests` → `Package tests` (it runs all of CitronKit); update `actions/checkout@v4` → `actions/checkout@v5` in both jobs (removes the Node.js 20 deprecation notice).
+- Build **Debug and Release** for My Mac (`CODE_SIGNING_ALLOWED=NO`). Report every remaining warning with file:line. The `ChatInputField.swift` warnings should be gone; if any remain, report them in full and don't fix Swift yourself (beyond a one-line compile fix).
+- `CHANGELOG.md` under [Unreleased] → Fixed: "Removed Swift concurrency warnings in the message box (Batch 12a)".
+- Commit `Fix input field isolation warnings; tidy CI` and push `main`. Confirm CI passes and has no Node.js deprecation annotation (link in handoff).
+- User checks in Xcode (⌘R): typing, ↑/↓ history, Tab completion, Return to send, Ctrl+B/K formatting and the "/" command helper all still work.

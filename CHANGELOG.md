@@ -38,6 +38,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - TLS connection, IRCv3 capability negotiation (14 capabilities), automatic reconnect with backoff (Batch 2)
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
+### Fixed
+- Removed Swift concurrency warnings in the message box (Batch 12a)
+
 ### Changed
 - Themes now cover the topic bar, input box and member list (Batch 9b)
 - /list no longer floods the server window (Batch 8)

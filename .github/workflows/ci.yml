@@ -10,11 +10,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ircKit-tests:
-    name: IRCKit tests
+  package-tests:
+    name: Package tests
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Run tests
         run: swift test --package-path Packages/CitronKit
 
@@ -22,7 +22,7 @@ jobs:
     name: Build Citron.app
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build (unsigned, Universal)
         run: |
           xcodebuild \
