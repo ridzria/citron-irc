@@ -195,6 +195,8 @@ private struct TopicBar: View {
     let topic: String?
     let style: RenderStyle
     @State private var isExpanded = false
+    /// Height of the whole topic, measured so the expanded bar fits it.
+    @State private var fullHeight: CGFloat = 0
 
     var body: some View {
         let plain = topic.map(IRCTextStripper.strip)
@@ -203,8 +205,9 @@ private struct TopicBar: View {
                 // Long topics scroll inside the bar, so the window never grows.
                 ScrollView(.vertical) {
                     topicText(plain, lineLimit: nil)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
                 }
-                .frame(maxHeight: 120)
+                .frame(height: min(max(fullHeight, 20), 120))
             } else {
                 topicText(plain, lineLimit: 2)
             }
