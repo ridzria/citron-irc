@@ -566,7 +566,7 @@ Steps
   6. Delete the imported Rizon and import again: Details shows "Leaving..." from LimeChat.
 
 ### Batch 12f — Fixes from 12e testing: unticked channels, quit message, +/− buttons
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `075fb1b`; CI run [47772231904](https://github.com/ridzria/citron-irc/actions/runs/47772231904) passed both jobs.
 
 Found in Batch 12e testing. Claude has changed (read, don't redesign):
 - **Unticked channel still joined after reconnect** (it was also in "channels open last time"): `AppModel.saveEditor` drops unticked channels from `rememberedChannels`; `ServerConnection.update` calls new `NetworkState.stopRejoining(_:)` for newly unticked channels. Test `stopRejoiningKeepsTheWindow` in `NetworkStateTests.swift`.
