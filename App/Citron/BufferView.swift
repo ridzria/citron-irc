@@ -1,4 +1,5 @@
 import AppKit
+import IRCKit
 import SwiftUI
 import SessionKit
 
@@ -14,6 +15,10 @@ struct BufferView: View {
     @State private var commandSelection = 0
     /// Esc hides the helper until the text changes.
     @State private var helperDismissed = false
+    /// The colour palette above the message box (Ctrl+K or the colour button).
+    @State private var showPalette = false
+    /// Settings → Appearance → "Show formatting buttons".
+    @AppStorage(FormattingButtons.settingKey) private var showFormattingButtons = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,6 +50,13 @@ struct BufferView: View {
                             .padding(.bottom, 6)
                     }
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    if showPalette {
+                        ColorPalette { showPalette = false }
+                            .padding(.horizontal, 10)
+                            .padding(.bottom, 6)
+                    }
+                }
             Divider()
             HStack(spacing: 8) {
                 Text(nickname)
@@ -67,14 +79,24 @@ struct BufferView: View {
                     font: appearance.style.background == nil ? nil : appearance.style.font,
                     onMultilinePaste: buffer.kind == .server ? nil : { text in model.pasteText = text }
                 )
+                if showFormattingButtons, buffer.kind != .server {
+                    FormattingButtons(showPalette: $showPalette)
+                }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .background(themeBackground)
         }
-        .onChange(of: input) { _, _ in
+        .onChange(of: input) { _, newValue in
             commandSelection = 0
             helperDismissed = false
+            // Typing a colour number after Ctrl+K keeps the palette; anything else closes it.
+            if showPalette, newValue.range(of: "\u{03}[0-9]{0,2}(,[0-9]{0,2})?$", options: .regularExpression) == nil {
+                showPalette = false
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .citronShowColorPalette)) { _ in
+            if buffer.kind != .server { showPalette = true }
         }
     }
 
@@ -106,6 +128,10 @@ struct BufferView: View {
     }
 
     private func handleSpecialKey(_ key: InputSpecialKey, _ current: String) -> InputKeyResult {
+        if showPalette, key == .escape {
+            showPalette = false
+            return .handled
+        }
         let matches = visibleMatches
         guard !matches.isEmpty else { return .notHandled }
         let selected = min(commandSelection, matches.count - 1)
@@ -234,7 +260,7 @@ private struct TopicBar: View {
     }
 
     private func topicText(_ plain: String?, lineLimit: Int?) -> some View {
-        Text(plain.map(Self.linked) ?? AttributedString("No topic"))
+        Text(topic.map { Self.formatted($0) } ?? AttributedString("No topic"))
             .font(.callout)
             .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
             .lineLimit(lineLimit)
@@ -253,18 +279,44 @@ private struct TopicBar: View {
             }
     }
 
-    /// The topic with web links made clickable.
-    static func linked(_ text: String) -> AttributedString {
-        var result = AttributedString(text)
+    /// The topic with its mIRC bold/italic/underline/colours, and clickable links.
+    static func formatted(_ raw: String) -> AttributedString {
+        var result = AttributedString()
+        for run in IRCFormatting.parse(raw) {
+            var piece = AttributedString(run.text)
+            let runStyle = run.style
+            if runStyle.bold && runStyle.italic {
+                piece.font = .callout.bold().italic()
+            } else if runStyle.bold {
+                piece.font = .callout.bold()
+            } else if runStyle.italic {
+                piece.font = .callout.italic()
+            } else if runStyle.monospace {
+                piece.font = .callout.monospaced()
+            }
+            if runStyle.underline { piece.underlineStyle = .single }
+            if runStyle.strikethrough { piece.strikethroughStyle = .single }
+            var foreground = runStyle.foreground.flatMap(LineRenderer.color)
+            var background = runStyle.background.flatMap(LineRenderer.color)
+            if runStyle.reverse {
+                swap(&foreground, &background)
+            }
+            if let foreground { piece.foregroundColor = Color(nsColor: foreground) }
+            if let background { piece.backgroundColor = Color(nsColor: background) }
+            result += piece
+        }
+        let text = String(result.characters)
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
             return result
         }
         let matches = detector.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
         for match in matches {
-            guard let url = match.url,
-                  let range = Range(match.range, in: text),
-                  let lower = AttributedString.Index(range.lowerBound, within: result),
-                  let upper = AttributedString.Index(range.upperBound, within: result) else { continue }
+            guard let url = match.url, let range = Range(match.range, in: text) else { continue }
+            // Same characters in `text` and `result`: map by character offset.
+            let start = text.distance(from: text.startIndex, to: range.lowerBound)
+            let count = text.distance(from: range.lowerBound, to: range.upperBound)
+            let lower = result.characters.index(result.characters.startIndex, offsetBy: start)
+            let upper = result.characters.index(lower, offsetBy: count)
             result[lower..<upper].link = url
         }
         return result

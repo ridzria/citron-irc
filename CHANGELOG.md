@@ -7,6 +7,10 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Formatting buttons (B, I, U, colour) beside the message box; they format the selection or what you type next (Batch 13d)
+- Colour palette on Ctrl+K or the colour button: 16 colours with names, ⇧-click for background (Batch 13d)
+- The message box shows bold, italic, underline and colours as you type (Batch 13d)
+- Channel topics show their colours and formatting (Batch 13d)
 - Channel → Add Channel…, Delete Channel and Channel Properties… (⌘I): password, join on connect, and modes/topic set when you create a channel (Batch 13c)
 - Pasting several lines shows them first and sends one line every half second; Edit → Paste Dialog… (⇧⌘V) (Batch 13c)
 - Quitting asks first while you're connected (Settings → General), and disconnects every server so your leaving comment is sent (Batch 13a)

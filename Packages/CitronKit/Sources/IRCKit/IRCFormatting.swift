@@ -104,6 +104,102 @@ public enum IRCFormatting {
         return runs
     }
 
+    /// A piece of the original text (including its control codes), for
+    /// showing formatting live in the message box. Ranges are UTF-16 offsets
+    /// into the original string, so they map straight onto an NSTextView.
+    public struct AnnotatedRun: Sendable, Hashable {
+        public var location: Int
+        public var length: Int
+        public var style: IRCTextStyle
+        /// True for a formatting code (with its colour digits), false for text.
+        public var isCode: Bool
+    }
+
+    /// The whole text split into codes and styled text, nothing removed.
+    public static func annotate(_ text: String) -> [AnnotatedRun] {
+        let scalars = Array(text.unicodeScalars)
+        var runs: [AnnotatedRun] = []
+        var style = IRCTextStyle()
+        var index = 0
+        var offset = 0 // UTF-16 offset of scalars[index]
+
+        func width(_ from: Int, _ to: Int) -> Int {
+            scalars[from..<to].reduce(0) { $0 + $1.utf16.count }
+        }
+        func add(_ start: Int, _ end: Int, isCode: Bool) {
+            let length = width(start, end)
+            guard length > 0 else { return }
+            if !isCode, let last = runs.last, !last.isCode, last.style == style,
+               last.location + last.length == offset {
+                runs[runs.count - 1].length += length
+            } else {
+                runs.append(AnnotatedRun(location: offset, length: length, style: style, isCode: isCode))
+            }
+            offset += length
+        }
+
+        while index < scalars.count {
+            let start = index
+            switch scalars[index].value {
+            case 0x02: style.bold.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x1D: style.italic.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x1F: style.underline.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x1E: style.strikethrough.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x11: style.monospace.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x16: style.reverse.toggle(); index += 1; add(start, index, isCode: true)
+            case 0x0F: style = IRCTextStyle(); index += 1; add(start, index, isCode: true)
+            case 0x03:
+                index += 1
+                let (foreground, foregroundLength) = number(in: scalars, at: index)
+                if let foreground {
+                    index += foregroundLength
+                    style.foreground = paletteColor(foreground)
+                    if index + 1 < scalars.count, scalars[index] == ",", isDigit(scalars[index + 1]) {
+                        let (background, backgroundLength) = number(in: scalars, at: index + 1)
+                        if let background {
+                            style.background = paletteColor(background)
+                            index += 1 + backgroundLength
+                        }
+                    }
+                } else {
+                    style.foreground = nil
+                    style.background = nil
+                }
+                add(start, index, isCode: true)
+            case 0x04:
+                index += 1
+                if let foreground = hex(in: scalars, at: index) {
+                    index += 6
+                    style.foreground = .rgb(foreground)
+                    if index < scalars.count, scalars[index] == ",", let background = hex(in: scalars, at: index + 1) {
+                        style.background = .rgb(background)
+                        index += 7
+                    }
+                } else {
+                    style.foreground = nil
+                    style.background = nil
+                }
+                add(start, index, isCode: true)
+            default:
+                var end = index + 1
+                while end < scalars.count, !isCodeScalar(scalars[end]) { end += 1 }
+                index = end
+                add(start, end, isCode: false)
+            }
+        }
+        return runs
+    }
+
+    private static func isCodeScalar(_ scalar: Unicode.Scalar) -> Bool {
+        [0x02, 0x03, 0x04, 0x0F, 0x11, 0x16, 0x1D, 0x1E, 0x1F].contains(scalar.value)
+    }
+
+    /// The 16 classic mIRC colour names (0–15), for the colour palette.
+    public static let colorNames = [
+        "White", "Black", "Navy", "Green", "Red", "Maroon", "Purple", "Orange",
+        "Yellow", "Light green", "Teal", "Cyan", "Blue", "Pink", "Grey", "Light grey",
+    ]
+
     /// The text without any formatting codes.
     public static func strip(_ text: String) -> String {
         parse(text).map(\.text).joined()

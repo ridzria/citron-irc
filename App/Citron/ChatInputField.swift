@@ -57,6 +57,8 @@ struct ChatInputField: NSViewRepresentable {
         field.cell?.isScrollable = true
         field.cell?.wraps = false
         field.placeholderString = placeholder
+        // Live formatting: the editor keeps the bold/colour attributes we set.
+        field.allowsEditingTextAttributes = true
         field.delegate = context.coordinator
         DispatchQueue.main.async {
             field.window?.makeFirstResponder(field)
@@ -72,6 +74,24 @@ struct ChatInputField: NSViewRepresentable {
                 guard let field, let text, field.window != nil else { return }
                 field.window?.makeFirstResponder(field)
                 (field.currentEditor() as? NSTextView)?.insertText(text, replacementRange: NSRange(location: NSNotFound, length: 0))
+            }
+        }
+        // The B / I / U buttons and the colour palette.
+        context.coordinator.formattingObserver = NotificationCenter.default.addObserver(
+            forName: .citronInsertFormatting,
+            object: nil,
+            queue: .main
+        ) { [weak field, weak coordinator = context.coordinator] notification in
+            let code = notification.userInfo?["code"] as? String
+            let close = notification.userInfo?["close"] as? String
+            let colour = notification.userInfo?["colour"] as? String
+            MainActor.assumeIsolated {
+                guard let field, let coordinator, field.window?.isKeyWindow == true else { return }
+                var info: [AnyHashable: Any] = [:]
+                if let code { info["code"] = code }
+                if let close { info["close"] = close }
+                if let colour { info["colour"] = colour }
+                coordinator.insertFormatting(in: field, info: info)
             }
         }
         // Ctrl+B/K/U/I/R/O while typing here insert formatting codes.
@@ -99,6 +119,10 @@ struct ChatInputField: NSViewRepresentable {
                 editor.insertText(code, replacementRange: NSRange(location: NSNotFound, length: 0))
                 return true
             }
+            if inserted, key == "k" {
+                // Ctrl+K: show the colour palette above the message box.
+                NotificationCenter.default.post(name: .citronShowColorPalette, object: nil)
+            }
             return inserted ? nil : event
         }
         return field
@@ -111,6 +135,9 @@ struct ChatInputField: NSViewRepresentable {
         if let monitor = coordinator.keyMonitor {
             NSEvent.removeMonitor(monitor)
         }
+        if let observer = coordinator.formattingObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
@@ -119,6 +146,7 @@ struct ChatInputField: NSViewRepresentable {
             if let editor = field.currentEditor() as? NSTextView {
                 editor.string = text
                 editor.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
+                context.coordinator.restyle(field)
             } else {
                 field.stringValue = text
             }
@@ -144,6 +172,7 @@ struct ChatInputField: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var parent: ChatInputField
         var typingObserver: NSObjectProtocol?
+        var formattingObserver: NSObjectProtocol?
         var keyMonitor: Any?
 
         init(parent: ChatInputField) {
@@ -153,10 +182,49 @@ struct ChatInputField: NSViewRepresentable {
         func controlTextDidBeginEditing(_ notification: Notification) {
             guard let field = notification.object as? NSTextField else { return }
             (field.currentEditor() as? NSTextView)?.insertionPointColor = parent.textColor ?? .labelColor
+            restyle(field)
+        }
+
+        /// Shows bold, colours etc. in the message box as you type.
+        func restyle(_ field: NSTextField) {
+            guard let editor = field.currentEditor() as? NSTextView, !editor.hasMarkedText(),
+                  let storage = editor.textStorage else { return }
+            LineRenderer.applyLiveFormatting(
+                to: storage,
+                font: parent.font ?? .preferredFont(forTextStyle: .body),
+                color: parent.textColor ?? .labelColor
+            )
+        }
+
+        /// B / I / U buttons and the colour palette. With a selection, the
+        /// code wraps it; without, it's inserted for what you type next. A
+        /// colour right after Ctrl+K only adds its number.
+        func insertFormatting(in field: NSTextField, info: [AnyHashable: Any]) {
+            if field.currentEditor() == nil {
+                field.window?.makeFirstResponder(field)
+            }
+            guard let editor = field.currentEditor() as? NSTextView else { return }
+            let range = editor.selectedRange()
+            let text = editor.string as NSString
+            var open = info["code"] as? String ?? ""
+            var close = info["close"] as? String
+            if let colour = info["colour"] as? String {
+                let afterCtrlK = range.length == 0 && range.location > 0
+                    && text.substring(with: NSRange(location: range.location - 1, length: 1)) == "\u{03}"
+                open = afterCtrlK ? colour : "\u{03}" + colour
+                close = "\u{03}"
+            }
+            guard !open.isEmpty else { return }
+            if range.length > 0, let close {
+                editor.insertText(open + text.substring(with: range) + close, replacementRange: range)
+            } else {
+                editor.insertText(open, replacementRange: range)
+            }
         }
 
         func controlTextDidChange(_ notification: Notification) {
             guard let field = notification.object as? NSTextField else { return }
+            restyle(field)
             parent.text = field.stringValue
             parent.onEdit()
         }

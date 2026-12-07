@@ -275,6 +275,11 @@ final class MessageTextView: NSTextView {
 extension Notification.Name {
     /// Posted by the message log when the user types there; the input box takes over.
     static let citronTypeIntoInput = Notification.Name("CitronTypeIntoInput")
+    /// Ctrl+K in the message box: show the colour palette.
+    static let citronShowColorPalette = Notification.Name("CitronShowColorPalette")
+    /// The formatting buttons / palette: insert codes in the message box.
+    /// userInfo: "code" + optional "close", or "colour" ("04" or "04,08").
+    static let citronInsertFormatting = Notification.Name("CitronInsertFormatting")
 }
 
 /// Turns a `ChatLine` into styled text for the log, using the current theme.
@@ -390,8 +395,38 @@ enum LineRenderer {
         }
     }
 
+    /// Restyles the message box's text in place, so you see bold, colours
+    /// etc. while typing. The control codes stay in the text (invisible).
+    static func applyLiveFormatting(to storage: NSTextStorage, font: NSFont, color baseColor: NSColor) {
+        let full = NSRange(location: 0, length: storage.length)
+        storage.beginEditing()
+        storage.setAttributes([.font: font, .foregroundColor: baseColor], range: full)
+        for run in IRCFormatting.annotate(storage.string) where !run.isCode {
+            let range = NSRange(location: run.location, length: run.length)
+            guard NSMaxRange(range) <= storage.length else { continue }
+            let runStyle = run.style
+            var runFont = runStyle.monospace ? NSFont.monospacedSystemFont(ofSize: font.pointSize, weight: .regular) : font
+            if runStyle.bold { runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .boldFontMask) }
+            if runStyle.italic { runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .italicFontMask) }
+            var attributes: [NSAttributedString.Key: Any] = [.font: runFont]
+            if runStyle.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+            if runStyle.strikethrough { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
+            var foreground = runStyle.foreground.flatMap(color) ?? baseColor
+            var background = runStyle.background.flatMap(color)
+            if runStyle.reverse {
+                let swapped = background ?? NSColor.textBackgroundColor
+                background = foreground
+                foreground = swapped
+            }
+            attributes[.foregroundColor] = foreground
+            if let background { attributes[.backgroundColor] = background }
+            storage.addAttributes(attributes, range: range)
+        }
+        storage.endEditing()
+    }
+
     /// The classic 16 mIRC colours; others fall back to the default colour.
-    private static func color(_ color: IRCColor) -> NSColor? {
+    static func color(_ color: IRCColor) -> NSColor? {
         switch color {
         case .rgb(let value):
             return NSColor(

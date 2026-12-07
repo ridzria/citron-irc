@@ -38,6 +38,7 @@ private struct GeneralSettingsView: View {
 /// Theme, font and message layout, with a live preview.
 private struct AppearanceSettingsView: View {
     @Bindable private var store = AppearanceStore.shared
+    @AppStorage(FormattingButtons.settingKey) private var showFormattingButtons = true
 
     var body: some View {
         Form {
@@ -106,6 +107,7 @@ private struct AppearanceSettingsView: View {
                 }
                 Toggle("Colour nicknames", isOn: $store.colorNicknames)
                 Toggle("Mark your own messages with ★", isOn: $store.markOwnNick)
+                Toggle("Show formatting buttons (B, I, U, colour) by the message box", isOn: $showFormattingButtons)
                 Toggle("Show joins, parts and quits", isOn: $store.showJoinsParts)
             }
 

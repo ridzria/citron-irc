@@ -705,3 +705,27 @@ Steps
   3. Channel → Delete Channel → it leaves and disappears; not in ⌘U → On Login.
   4. Copy three lines of text, click the message box in #citron, ⌘V → the paste dialog shows "3 lines" → Send → three messages, half a second apart.
   5. ⇧⌘V → dialog with the clipboard; Cancel.
+
+### Batch 13d — Formatting made friendly: buttons, colour palette, live preview, coloured topics
+**Status:** In progress.
+
+Claude has changed (read, don't redesign):
+- **IRCKit**: `IRCFormatting.annotate(_:)` (`AnnotatedRun`: UTF-16 ranges of codes and styled text) and `colorNames`. New test file `Tests/IRCKitTests/IRCAnnotateTests.swift` (4 tests).
+- **App**: new `App/Citron/FormattingControls.swift` (`FormattingButtons` B/I/U/colour, `ColorPalette` 16 swatches — click text colour, ⇧-click background, Plain, Close — and `FormattingInsert`). `MessageLogView.swift` (`LineRenderer.applyLiveFormatting`, `LineRenderer.color` now internal; notifications `.citronShowColorPalette`, `.citronInsertFormatting`). `ChatInputField.swift` (`allowsEditingTextAttributes`, restyles as you type (not during IME composition), inserts codes around the selection, Ctrl+K also shows the palette). `BufferView.swift` (palette overlay, buttons, Esc closes palette; `TopicBar.formatted` — topic in colour with clickable links). `SettingsView.swift` (Appearance → "Show formatting buttons").
+- `site/help/` (formatting, themes, coming-soon) updated.
+
+Steps
+- Add `FormattingControls.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **167 tests** (34 IRCKit + 128 SessionKit + 5 LogKit; report exact numbers).
+- Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Formatting buttons (B, I, U, colour) beside the message box; they format the selection or what you type next (Batch 13d)"; "Colour palette on Ctrl+K or the colour button: 16 colours with names, ⇧-click for background (Batch 13d)"; "The message box shows bold, italic, underline and colours as you type (Batch 13d)"; "Channel topics show their colours and formatting (Batch 13d)".
+- Commit `Formatting buttons, colour palette, live formatting, coloured topics` and push `main`. Confirm CI and Pages pass (links in handoff).
+- User checks in Xcode (⌘R):
+  1. Buttons B I U and a palette icon sit right of the message box (not in the server window). Hover → "Bold (⌃B)" etc.
+  2. Type `hello world`, select `world`, click **B** → `world` turns bold in the box; send → bold in the channel (LimeChat sees it bold too).
+  3. Ctrl+K → palette appears above the box; click red → type `red text` → it's red in the box; send.
+  4. Click the palette button, ⇧-click yellow, type → yellow background. **Plain** ends the colour. Esc closes the palette.
+  5. Ctrl+K then type `4` → palette stays; type a letter → palette closes, text is red.
+  6. A channel with a coloured topic (or set one: `/topic ` + Ctrl+K 4 + `red` ) → the topic bar shows the colour; links still open.
+  7. Settings → Appearance → untick "Show formatting buttons" → they disappear.
+  8. Japanese/Chinese input method (if you use one) still works in the message box.
