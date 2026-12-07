@@ -1,0 +1,96 @@
+import Foundation
+import Testing
+@testable import SessionKit
+
+@Suite("LimeChat import")
+struct LimeChatImportTests {
+    private func plist(_ clients: [[String: Any]], format: PropertyListSerialization.PropertyListFormat = .xml) throws -> Data {
+        let root: [String: Any] = ["version": 3, "world": ["clients": clients, "autoop": [String]()]]
+        return try PropertyListSerialization.data(fromPropertyList: root, format: format, options: 0)
+    }
+
+    private func channel(_ name: String, autoJoin: Bool, type: Int = 0) -> [String: Any] {
+        ["name": name, "auto_join": autoJoin, "type": type, "password": "", "mode": "+sn"]
+    }
+
+    @Test func readsServersLikeLimeChatSavesThem() throws {
+        let data = try plist([
+            [
+                "name": "Rizon", "host": "irc.rizon.net", "port": 6667, "ssl": false,
+                "nick": "tmariaz", "realname": "", "auto_connect": true, "useSASL": false,
+                "password": "",
+                "channels": [channel("#one", autoJoin: true), channel("#python", autoJoin: false), channel("#citron", autoJoin: true)],
+            ],
+            [
+                "name": "irc.libera.chat", "host": "irc.libera.chat", "port": 6697, "ssl": true,
+                "nick": "tmariaz", "realname": "tmariaz", "auto_connect": false, "useSASL": true,
+                "password": "", "nickPassword": "secret",
+                "channels": [channel("#elixir", autoJoin: true)],
+            ],
+        ])
+        let servers = try LimeChatImport.servers(fromPropertyList: data)
+        #expect(servers.count == 2)
+
+        let rizon = servers[0]
+        #expect(rizon.name == "Rizon")
+        #expect(rizon.host == "irc.rizon.net")
+        #expect(rizon.port == 6667)
+        #expect(rizon.useTLS == false)
+        #expect(rizon.nickname == "tmariaz")
+        #expect(rizon.autoConnect == true)
+        #expect(rizon.useSASL == false)
+        #expect(rizon.autoJoinChannels == ["#one", "#citron"])
+        #expect(rizon.otherChannels == ["#python"])
+        #expect(rizon.serverPassword == nil)
+        #expect(rizon.nicknamePassword == nil)
+
+        let libera = servers[1]
+        #expect(libera.useTLS == true)
+        #expect(libera.port == 6697)
+        #expect(libera.realname == "tmariaz")
+        #expect(libera.nicknamePassword == "secret")
+        #expect(libera.autoJoinChannels == ["#elixir"])
+    }
+
+    @Test func readsBinaryPlists() throws {
+        let data = try plist([["host": "irc.oftc.net", "nick": "me"]], format: .binary)
+        let servers = try LimeChatImport.servers(fromPropertyList: data)
+        #expect(servers.map(\.host) == ["irc.oftc.net"])
+        // Missing values get sensible defaults; the name falls back to the host.
+        #expect(servers[0].name == "irc.oftc.net")
+        #expect(servers[0].port == 6667)
+        #expect(servers[0].autoJoinChannels.isEmpty)
+    }
+
+    @Test func fixesChannelNamesAndSkipsPrivateChats() throws {
+        let data = try plist([[
+            "host": "irc.example.net",
+            "channels": [channel("plain", autoJoin: true), channel("&local", autoJoin: true), channel("alice", autoJoin: true, type: 1), channel("", autoJoin: true)],
+        ]])
+        let server = try #require(try LimeChatImport.servers(fromPropertyList: data).first)
+        #expect(server.autoJoinChannels == ["#plain", "&local"])
+    }
+
+    @Test func skipsServersWithoutHostAndBadPorts() throws {
+        let data = try plist([["host": "  ", "nick": "x"], ["host": "irc.example.net", "port": 99999]])
+        let servers = try LimeChatImport.servers(fromPropertyList: data)
+        #expect(servers.count == 1)
+        #expect(servers[0].port == 6667)
+    }
+
+    @Test func rejectsOtherFiles() throws {
+        #expect(throws: LimeChatImport.ImportError.notLimeChatSettings) {
+            try LimeChatImport.servers(fromPropertyList: Data("not a plist".utf8))
+        }
+        let other = try PropertyListSerialization.data(fromPropertyList: ["something": "else"], format: .xml, options: 0)
+        #expect(throws: LimeChatImport.ImportError.notLimeChatSettings) {
+            try LimeChatImport.servers(fromPropertyList: other)
+        }
+    }
+
+    @Test func looksInTheUsualPlaces() {
+        let files = LimeChatImport.preferenceFiles(home: URL(filePath: "/Users/me"))
+        #expect(files.first?.path(percentEncoded: false) == "/Users/me/Library/Preferences/net.limechat.LimeChat-AppStore.plist")
+        #expect(files.count == 3)
+    }
+}

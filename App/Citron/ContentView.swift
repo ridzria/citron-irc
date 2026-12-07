@@ -110,6 +110,9 @@ struct ContentView: View {
             openWindow(id: "channel-list", value: serverID)
             model.channelListToOpen = nil
         }
+        .sheet(isPresented: $model.isShowingLimeChatImport) {
+            LimeChatImportView(model: model)
+        }
         .sheet(item: $model.prompt) { prompt in
             PromptView(prompt: prompt, model: model)
         }

@@ -39,6 +39,8 @@ final class AppModel {
     var prompt: Prompt?
     var editor: Editor?
     var serverPendingDeletion: ServerConnection?
+    /// Server → Import from LimeChat… sheet.
+    var isShowingLimeChatImport = false
     /// Set to a server ID to open its Channel List window (ContentView opens it).
     var channelListToOpen: UUID?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
@@ -151,6 +153,41 @@ final class AppModel {
             selection = servers.first.map { BufferRef(serverID: $0.id, bufferID: NetworkState.serverBufferID) }
         }
         serverPendingDeletion = nil
+    }
+
+    /// True if a server with this host and nickname is already in the list.
+    func hasServer(host: String, nickname: String) -> Bool {
+        servers.contains {
+            $0.settings.host.lowercased() == host.lowercased()
+                && IRCCase.fold($0.settings.nickname) == IRCCase.fold(nickname)
+        }
+    }
+
+    /// Adds servers read from LimeChat. They aren't connected now: LimeChat
+    /// may still be running with the same nickname.
+    func importLimeChatServers(_ imported: [LimeChatServer]) {
+        isShowingLimeChatImport = false
+        var firstAdded: ServerConnection?
+        for item in imported {
+            var settings = ServerSettings()
+            settings.name = item.name
+            settings.host = item.host
+            settings.port = item.port
+            settings.useTLS = item.useTLS
+            settings.nickname = item.nickname
+            if !item.realname.isEmpty { settings.realname = item.realname }
+            settings.channels = item.autoJoinChannels.joined(separator: " ")
+            settings.useSASL = item.useSASL
+            settings.autoConnect = item.autoConnect
+            Keychain.setPassword(item.serverPassword, for: settings.serverPasswordKey)
+            Keychain.setPassword(item.nicknamePassword, for: settings.nicknamePasswordKey)
+            let connection = makeConnection(settings)
+            servers.append(connection)
+            firstAdded = firstAdded ?? connection
+        }
+        guard let firstAdded else { return }
+        saveServers()
+        selection = BufferRef(serverID: firstAdded.id, bufferID: NetworkState.serverBufferID)
     }
 
     /// Saves the server properties sheet.

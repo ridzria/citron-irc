@@ -41,6 +41,7 @@ struct CitronCommands: Commands {
                 .disabled(server == nil)
             Divider()
             Button("Add Server…") { model.addServer() }
+            Button("Import from LimeChat…") { model.isShowingLimeChatImport = true }
             Button("Copy Server") { model.copySelectedServer() }
                 .disabled(server == nil)
             Button("Delete Server…") { model.serverPendingDeletion = server }

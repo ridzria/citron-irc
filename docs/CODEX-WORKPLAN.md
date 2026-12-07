@@ -456,3 +456,23 @@ Your part:
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Removed Swift concurrency warnings in the message box (Batch 12a)".
 - Commit `Fix input field isolation warnings; tidy CI` and push `main`. Confirm CI passes and has no Node.js deprecation annotation (link in handoff).
 - User checks in Xcode (⌘R): typing, ↑/↓ history, Tab completion, Return to send, Ctrl+B/K formatting and the "/" command helper all still work.
+
+### Batch 12b — Import servers from LimeChat
+**Status:** In progress.
+
+Spec: PLAN.md §9 Batch 12 (LimeChat import part; settings export comes in 12c). Claude has written all Swift code; your job is project wiring, tests, build, changelog and commit. Code (read, don't redesign):
+- Package `SessionKit`: new `Sources/SessionKit/LimeChatImport.swift` (`LimeChatServer`, `LimeChatImport.servers(fromPropertyList:)`, `preferenceFiles(home:)`), tests in new `Tests/SessionKitTests/LimeChatImportTests.swift` (6 tests).
+- App: new `App/Citron/LimeChatImportView.swift` (the sheet). Changed `AppModel.swift` (`isShowingLimeChatImport`, `hasServer(host:nickname:)`, `importLimeChatServers(_:)`), `CitronCommands.swift` (Server → Import from LimeChat…), `ContentView.swift` (shows the sheet).
+
+Steps
+- Add `LimeChatImportView.swift` to the `Citron` target.
+- Run `swift test --package-path Packages/CitronKit`. Expect **147 tests** (30 IRCKit + 112 SessionKit + 5 LogKit; report the exact numbers). Report failures in full; don't edit tests or logic.
+- Build **Debug and Release** for My Mac (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
+- `CHANGELOG.md` under [Unreleased] → Added: "Server → Import from LimeChat…: copies your LimeChat servers, nicknames and auto-join channels into Citron (Batch 12b)".
+- Commit `Import servers from LimeChat` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R):
+  1. Server → Import from LimeChat… → a sheet lists LimeChat's servers (Rizon, irc.libera.chat) with host:port, nickname, number of channels. Ones already in Citron say "already in Citron" and are unticked.
+  2. Tick one (e.g. LimeChat's Rizon), Import → it appears in the sidebar (not connected). Server Properties (⌘U): host, port, TLS off, nickname and the auto-join channels match LimeChat.
+  3. Connect → it joins those channels. (Quit LimeChat first if it's using the same nickname.)
+  4. Cancel and Choose File… with a wrong file (any other .plist) → "That file isn't LimeChat's settings file."
+  5. LimeChat still works and has all its servers.

@@ -1,0 +1,134 @@
+import Foundation
+
+/// One server from LimeChat's settings (Server → Import from LimeChat…).
+public struct LimeChatServer: Equatable, Sendable {
+    public var name: String
+    public var host: String
+    public var port: UInt16
+    public var useTLS: Bool
+    public var nickname: String
+    public var realname: String
+    public var useSASL: Bool
+    public var autoConnect: Bool
+    /// Channels LimeChat joins on connect.
+    public var autoJoinChannels: [String]
+    /// Channels in LimeChat's list that aren't joined automatically.
+    public var otherChannels: [String]
+    /// Only set when LimeChat kept the password in its settings file.
+    public var serverPassword: String?
+    public var nicknamePassword: String?
+
+    public init(
+        name: String, host: String, port: UInt16, useTLS: Bool,
+        nickname: String, realname: String, useSASL: Bool, autoConnect: Bool,
+        autoJoinChannels: [String], otherChannels: [String],
+        serverPassword: String?, nicknamePassword: String?
+    ) {
+        self.name = name
+        self.host = host
+        self.port = port
+        self.useTLS = useTLS
+        self.nickname = nickname
+        self.realname = realname
+        self.useSASL = useSASL
+        self.autoConnect = autoConnect
+        self.autoJoinChannels = autoJoinChannels
+        self.otherChannels = otherChannels
+        self.serverPassword = serverPassword
+        self.nicknamePassword = nicknamePassword
+    }
+}
+
+/// Reads LimeChat's preferences file. LimeChat keeps its servers under
+/// `world → clients`, each with `host`, `port`, `ssl`, `nick`, `channels` etc.
+public enum LimeChatImport {
+    public enum ImportError: Error, Equatable {
+        /// The file isn't a property list, or has no LimeChat server list.
+        case notLimeChatSettings
+    }
+
+    /// Where LimeChat may keep its settings, most likely first.
+    public static func preferenceFiles(home: URL) -> [URL] {
+        let preferences = home.appending(path: "Library/Preferences")
+        return [
+            preferences.appending(path: "net.limechat.LimeChat-AppStore.plist"),
+            home.appending(path: "Library/Containers/net.limechat.LimeChat-AppStore/Data/Library/Preferences/net.limechat.LimeChat-AppStore.plist"),
+            preferences.appending(path: "net.limechat.LimeChat.plist"),
+        ]
+    }
+
+    /// The servers in a LimeChat preferences file (XML or binary plist).
+    public static func servers(fromPropertyList data: Data) throws -> [LimeChatServer] {
+        guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil),
+              let root = plist as? [String: Any],
+              let world = root["world"] as? [String: Any],
+              let clients = world["clients"] as? [[String: Any]] else {
+            throw ImportError.notLimeChatSettings
+        }
+        return clients.compactMap(server(from:))
+    }
+
+    static func server(from client: [String: Any]) -> LimeChatServer? {
+        let host = string(client["host"])
+        guard !host.isEmpty else { return nil }
+        let name = string(client["name"])
+
+        var autoJoin: [String] = []
+        var other: [String] = []
+        for channel in client["channels"] as? [[String: Any]] ?? [] {
+            // type 0 is a channel; other types are private conversations.
+            guard int(channel["type"]) ?? 0 == 0 else { continue }
+            let raw = string(channel["name"])
+            guard !raw.isEmpty else { continue }
+            let channelName = "#&!+".contains(raw.first!) ? raw : "#" + raw
+            if bool(channel["auto_join"], default: false) {
+                autoJoin.append(channelName)
+            } else {
+                other.append(channelName)
+            }
+        }
+
+        let port = int(client["port"]).flatMap { (1...65_535).contains($0) ? UInt16($0) : nil } ?? 6667
+        return LimeChatServer(
+            name: name.isEmpty ? host : name,
+            host: host,
+            port: port,
+            useTLS: bool(client["ssl"], default: false),
+            nickname: string(client["nick"]),
+            realname: string(client["realname"]),
+            useSASL: bool(client["useSASL"], default: true),
+            autoConnect: bool(client["auto_connect"], default: false),
+            autoJoinChannels: autoJoin,
+            otherChannels: other,
+            serverPassword: password(client["password"]),
+            nicknamePassword: password(client["nickPassword"])
+        )
+    }
+
+    // MARK: - Values (plists may store numbers, booleans or strings)
+
+    private static func string(_ value: Any?) -> String {
+        (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    private static func password(_ value: Any?) -> String? {
+        guard let text = value as? String, !text.isEmpty else { return nil }
+        return text
+    }
+
+    private static func int(_ value: Any?) -> Int? {
+        switch value {
+        case let number as NSNumber: number.intValue
+        case let text as String: Int(text)
+        default: nil
+        }
+    }
+
+    private static func bool(_ value: Any?, default fallback: Bool) -> Bool {
+        switch value {
+        case let number as NSNumber: number.boolValue
+        case let text as String: ["1", "true", "yes"].contains(text.lowercased())
+        default: fallback
+        }
+    }
+}
