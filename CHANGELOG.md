@@ -48,7 +48,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Fixed
-- The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller (Batch 12h2)
+- The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)
 - Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)
 - The ★ sits inside the nickname brackets: <nick ★> (Batch 12h)
 - Unticking Join for a channel in Server Properties stops Citron rejoining it (Batch 12f)

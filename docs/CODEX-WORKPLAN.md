@@ -628,3 +628,14 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller (Batch 12h2)".
 - Commit `Make topic arrow visible on light themes` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): #ubuntu shows a green arrow at the right end of the topic; click → whole topic, and the **window doesn't change size** (a very long topic scrolls inside the bar); click → 2 lines.
+
+### Batch 12h3 — Expanded topic fits its text
+**Status:** In progress.
+
+Found in 12h2 testing: the expanded topic bar was always 120 pt tall, leaving a gap under short topics. Claude has changed `BufferView.swift` `TopicBar`: measures the full topic (`onGeometryChange`) and sizes the bar to it, at most 120 pt (then it scrolls).
+
+Steps
+- Run `swift test` (expect **156**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md`: no new line — extend the 12h2 line to "…no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)".
+- Commit `Size expanded topic to its text` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): #ubuntu → expand → the bar is just tall enough for the topic (no empty space); a very long topic scrolls; the window still resizes freely.
