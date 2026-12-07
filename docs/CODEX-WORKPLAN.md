@@ -753,7 +753,7 @@ Steps
   5. `/ctcp #citron VERSION` → server window says "You sent CTCP VERSION to #citron." (once).
 
 ### Batch 13e2 — Fixes from 13e testing
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `941c3e0`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47803694341) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47803694193) passed.
 
 Claude has changed (read, don't redesign):
 - `SettingsView.swift`: Notifications → Highlight words — the text box was invisible (only its label showed); now a visible rounded field "Type a word or phrase to add".
