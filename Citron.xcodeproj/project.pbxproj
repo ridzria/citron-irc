@@ -36,6 +36,7 @@
 		F8A9B0C1D2E34567F8A9B0C1 /* FormattingControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A0B1C2D3E45678F9A0B1C2 /* FormattingControls.swift */; };
 		FA0B1C2D3E456789FA0B1C2D /* Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1C2D3E4F567890FB1C2D3E /* Events.swift */; };
 		FC2D3E4F5A678901FC2D3E4F /* MentionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3E4F5A6B789012FD3E4F5A /* MentionsView.swift */; };
+		FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -68,6 +69,7 @@
 		F9A0B1C2D3E45678F9A0B1C2 /* FormattingControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingControls.swift; sourceTree = "<group>"; };
 		FB1C2D3E4F567890FB1C2D3E /* Events.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Events.swift; sourceTree = "<group>"; };
 		FD3E4F5A6B789012FD3E4F5A /* MentionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MentionsView.swift; sourceTree = "<group>"; };
+		FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -129,6 +131,7 @@
 				F9A0B1C2D3E45678F9A0B1C2 /* FormattingControls.swift */,
 				FB1C2D3E4F567890FB1C2D3E /* Events.swift */,
 				FD3E4F5A6B789012FD3E4F5A /* MentionsView.swift */,
+				FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
 				B1C2D3E4F5A60718293A4B5C /* AppModel.swift */,
 				B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */,
@@ -251,6 +254,7 @@
 				F8A9B0C1D2E34567F8A9B0C1 /* FormattingControls.swift in Sources */,
 				FA0B1C2D3E456789FA0B1C2D /* Events.swift in Sources */,
 				FC2D3E4F5A678901FC2D3E4F /* MentionsView.swift in Sources */,
+				FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

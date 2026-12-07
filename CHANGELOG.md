@@ -7,6 +7,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Welcome window on first launch: import from LimeChat or set up a network, nickname and theme in one step (Batch 14)
+- A bar tells you when macOS is blocking Citron's notifications, with a button to System Settings (Batch 14)
 - Click a nickname in the messages for its menu; click a #channel to join it (Batch 13g)
 - Away people are dimmed in the member list (away-notify and WHO) (Batch 13g)
 - LimeChat import can copy your notification sounds; "Beep" sound (Batch 13g)
@@ -79,6 +81,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- File types renamed to com.ridzria.citron.theme / .settings (Batch 14)
 - Invitations always notify (Batch 13g)
 - Channel → Delete Channel… asks first (Batch 13e)
 - Settings import says "No new servers" when you already have them all (Batch 13a)

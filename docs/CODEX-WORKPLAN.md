@@ -13,6 +13,8 @@ Prepared by Claude, 2 December 2026. Specs come from docs/PLAN.md and AGENTS.md.
 > 6. Never commit `Config/Local.xcconfig`, certificates, tokens or `Citron.xcodeproj` user data (`xcuserdata/`). Never force-push to `main`.
 > 7. **Commit and push only when the batch says so.** When finished, reply with a short handoff: files changed, what the user should open and check in Xcode, and anything you could not do. Nothing else.
 > 8. **Changelog:** every batch that changes behaviour adds one line per change under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Fixed), in the same commit, ending with `(Batch N)`.
+> 9. **Claude's uncommitted Swift changes listed in the batch belong to that batch** — always commit them with it.
+> 10. **Don't wait for GitHub's CI queue.** After your own `swift test` and Debug + Release builds pass, commit, push and hand off straight away with the CI run link marked "CI running". At the start of the **next** batch, first check that the previous run passed (`gh run list` / `gh run view`); if it failed, stop and report it before doing anything else.
 
 ## Batch order (highest priority first)
 
@@ -808,3 +810,24 @@ Steps
   2. Someone types `#citron-test6` → it's underlined; click → Citron joins it and shows it.
   3. Mark LimeChat `/away lunch` → its nick dims in Citron's member list (hover: "… is away"); `/away` → normal again. The server window doesn't fill with WHO lines when you join.
   4. Server → Import from LimeChat… → Review shows "Also copy LimeChat's notification sounds (4 events)"; Cancel or import a server you don't have — then Settings → Notifications → Events: Logged in = Beep, New private message = Blow, Private message = Bottle, Private notice = Frog.
+
+### Batch 14 — First-run welcome, notifications-blocked bar, file type names
+**Status:** In progress. (New rules 9 and 10 in "How Codex works" apply from this batch: hand off right after pushing; check the previous CI run first.)
+
+The app icon stays as it is (the working C2 icon is final; macOS makes the Dark/Clear/Tinted versions). Claude has written (read, don't redesign):
+- New `App/Citron/WelcomeView.swift`: `WelcomeView` (first launch with no servers: Import from LimeChat… if its settings exist, or Set Up a Network — network, nickname with validation, NickServ password, channels, theme — Connect; Skip for Now) and `NotificationsBlockedBar`.
+- `AppModel.swift`: `isShowingWelcome` (replaces opening the Add Server sheet on first launch), `addConfiguredServer(_:nicknamePassword:)`, `showNotificationsBlockedBar` + `checkNotificationPermission()` (3 s after launch and whenever Citron becomes active), `openNotificationSettings()`, `dismissNotificationsBar()`. `Notifier.swift`: `checkBlocked(_:)`. `ContentView.swift`: welcome sheet; the bar above the messages.
+- File type identifiers now match the bundle ID: `Theme.swift` → `com.ridzria.citron.theme`, `SettingsBackup.swift` → `com.ridzria.citron.settings`.
+- `site/help/` (getting-started, troubleshooting: Focus and blocked notifications) updated.
+
+Steps
+- First: check the Batch 13g CI run passed (rule 10).
+- Add `WelcomeView.swift` to the `Citron` target.
+- **Info.plist**: change `io.github.ridzria.citron.theme` → `com.ridzria.citron.theme` and `io.github.ridzria.citron.settings` → `com.ridzria.citron.settings` in both `UTExportedTypeDeclarations` and `CFBundleDocumentTypes` (4 places). Don't touch the Keychain service string `io.github.ridzria.citron` in `Keychain.swift` (changing it would lose saved passwords).
+- Run `swift test` (expect **180**, no package changes). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Welcome window on first launch: import from LimeChat or set up a network, nickname and theme in one step (Batch 14)"; "A bar tells you when macOS is blocking Citron's notifications, with a button to System Settings (Batch 14)". → Changed: "File types renamed to com.ridzria.citron.theme / .settings (Batch 14)".
+- Commit `Welcome window, notifications-blocked bar, file type names`, push `main`, hand off with the CI link ("CI running").
+- User checks in Xcode (⌘R):
+  1. To see the welcome without losing your setup (passwords included): quit Citron, then in Terminal `defaults export com.ridzria.citron ~/Desktop/citron-backup.plist && defaults delete com.ridzria.citron servers.v1`, then ⌘R → **Welcome to Citron** with Import from LimeChat… / Set Up a Network / Skip. Try Set Up a Network → Libera.Chat, a test nickname, theme → Connect → connects. Then quit Citron and restore everything exactly: `defaults import com.ridzria.citron ~/Desktop/citron-backup.plist`, ⌘R.
+  2. System Settings → Notifications → Citron → turn **Allow notifications** off → switch back to Citron → orange bar "macOS is blocking Citron's notifications…" → **Open Notification Settings** opens Citron's page; turn it back on → switch back → the bar is gone. ✕ hides it until next launch.
+  3. Settings → Appearance → Export a theme → Finder Get Info → Kind "Citron Theme"; Import it back works.

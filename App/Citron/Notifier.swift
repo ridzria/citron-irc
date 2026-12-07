@@ -19,6 +19,18 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     /// `sound`: "" silent, "Default" the notification sound, or a macOS
     /// sound name (played here; notifications can't use system sounds).
+    /// Reports true when Citron's notifications are turned off in System
+    /// Settings (not when a Focus is on — macOS keeps that private).
+    func checkBlocked(_ completion: @escaping @MainActor (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let blocked = settings.authorizationStatus == .denied
+                || (settings.authorizationStatus == .authorized
+                    && settings.alertSetting == .disabled
+                    && settings.notificationCenterSetting == .disabled)
+            Task { @MainActor in completion(blocked) }
+        }
+    }
+
     func post(title: String, body: String, ref: BufferRef, sound: String = "Default") {
         let content = UNMutableNotificationContent()
         content.title = title

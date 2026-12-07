@@ -28,7 +28,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.ridzria.citron.theme</string>
+			<string>com.ridzria.citron.theme</string>
 			<key>UTTypeDescription</key>
 			<string>Citron Theme</string>
 			<key>UTTypeConformsTo</key>
@@ -45,7 +45,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.ridzria.citron.settings</string>
+			<string>com.ridzria.citron.settings</string>
 			<key>UTTypeDescription</key>
 			<string>Citron Settings</string>
 			<key>UTTypeConformsTo</key>
@@ -68,7 +68,7 @@
 			<string>Citron Theme</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.ridzria.citron.theme</string>
+				<string>com.ridzria.citron.theme</string>
 			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -80,7 +80,7 @@
 			<string>Citron Settings</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>io.github.ridzria.citron.settings</string>
+				<string>com.ridzria.citron.settings</string>
 			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>

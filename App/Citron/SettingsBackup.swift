@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// with the server list, appearance and custom themes. Never passwords —
 /// those stay in the Keychain and are entered again after importing.
 struct SettingsBackup: Codable {
-    static let fileType = UTType(exportedAs: "io.github.ridzria.citron.settings", conformingTo: .json)
+    static let fileType = UTType(exportedAs: "com.ridzria.citron.settings", conformingTo: .json)
     static let formatName = "citron-settings"
 
     var format = Self.formatName

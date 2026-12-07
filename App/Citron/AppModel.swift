@@ -71,6 +71,11 @@ final class AppModel {
     private(set) var mentions: [Mention] = []
     /// Set to true to open the Mentions window (ContentView opens it).
     var mentionsRequested = false
+    /// First launch with no servers: the welcome sheet.
+    var isShowingWelcome = false
+    /// macOS is blocking Citron's notifications (bar above the messages).
+    private(set) var showNotificationsBlockedBar = false
+    @ObservationIgnored private var notificationsBarDismissed = false
     /// The paste dialog (multi-line paste, or Edit → Paste Dialog…): the text to send.
     var pasteText: String?
     /// Edit → Find… / Find Next / Find Previous, for the message log.
@@ -98,7 +103,7 @@ final class AppModel {
         if let first = servers.first {
             selection = BufferRef(serverID: first.id, bufferID: NetworkState.serverBufferID)
         } else {
-            addServer()
+            isShowingWelcome = true
         }
         syncActiveBuffers() // didSet doesn't run inside init
         watchSystem()
@@ -107,6 +112,11 @@ final class AppModel {
         }
         notifier.requestPermission()
         Self.current = self
+        // After the permission question has had a moment.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            self?.checkNotificationPermission()
+        }
         highlightObserver = NotificationCenter.default.addObserver(
             forName: .citronHighlightWordsChanged, object: nil, queue: .main
         ) { [weak self] _ in
@@ -203,6 +213,17 @@ final class AppModel {
             $0.settings.host.lowercased() == host.lowercased()
                 && IRCCase.fold($0.settings.nickname) == IRCCase.fold(nickname)
         }
+    }
+
+    /// The welcome sheet's "Connect": adds the server and connects.
+    func addConfiguredServer(_ settings: ServerSettings, nicknamePassword: String) {
+        isShowingWelcome = false
+        Keychain.setPassword(nicknamePassword, for: settings.nicknamePasswordKey)
+        let connection = makeConnection(settings)
+        servers.append(connection)
+        saveServers()
+        selection = BufferRef(serverID: connection.id, bufferID: NetworkState.serverBufferID)
+        connection.connect()
     }
 
     /// Adds servers read from LimeChat (with the import assistant's TLS and
@@ -729,6 +750,27 @@ final class AppModel {
     private func appActiveChanged(_ active: Bool) {
         isAppActive = active
         syncActiveBuffers()
+        if active { checkNotificationPermission() }
+    }
+
+    private func checkNotificationPermission() {
+        notifier.checkBlocked { [weak self] blocked in
+            guard let self else { return }
+            self.showNotificationsBlockedBar = blocked && !self.notificationsBarDismissed
+        }
+    }
+
+    /// The bar's "Open Notification Settings": Citron's page in System Settings.
+    func openNotificationSettings() {
+        let id = Bundle.main.bundleIdentifier ?? ""
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(id)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    func dismissNotificationsBar() {
+        notificationsBarDismissed = true
+        showNotificationsBlockedBar = false
     }
 
     private func networkAvailabilityChanged(_ available: Bool) {

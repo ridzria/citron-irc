@@ -30,7 +30,7 @@ struct Theme: Codable, Equatable, Identifiable {
 
     /// `.citrontheme` files (JSON) for Settings → Import / Export.
     /// Declared in Info.plist (UTExportedTypeDeclarations) so macOS knows the type.
-    static let fileType = UTType(exportedAs: "io.github.ridzria.citron.theme", conformingTo: .json)
+    static let fileType = UTType(exportedAs: "com.ridzria.citron.theme", conformingTo: .json)
 
     static let citron = Theme(id: "citron", name: "Citron (follows macOS)")
 
