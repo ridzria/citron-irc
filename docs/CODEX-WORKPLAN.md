@@ -617,3 +617,14 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)"; "The ★ sits inside the nickname brackets: <nick ★> (Batch 12h)".
 - Commit `Fix topic bar and own-nick star placement` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R): #ubuntu shows exactly 2 topic lines with an arrow on the right; the arrow expands to the whole topic and back; links open; right-click → Copy Topic. Own messages show `<tmariaz ★>` with the `<nick>` style.
+
+### Batch 12h2 — Topic arrow visible on light theme backgrounds
+**Status:** In progress.
+
+Found in 12h testing: the arrow was there but white on the white topic bar (macOS in Dark mode, theme with a light background). Claude has changed `BufferView.swift`: the arrow uses the theme's events colour. Also found: expanding a long topic made the whole window taller — the expanded topic now scrolls inside the bar (at most 120 pt high) and the `layoutPriority` is removed.
+
+Steps
+- Run `swift test` (expect **156**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Fixed: "The topic's expand arrow is visible with every theme, and expanding a topic no longer makes the window taller (Batch 12h2)".
+- Commit `Make topic arrow visible on light themes` and push `main`. Confirm CI passes (link in handoff).
+- User checks in Xcode (⌘R): #ubuntu shows a green arrow at the right end of the topic; click → whole topic, and the **window doesn't change size** (a very long topic scrolls inside the bar); click → 2 lines.

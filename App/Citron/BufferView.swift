@@ -199,38 +199,52 @@ private struct TopicBar: View {
     var body: some View {
         let plain = topic.map(IRCTextStripper.strip)
         HStack(alignment: .top, spacing: 6) {
-            Text(plain.map(Self.linked) ?? AttributedString("No topic"))
-                .font(.callout)
-                .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
-                .lineLimit(isExpanded ? nil : 2)
-                // Selectable text ignores lineLimit on macOS and overflows the
-                // bar, so the topic is copied from the right-click menu instead.
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .help(plain ?? "")
-                .contextMenu {
-                    if let plain {
-                        Button("Copy Topic") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(plain, forType: .string)
-                        }
-                    }
+            if isExpanded {
+                // Long topics scroll inside the bar, so the window never grows.
+                ScrollView(.vertical) {
+                    topicText(plain, lineLimit: nil)
                 }
+                .frame(maxHeight: 120)
+            } else {
+                topicText(plain, lineLimit: 2)
+            }
             if let plain, plain.count > 80 {
                 Button {
                     isExpanded.toggle()
                 } label: {
+                    // Theme colour: the bar can be light while macOS is dark, and the
+                    // default (white) symbol would be invisible.
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(Color(nsColor: style.events))
                 }
                 .buttonStyle(.borderless)
                 .fixedSize()
                 .help(isExpanded ? "Show less" : "Show the whole topic")
             }
         }
-        .layoutPriority(1)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(style.background.map { Color(nsColor: $0) } ?? .clear)
+    }
+
+    private func topicText(_ plain: String?, lineLimit: Int?) -> some View {
+        Text(plain.map(Self.linked) ?? AttributedString("No topic"))
+            .font(.callout)
+            .foregroundStyle(Color(nsColor: topic == nil ? style.timestamp : style.events))
+            .lineLimit(lineLimit)
+            // Selectable text ignores lineLimit on macOS and overflows the
+            // bar, so the topic is copied from the right-click menu instead.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help(plain ?? "")
+            .contextMenu {
+                if let plain {
+                    Button("Copy Topic") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(plain, forType: .string)
+                    }
+                }
+            }
     }
 
     /// The topic with web links made clickable.
