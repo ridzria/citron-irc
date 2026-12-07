@@ -731,7 +731,7 @@ Steps
   8. Japanese/Chinese input method (if you use one) still works in the message box.
 
 ### Batch 13e — Highlight words, ignore list, Delete Channel asks first, own CTCP display
-**Status:** To do.
+**Status:** Done 2026-12-07. Commit `bbb036f`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47800425561) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47800425554) passed after rerun.
 
 Also found in 13d testing and fixed here: **coloured topics didn't show their colours** — the topic text had one view-wide `foregroundStyle` that painted over the per-run colours. `BufferView.swift` `TopicBar` now gives every run its own colour (theme colour by default). Add to `CHANGELOG.md` → Fixed: "Topic colours now show in the topic bar (Batch 13e)". User check: set a topic with a red word → it's red in the topic bar.
 
