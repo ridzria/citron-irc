@@ -683,7 +683,7 @@ Steps
   5. Open the website link from Codex's report in your browser.
 
 ### Batch 13c — Channel Properties, Add/Delete Channel, paste dialog
-**Status:** In progress.
+**Status:** Done 2026-12-07. Commit `7806467`; [CI](https://github.com/ridzria/citron-irc/actions/runs/47795468616) and [Pages deploy](https://github.com/ridzria/citron-irc/actions/runs/47795468665) passed.
 
 Claude has changed (read, don't redesign):
 - New `App/Citron/ChannelPropertiesView.swift` (`ChannelPropertiesView` — Add Channel… / Channel Properties… ⌘I: name, password, Join on connect, "When creating the channel" modes and topic; `PasteDialogView` — multi-line paste / Edit → Paste Dialog… ⇧⌘V, one line every 0.5 s).
