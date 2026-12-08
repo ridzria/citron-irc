@@ -9,6 +9,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - With "Show joins, parts and quits" off, the modes a server sets on a new channel ("… sets mode +Cnst") are hidden too.
 
+### Fixed
+- The pointer turns into a hand over links, #channels and nicknames in the chat, so you can see what's clickable.
+
 ## [0.1.3] - 2026-12-08
 
 ### Fixed

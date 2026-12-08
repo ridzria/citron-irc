@@ -320,6 +320,7 @@ final class MessageTextView: NSTextView {
     var isIgnored: ((String) -> Bool)?
     var onChannel: ((String) -> Void)?
     private var menuNick: String?
+    private var handTrackingArea: NSTrackingArea?
 
     /// A single click on a nickname opens its menu; on a #channel joins it.
     /// Anything else (selecting, links) works as usual.
@@ -339,6 +340,32 @@ final class MessageTextView: NSTextView {
             return
         }
         super.mouseDown(with: event)
+    }
+
+    // Links, nicknames and #channels show the pointing hand. The `.cursor`
+    // attribute alone doesn't do it reliably in this scroll view (cursor
+    // rects aren't rebuilt as lines arrive), so set it on every mouse move.
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if handTrackingArea == nil {
+            let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInActiveApp, .inVisibleRect], owner: self, userInfo: nil)
+            addTrackingArea(area)
+            handTrackingArea = area
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        if isClickable(event) { NSCursor.pointingHand.set() }
+    }
+
+    /// True over a web link, a #channel, or a nickname that opens a menu.
+    private func isClickable(_ event: NSEvent) -> Bool {
+        guard let storage = textStorage, let index = clickedCharacter(event), index < storage.length else { return false }
+        let attributes = storage.attributes(at: index, effectiveRange: nil)
+        return attributes[.link] != nil
+            || attributes[.citronChannel] != nil
+            || (attributes[.citronNick] != nil && onNickAction != nil)
     }
 
     /// The character under the mouse, only if the click is on its glyph.

@@ -1114,7 +1114,7 @@ Steps
 - User checks (after updating via Check for Updates): switch channel → server → channel: each opens at the newest line; scroll up in a channel, switch away and back: same place. `/msg NickServ IDENTIFY test` shows `IDENTIFY ••••••`. Paste two lines `/msg NickServ INFO ridzria` and `hello` into a test channel: the first runs, the second is sent. A server notice with `~nick@host` shows no link.
 
 ### Batch 16j — Re-runnable website deploy; hide server mode lines
-**Status:** To do. Commit only — no tag; these go out with the next release.
+**Status:** Done (2ee2746). Cause: run #23 uploaded two `github-pages` artifacts; #24 paired upload v5 with deploy v4. Now upload-pages-artifact@v3 + deploy-pages@v4. Commit only — no tag; these go out with the next release.
 
 The 0.1.3 feed deploy (Deploy website #23, started by the Release workflow) failed with "Fetching artifact metadata failed" and then "Multiple artifacts named github-pages … Artifact count is 2". Riaz started a fresh run by hand.
 
@@ -1132,3 +1132,17 @@ Steps
 - Commit `Reliable website deploy; hide server mode lines`, push `main`. The push starts a Pages deploy — it must pass: it also publishes the 0.1.3 update feed, which hasn't gone live yet. If it fails, don't loop: report the exact error. Hand off with the links.
 - User check: Settings → Appearance → untick "Show joins, parts and quits" → an empty test channel shows no "… sets mode +Cnst" lines.
 
+### Batch 16k — Pointing hand over links
+**Status:** To do. Commit only — no tag; goes out with the next release.
+
+In 0.1.3 links open on click, but the pointer stays an I-beam over them. The `.cursor` attribute isn't enough in this scroll view.
+
+Claude has written (read, don't redesign):
+- `App/Citron/MessageLogView.swift`, `MessageTextView`: a tracking area (`.mouseMoved`, `.activeInActiveApp`, `.inVisibleRect`) and `mouseMoved` that sets `NSCursor.pointingHand` over `.link`, `.citronChannel` and (when the menu is available) `.citronNick`; `isClickable(_:)` reuses `clickedCharacter(_:)`.
+- `CHANGELOG.md` [Unreleased] → Fixed.
+
+Steps
+- First: `git pull`. Check the latest Deploy website run passed (rule 10).
+- `swift test` (189), Debug build. No new warnings (Swift 6 concurrency included).
+- Commit `Pointing hand over links, channels and nicknames`, push `main`. Hand off with the links.
+- User check: hover a link, a #channel and a nickname in a channel → hand; plain text → I-beam; selecting text still works; clicking a link still opens it.
