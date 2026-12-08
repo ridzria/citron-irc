@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>SUFeedURL</key>
+	<string>https://ridzria.github.io/citron-irc/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>epQTTJp34/jntLtk2I6m15PulF+rZTtfxeVTf90T/B0=</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.social-networking</string>
 	<key>NSHumanReadableCopyright</key>

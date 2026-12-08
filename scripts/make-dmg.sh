@@ -29,6 +29,9 @@ xcodebuild \
 
 APP="$DERIVED/Build/Products/Release/Citron.app"
 
+# When this copy was built (for the "this copy is a few months old" reminder).
+plutil -insert CitronBuildDate -date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$APP/Contents/Info.plist"
+
 # Ad-hoc signature: free, no Apple account needed. Apple silicon only runs
 # signed code, so a completely unsigned app wouldn't open at all; with an
 # ad-hoc signature people confirm once with Open Anyway.

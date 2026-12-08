@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy and passwords — Citron Help</title>
-<meta name="description" content="What Citron stores and where: passwords in the macOS Keychain, logs on your Mac, and nothing sent anywhere except the IRC servers you connect to.">
+<meta name="description" content="What Citron stores and where: passwords in the macOS Keychain, logs on your Mac, and nothing sent anywhere except the IRC servers you connect to and an optional update check.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#22325E">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -49,7 +49,7 @@
   </nav>
 <main id="main" class="help-content" tabindex="-1">
 <h1>Privacy and passwords</h1>
-<p class="lead">Citron doesn’t send anything except to the IRC servers you connect to.</p>
+<p class="lead">Citron doesn’t send anything except to the IRC servers you connect to — and, if you allow it, a daily check for updates.</p>
 
 <h2 id="passwords">Passwords</h2>
 <ul>
@@ -68,6 +68,7 @@
 <h2 id="network">What goes over the network</h2>
 <ul>
   <li>Citron talks only to the IRC servers you add. There’s no account, no analytics and no tracking.</li>
+  <li><strong>Update checks:</strong> if you allow it (Citron asks once, on its second launch), Citron downloads a small list of versions from its website once a day. Nothing about you or your Mac is sent with it. Turn it off in <strong>Settings → General</strong>. Updates are verified with Citron’s signing key before they’re installed.</li>
   <li>Use <strong>secure connections (TLS)</strong> whenever the network supports it. Without TLS, everything you send — including your NickServ password — travels as plain text.</li>
   <li>When you click a link in a message or topic, it opens in your web browser. Citron doesn’t load links by itself.</li>
 </ul>

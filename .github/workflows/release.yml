@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # to start the website deploy after the appcast changes
 
 concurrency:
   group: release-${{ github.ref }}
@@ -25,7 +26,7 @@ jobs:
     name: Build DMG
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Work out the version
         id: version
@@ -47,7 +48,7 @@ jobs:
 
       - name: Attach the test DMG to this run
         if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Citron-${{ steps.version.outputs.version }}-test
           path: |
@@ -66,7 +67,8 @@ jobs:
             index($0, "## [" v "]") == 1 { found = 1; next }
             found && /^## \[/ { exit }
             found { print }
-          ' CHANGELOG.md > notes.md
+          ' CHANGELOG.md > notes-changelog.md
+          cp notes-changelog.md notes.md
           cat docs/release-notes-footer.md >> notes.md
           # A stable name too, so the website can link to
           # releases/latest/download/Citron.dmg.
@@ -78,3 +80,32 @@ jobs:
             "build/Citron-$VERSION.dmg" \
             "build/Citron-$VERSION.dmg.sha256" \
             build/Citron.dmg
+
+      - name: Add the release to the update feed
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD: ${{ github.run_number }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          # Sparkle's tools come with the Swift package the build fetched.
+          SIGN_UPDATE="$(find build/DerivedData/SourcePackages/artifacts -name sign_update -type f -perm -u+x | head -n 1)"
+          test -n "$SIGN_UPDATE" || { echo "sign_update not found"; exit 1; }
+          # Prints: sparkle:edSignature="…" length="…"
+          OUTPUT="$(echo "$SPARKLE_PRIVATE_KEY" | "$SIGN_UPDATE" --ed-key-file - "build/Citron-$VERSION.dmg")"
+          SIGNATURE="$(echo "$OUTPUT" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p')"
+          LENGTH="$(echo "$OUTPUT" | sed -n 's/.*length="\([^"]*\)".*/\1/p')"
+          test -n "$SIGNATURE" && test -n "$LENGTH" || { echo "Couldn't sign: $OUTPUT"; exit 1; }
+          URL="https://github.com/ridzria/citron-irc/releases/download/v$VERSION/Citron-$VERSION.dmg"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B appcast-update origin/main
+          python3 scripts/update-appcast.py "$VERSION" "$BUILD" "$URL" "$SIGNATURE" "$LENGTH" notes-changelog.md
+          git add site/appcast.xml
+          git commit -m "Update feed: Citron $VERSION"
+          git push origin HEAD:main
+          # Pushes made with GITHUB_TOKEN don't start other workflows, so
+          # start the website deploy ourselves.
+          gh workflow run pages.yml --ref main

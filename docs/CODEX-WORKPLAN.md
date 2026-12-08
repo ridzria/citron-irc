@@ -953,7 +953,7 @@ Steps
 - User checks: website footer "Support Citron ♥" and the About section button open ko-fi.com/ridzria. The GitHub repo page shows a ♥ Sponsor button. In Xcode (⌘R), Help → Support Citron… opens the Ko-fi page.
 
 ### Batch 16b — Release pipeline: DMG build and test run
-**Status:** To do.
+**Status:** Done (test DMG installed and opened with Open Anyway; Keychain asked once per password — expected with ad-hoc signing).
 
 Decisions (with Riaz, 8 Dec): v0.1 is a **free beta, DMG only**, ad-hoc signed, with "Open Anyway" steps. **No Homebrew** until Citron is signed and notarised (official casks must pass Gatekeeper since Sept 2026; a third-party tap would add `brew trust` on top of Open Anyway). Apple Developer membership is bought before the wider public launch (Batch 17). Remaining v0.1 work: 16b (this), 16c Sparkle updates, 16d release day (website download, help, tag v0.1.0).
 
@@ -970,3 +970,27 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Release workflow: a DMG for each tagged version, and test builds on demand (Batch 16b)".
 - Commit `Release pipeline: DMG build`, push `main`, then start a **test run**: `gh workflow run release.yml -f version=0.1.0`. Hand off with the CI link and the test run link ("CI running").
 - User checks: download the test DMG from the run's Artifacts (unzip), open it, drag Citron to Applications, open it → macOS warns → System Settings → Privacy & Security → Open Anyway → Citron opens with your servers. Keep the Xcode build closed while testing (Debug and Release share the bundle ID).
+
+### Batch 16c — Updates with Sparkle
+**Status:** To do.
+
+Decisions (Riaz, 8 Dec): automatic update checks (Sparkle asks once on the second launch), Check for Updates…, critical updates, and a gentle "this copy is a few months old" bar. No expiry date for betas.
+
+Claude has written (read, don't redesign):
+- New `App/Citron/Updater.swift`: `@Observable` wrapper around `SPUStandardUpdaterController` — off in Debug builds and demo mode; `checkForUpdates()`, `automaticallyChecks`; the old-build reminder (build older than 90 days, automatic checks off, "Not Now" snoozes 30 days; build date from `CitronBuildDate` in Info.plist).
+- `AppDelegate.swift` starts it in `applicationDidFinishLaunching`. `CitronCommands.swift`: **Citron → Check for Updates…** (after About). `SettingsView.swift`: Settings → General → Updates (toggle + Check Now). `BufferView.swift` + `WelcomeView.swift`: `OldBuildBar` under the notifications bar.
+- `Info.plist`: `SUFeedURL` = https://ridzria.github.io/citron-irc/appcast.xml and `SUPublicEDKey` = `REPLACE_WITH_SPARKLE_PUBLIC_KEY` (you replace it, below).
+- `scripts/make-dmg.sh`: adds `CitronBuildDate` to Info.plist before signing. `site/appcast.xml`: empty feed. `scripts/update-appcast.py`: adds a release item (notes from the CHANGELOG section; `**Critical update**` in the notes marks it critical).
+- `.github/workflows/release.yml`: on a tag, signs the DMG with Sparkle's `sign_update` (secret `SPARKLE_PRIVATE_KEY`), adds the item to `site/appcast.xml`, commits it to `main` and starts `pages.yml` (pushes with GITHUB_TOKEN don't trigger workflows). Permissions now include `actions: write`.
+- `site/help/privacy.html` and the FAQ on `site/index.html`: mention the optional daily update check.
+
+Steps
+- First: check the Batch 16b CI and test-release runs passed (rule 10).
+- Add the **Sparkle** Swift package (https://github.com/sparkle-project/Sparkle, latest 2.x, "Up to Next Major") to the Citron target; add `Updater.swift` to the target.
+- **Keys** (on Riaz's Mac, once): run Sparkle's `generate_keys` (in `…/SourcePackages/artifacts/sparkle/Sparkle/bin/`). It stores the private key in the login Keychain and prints the public key → put the public key in `Info.plist` `SUPublicEDKey`. Export the private key (`generate_keys -x sparkle-private.key`), add it as the repository secret `SPARKLE_PRIVATE_KEY` (`gh secret set SPARKLE_PRIVATE_KEY < sparkle-private.key`), then delete the file. **Tell Riaz to keep a backup of the private key** (e.g. in his password manager): if it's lost, existing copies of Citron can never be updated again.
+- Check `sign_update` accepts `--ed-key-file -` (key on stdin) in the Sparkle version you added; if not, use what it does accept (never write the key into the repo or the logs). Fix the workflow if needed and tell Claude.
+- Bump `actions/upload-artifact` to its current major (16b still used v4, Node 20 warning).
+- `scripts/make-dmg.sh 0.1.0 2 build` locally: Sparkle.framework is inside Citron.app, the ad-hoc signature verifies, and the app launches. Run `swift test` (181), Debug and Release builds, no new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Automatic updates: Citron → Check for Updates…, Settings → General → Updates; a gentle reminder when a copy is a few months old and update checks are off (Batch 16c)".
+- Commit `Updates with Sparkle`, push `main`, start a test release run (`gh workflow run release.yml -f version=0.1.0`), hand off with the links.
+- User checks: test DMG (from the run's Artifacts) → install over the old one → Citron → Check for Updates… says Citron is up to date (empty feed). Settings → General shows Updates. In Xcode (Debug), Check for Updates… says updates are off in this build. A real update is tested after v0.1.0, with v0.1.1.

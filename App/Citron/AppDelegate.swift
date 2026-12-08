@@ -14,6 +14,11 @@ enum QuitSettings {
 /// every server so the quit message is sent before Citron closes.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Start Sparkle (scheduled update checks) once the app is running.
+        _ = Updater.shared
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model = AppModel.current else { return .terminateNow }
         let connected = model.servers.filter(\.isConnected).count

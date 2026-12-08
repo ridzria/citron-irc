@@ -26,6 +26,7 @@
 		C5D6E7F8A9B012A3B4C5D6E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E6F7A8B9C012A3B4C5D6E7 /* SettingsView.swift */; };
 		C6D7E8F9A0B123A4B5C6D7E8 /* LogSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E7F8A9B0C123A4B5C6D7E8 /* LogSearch.swift */; };
 		E1F2A3B4C5D60718293A4B5C /* LogKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9A0B1C2D3E4F5061728394A5 /* LogKit */; };
+		B2C3D4E5F6A70819B2C3D4E5 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = C3D4E5F6A7B80912C3D4E5F6 /* Sparkle */; };
 		DAC2DCF379B9103D8631EBDB /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C7D272269B8FA4B568725E /* ContentView.swift */; };
 		C7D8E9F0A1B234A5C6D7E8F9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C234A5B6C7D8E9 /* Assets.xcassets */; };
 		F0A1B2C3D4E56789F0A1B2C3 /* LimeChatImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0A1B2C3D456789F0A1B2C /* LimeChatImportView.swift */; };
@@ -38,6 +39,7 @@
 		FC2D3E4F5A678901FC2D3E4F /* MentionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD3E4F5A6B789012FD3E4F5A /* MentionsView.swift */; };
 		FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */; };
 		A1C2D3E4F5A60718A1C2D3E4 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D2E3F4A5B60718B1D2E3F4 /* DemoData.swift */; };
+		B3D4E5F6A7B80912B3D4E5F6 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E5F6A7B80912C4E5F6A7B /* Updater.swift */; };
 		A0B1C2D3E4F56789A0B1C2D3 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B2C3D4E5F67890F1B2C3D4 /* HelpView.swift */; };
 		F2C3D4E5F6A78901F2C3D4E5 /* site in Resources */ = {isa = PBXBuildFile; fileRef = F3D4E5F6A7B89012F3D4E5F6 /* site */; };
 /* End PBXBuildFile section */
@@ -77,6 +79,7 @@
 		B1D2E3F4A5B60718B1D2E3F4 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
 		F3D4E5F6A7B89012F3D4E5F6 /* site */ = {isa = PBXFileReference; lastKnownFileType = folder; name = site; path = site; sourceTree = SOURCE_ROOT; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4E5F6A7B80912C4E5F6A7B /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +90,7 @@
 				6B4140484C65CB30EF32A0F1 /* IRCKit in Frameworks */,
 				7C8D9E0F1A2B3C4D5E6F7081 /* SessionKit in Frameworks */,
 				E1F2A3B4C5D60718293A4B5C /* LogKit in Frameworks */,
+				B2C3D4E5F6A70819B2C3D4E5 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -141,6 +145,7 @@
 				FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */,
 				F1B2C3D4E5F67890F1B2C3D4 /* HelpView.swift */,
 				B1D2E3F4A5B60718B1D2E3F4 /* DemoData.swift */,
+				C4E5F6A7B80912C4E5F6A7B /* Updater.swift */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
 				B1C2D3E4F5A60718293A4B5C /* AppModel.swift */,
 				B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */,
@@ -192,6 +197,7 @@
 			packageProductDependencies = (
 				BCF06A7EA7338255D32CD428 /* IRCKit */,
 				8F9A0B1C2D3E4F5061728394 /* SessionKit */,
+				C3D4E5F6A7B80912C3D4E5F6 /* Sparkle */,
 			);
 			productName = Citron;
 			productReference = FDE14E9D891474FD717DE261 /* Citron.app */;
@@ -222,6 +228,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C5386E7249F775418EECA1E7 /* XCLocalSwiftPackageReference "Packages/CitronKit" */,
+				D4E5F6A7B80912D4E5F6A7B /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 893E5D46DE620C788A51E7A5 /* Products */;
@@ -265,6 +272,7 @@
 				A0B1C2D3E4F56789A0B1C2D3 /* HelpView.swift in Sources */,
 				FC2D3E4F5A678901FC2D3E4F /* MentionsView.swift in Sources */,
 				FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */,
+				B3D4E5F6A7B80912B3D4E5F6 /* Updater.swift in Sources */,
 				A1C2D3E4F5A60718A1C2D3E4 /* DemoData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -484,6 +492,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		D4E5F6A7B80912D4E5F6A7B /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		8F9A0B1C2D3E4F5061728394 /* SessionKit */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -496,6 +515,11 @@
 		BCF06A7EA7338255D32CD428 /* IRCKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = IRCKit;
+		};
+		C3D4E5F6A7B80912C3D4E5F6 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4E5F6A7B80912D4E5F6A7B /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

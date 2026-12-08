@@ -201,3 +201,28 @@ struct NotificationsBlockedBar: View {
         .background(.orange.opacity(0.12))
     }
 }
+
+/// Above the conversation when this copy is a few months old and automatic
+/// update checks are off (see `Updater`). Gentle: "Not Now" hides it for 30 days.
+struct OldBuildBar: View {
+    let onCheck: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle")
+                .foregroundStyle(.tint)
+            Text("This copy of Citron is a few months old. Newer versions fix bugs and add features.")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button("Check for Updates", action: onCheck)
+                .controlSize(.small)
+            Button("Not Now", action: onDismiss)
+                .controlSize(.small)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Color.accentColor.opacity(0.08))
+    }
+}

@@ -23,9 +23,27 @@ struct SettingsView: View {
 /// Settings → General.
 private struct GeneralSettingsView: View {
     @AppStorage(QuitSettings.confirmKey) private var confirmQuit = true
+    @State private var checksForUpdates = Updater.shared.automaticallyChecks
 
     var body: some View {
         Form {
+            Section("Updates") {
+                Toggle("Check for updates automatically", isOn: $checksForUpdates)
+                    .disabled(!Updater.shared.isAvailable)
+                    .onChange(of: checksForUpdates) { _, newValue in
+                        Updater.shared.automaticallyChecks = newValue
+                    }
+                HStack {
+                    Text(Updater.shared.isAvailable
+                         ? "Citron checks once a day. Updates are verified before they're installed."
+                         : "Updates are off in development and demo builds.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Check Now") { Updater.shared.checkForUpdates() }
+                        .disabled(!Updater.shared.isAvailable)
+                }
+            }
             Section("Quitting") {
                 Toggle("Ask before quitting while connected", isOn: $confirmQuit)
                 Text("When you quit, Citron disconnects every server first so your leaving comment is sent.")

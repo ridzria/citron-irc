@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Citron's update feed for Sparkle. Items are added by the Release
+     workflow (scripts/update-appcast.py); don't edit by hand unless needed. -->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Citron</title>
+    <link>https://ridzria.github.io/citron-irc/</link>
+    <description>Updates for Citron, the native IRC client for macOS.</description>
+    <language>en</language>
+  </channel>
+</rss>

@@ -32,6 +32,14 @@ struct BufferView: View {
                 }
                 Divider()
             }
+            if Updater.shared.showsOldBuildReminder {
+                OldBuildBar {
+                    Updater.shared.checkForUpdates()
+                } onDismiss: {
+                    Updater.shared.snoozeOldBuildReminder()
+                }
+                Divider()
+            }
             if buffer.kind == .channel {
                 TopicBar(topic: buffer.topic, style: appearance.style)
                 Divider()

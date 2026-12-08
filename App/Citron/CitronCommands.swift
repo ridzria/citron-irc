@@ -10,6 +10,10 @@ struct CitronCommands: Commands {
         // One main window; ⌘N is Nickname… as in LimeChat.
         CommandGroup(replacing: .newItem) {}
 
+        CommandGroup(after: .appInfo) {
+            Button("Check for Updates…") { Updater.shared.checkForUpdates() }
+        }
+
         CommandGroup(replacing: .help) {
             Button("Citron Help") { model.showHelp() }
                 .keyboardShortcut("?", modifiers: .command)
