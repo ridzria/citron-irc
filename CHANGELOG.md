@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Screenshots on the website and in Help (Batch 15b2)
 - Demo mode for screenshots (the "Citron (Demo)" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)
 - Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)
 - When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)
@@ -70,6 +71,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - IRC message parser with IRCv3 message tags and server-time (Batch 1)
 
 ### Fixed
+- Demo mode: the Mentions window shows the same times as the chat (Batch 15b2)
 - The notifications-blocked bar no longer overlaps the window title (Batch 14b)
 - Notifications arrive while Citron's window is minimised or hidden (Batch 13g)
 - Settings → Notifications: the highlight word box is visible (Batch 13e2)

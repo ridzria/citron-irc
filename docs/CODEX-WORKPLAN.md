@@ -870,7 +870,7 @@ Steps
   5. Help → Join #citron on Libera.Chat → selects Libera and joins #citron.
 
 ### Batch 15b — Demo mode, cleaner in-app Help, no personal nicknames in the repo
-**Status:** To do.
+**Status:** Done.
 
 Claude has written (read, don't redesign):
 - New `App/Citron/DemoData.swift`: demo mode with the `-CitronDemo` launch argument — two made-up servers (Libera.Chat: #citron, #swift, #macos and a private chat; Rizon: #lounge) with members, ops/voice, away people, a coloured topic, a mention, an action and formatted text. Nothing connects, nothing is saved, no logs or Keychain.
@@ -886,3 +886,20 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Demo mode for screenshots (the \"Citron (Demo)\" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)". Changed: "Help pages inside Citron show just the page, without the website's navigation (Batch 15b)".
 - Commit `Demo mode; cleaner in-app help; neutral example nicknames`, push `main`, hand off with the CI link ("CI running").
 - User checks in Xcode: choose the **Citron (Demo)** scheme → ⌘R → Libera.Chat and Rizon with #citron open (topic, members, messages); nothing connects. Switch back to the **Citron** scheme → ⌘R → your real servers are untouched. Help → Citron Help → pages show without the website's top bar and page list.
+
+### Batch 15b2 — Website screenshots; demo Mentions times match the chat
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- New folder `site/assets/shots/`: 19 WebP screenshots (Light, plus a `-dark` twin for most) taken in demo mode, plus the Channel List.
+- `site/index.html` and `site/help/*.html`: screenshot placeholders replaced with `<picture>` (Dark mode shows the `-dark` image). Placeholders we can't fill yet (Search All Logs, LimeChat import, member menu, notification banner) are removed for now. `site/assets/style.css`: rules for screenshots. `site/README-site.md`: how screenshots are made, and what's still to take.
+- `App/Citron/DemoData.swift`: more #citron lines and colours in jonas's line (from 15b testing); `say` and `privateMessage` return the line's time; `DemoData.Server` carries the demo mentions. `AppModel.swift`: demo mentions come from DemoData with the same times as the chat lines (they were 25 and 10 minutes before "now", so they didn't match).
+- The two shared schemes were re-saved by Xcode (formatting only; the Demo scheme still passes `-CitronDemo`). Commit them as they are.
+
+Steps
+- First: check the Batch 15b CI and Pages runs passed (rule 10).
+- Run `swift test` (expect **181**). Build **Debug and Release**. No new warnings.
+- Check the `site/` folder reference in the app still copies everything, including `assets/shots/` (it's a folder reference, so it should).
+- `CHANGELOG.md` under [Unreleased] → Added: "Screenshots on the website and in Help (Batch 15b2)". Fixed: "Demo mode: the Mentions window shows the same times as the chat (Batch 15b2)".
+- Commit `Website screenshots; demo mentions match chat times`, push `main`, hand off with the CI link ("CI running").
+- User checks: website (after Pages deploys) shows the screenshots, and the Dark versions in Dark mode. In Xcode, **Citron (Demo)** → ⌘R → ⇧⌘M: nadia's and maria's mentions show the same times as their lines in the chat. Help → Citron Help → Themes and appearance shows the screenshots.

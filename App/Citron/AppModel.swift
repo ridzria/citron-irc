@@ -107,17 +107,14 @@ final class AppModel {
                 connection.logStore = nil
                 connection.loadDemo(demo.state)
                 servers.append(connection)
-            }
-            if let first = servers.first {
-                mentions = [
-                    Mention(ref: BufferRef(serverID: first.id, bufferID: "#citron"), serverName: "Libera.Chat",
-                            bufferName: "#citron", nick: "nadia",
-                            text: "citronfan: could you share your theme file? The Solarized one looks great",
-                            date: Date().addingTimeInterval(-1500), isPrivate: false),
-                    Mention(ref: BufferRef(serverID: first.id, bufferID: "maria"), serverName: "Libera.Chat",
-                            bufferName: "maria", nick: "maria", text: "Hey! Are you coming to the meetup on Friday?",
-                            date: Date().addingTimeInterval(-600), isPrivate: true),
-                ]
+                // Newest first, with the same times as the chat lines.
+                for item in demo.mentions.sorted(by: { $0.date > $1.date }) {
+                    mentions.append(Mention(
+                        ref: BufferRef(serverID: connection.id, bufferID: item.bufferID),
+                        serverName: demo.settings.displayName, bufferName: item.bufferID, nick: item.nick,
+                        text: item.text, date: item.date, isPrivate: item.isPrivate
+                    ))
+                }
             }
         } else {
             for settings in ServerStore.load() {

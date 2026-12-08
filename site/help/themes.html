@@ -50,9 +50,12 @@
 <main id="main" class="help-content" tabindex="-1">
 <h1>Themes and appearance</h1>
 <p class="lead">Open <strong>Citron → Settings…</strong> (<kbd>⌘,</kbd>) and choose <strong>Appearance</strong>. A live preview at the top shows your changes as you make them.</p>
-<figure class="shot">
-  <!-- SCREENSHOT: settings-appearance-full.png — Settings → Appearance: preview, Theme, Font and Messages sections -->
-  <div class="shot-box" role="img" aria-label="Screenshot placeholder: Settings, Appearance">Screenshot: Settings → Appearance</div>
+<figure class="shot tall">
+  <picture>
+    <source srcset="../assets/shots/settings-appearance-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="../assets/shots/settings-appearance.webp" width="1464" height="1680" alt="Settings, Appearance tab with a live preview of the Lime Night theme" loading="lazy" decoding="async">
+  </picture>
+  <figcaption>Settings → Appearance</figcaption>
 </figure>
 
 <h2 id="builtin">Built-in themes</h2>
@@ -66,6 +69,13 @@
   <li><strong>Monokai</strong> — dark, monospaced.</li>
   <li><strong>High Contrast</strong> — white on black with bright colours and larger text.</li>
 </ul>
+
+<figure class="shot">
+  <picture>
+    <img src="../assets/shots/theme-monokai.webp" width="1520" height="998" alt="Citron with the built-in Monokai theme" loading="lazy" decoding="async">
+  </picture>
+  <figcaption>The built-in Monokai theme</figcaption>
+</figure>
 
 <h2 id="custom">Making your own theme</h2>
 <p>Built-in themes can’t be changed, but you can copy one:</p>

@@ -34,32 +34,25 @@ When features ship, move them from `help/coming-soon.html` into the right help p
 - `href="#support"` in every footer is a placeholder (marked `TODO` in an HTML comment). Point it at GitHub Sponsors / Ko-fi once it exists.
 - Download section: replace "Coming soon with v0.1" with real links when v0.1 is released.
 - `#citron on Libera.Chat` links to `https://web.libera.chat/#citron`; register the channel (PLAN Batch 16) before launch.
-- Replace screenshot placeholders (below).
+- Screenshots still to take: Search All Logs, the LimeChat import and a notification banner (see below).
 - Re-check the comparison table facts at launch time.
 
-## Screenshot placeholders
+## Screenshots
 
-Each placeholder is a `<figure class="shot">` with a comment `<!-- SCREENSHOT: file.png — description -->`. Replace the `<div class="shot-box">` with an `<img>` (16:10, with `width`/`height` attributes and real `alt` text). Ideally use demo mode (PLAN Batch 15) so no real nicknames appear. Capture Light and Dark where useful.
+Screenshots live in `assets/shots/` as WebP, 1520 px wide (2× for the page width), each with a `-dark` twin that `<picture>` shows in Dark mode. Tall Settings shots use `<figure class="shot tall">`. They were taken in demo mode (the **Citron (Demo)** scheme) except the Channel List and Help, so no real nicknames or chats appear.
 
-| File | Page | What to capture |
-|---|---|---|
-| main-window.png | index.html | Main window: sidebar with two servers, a busy channel selected, topic bar, member list on the right |
-| server-properties.png | index.html | Server Properties sheet, General tab, with the Libera.Chat preset filled in |
-| command-helper.png | index.html | Input box with "/k" typed, command helper popup listing /kick, /kickban |
-| search-all-logs.png | index.html | Search All Logs window with a search, results list and the conversation around the selected result |
-| settings-appearance.png | index.html | Settings → Appearance with the live preview, Lime Night theme selected |
-| channel-list.png | index.html | Channel List window for Libera.Chat with a search term and results sorted by users |
-| notification.png | index.html | A macOS notification banner for a mention, with the Dock badge visible |
-| limechat-import.png | index.html | Import from LimeChat assistant on step 1 (Servers) with three servers listed |
-| add-server.png | help/getting-started.html | Add Server sheet, General tab, Network picker open showing Libera.Chat, Rizon, OFTC, Other… |
-| server-properties-general.png | help/servers.html | Server Properties, General tab, filled in for Libera.Chat |
-| server-properties-on-login.png | help/servers.html | Server Properties, On Login tab: channel table with a password and an unticked Join box, login commands, invisible checkbox |
-| limechat-import-passwords.png | help/limechat.html | Import from LimeChat, step 3 (Passwords) after clicking Read Passwords from LimeChat… |
-| member-menu.png | help/channels.html | Member list with the right-click menu open on a nickname, CTCP submenu visible |
-| channel-list-search.png | help/channels.html | Channel List with a search term typed, Min users set, sorted by Users |
-| settings-appearance-full.png | help/themes.html | Settings → Appearance: preview, Theme, Font and Messages sections |
-| notification-banner.png | help/notifications.html | macOS notification banner from Citron for a private message |
-| search-all-logs-context.png | help/logs.html | Search All Logs: results list and the conversation around the selected result |
+To add or retake one: capture the window with ⇧⌘4 then Space, in Light and Dark; resize to 1520 px wide and save as WebP (quality about 84); use this markup:
+
+```html
+<figure class="shot">
+  <picture>
+    <source srcset="assets/shots/NAME-dark.webp" media="(prefers-color-scheme: dark)">
+    <img src="assets/shots/NAME.webp" width="1520" height="H" alt="What the picture shows" loading="lazy" decoding="async">
+  </picture>
+</figure>
+```
+
+Still to take (their places were removed for now): Search All Logs (index, help/logs.html), the LimeChat import (index, help/limechat.html), the member-list right-click menu (help/channels.html) and a notification banner. These need demo data in Search All Logs, the import assistant and notifications first, so no real chats show.
 
 ## Facts used, and where they were verified
 
