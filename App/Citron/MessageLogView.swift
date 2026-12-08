@@ -548,7 +548,8 @@ enum LineRenderer {
         return result
     }
 
-    private static let channelPattern = try? NSRegularExpression(pattern: "(?<![\\w#&])[#&][^\\s,:;!?\\x07\\x02\\x03\\x0F\\x16\\x1D\\x1F]*[^\\s,:;.!?\\)\\]\\x07]")
+    /// A #channel or &channel name in text (also used by the topic bar).
+    static let channelPattern = try? NSRegularExpression(pattern: "(?<![\\w#&])[#&][^\\s,:;!?\\x07\\x02\\x03\\x0F\\x16\\x1D\\x1F]*[^\\s,:;.!?\\)\\]\\x07]")
 
     /// "#channel" in a message becomes clickable (underlined, link colour).
     private static func addChannelLinks(to text: NSMutableAttributedString, style: RenderStyle) {

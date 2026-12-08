@@ -41,7 +41,9 @@ struct BufferView: View {
                 Divider()
             }
             if buffer.kind == .channel {
-                TopicBar(topic: buffer.topic, style: appearance.style)
+                TopicBar(topic: buffer.topic, style: appearance.style) { channel in
+                    model.servers.first { $0.id == ref.serverID }?.joinAndShow(channel)
+                }
                 Divider()
             }
             MessageLogView(
@@ -254,6 +256,8 @@ private struct UsageHint: View {
 private struct TopicBar: View {
     let topic: String?
     let style: RenderStyle
+    /// Clicking a #channel in the topic joins it, like in the chat.
+    var onChannel: (String) -> Void = { _ in }
     @State private var isExpanded = false
     /// Height of the whole topic, measured so the expanded bar fits it.
     @State private var fullHeight: CGFloat = 0
@@ -289,12 +293,19 @@ private struct TopicBar: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(style.background.map { Color(nsColor: $0) } ?? .clear)
+        .environment(\.openURL, OpenURLAction { url in
+            if let channel = Self.channelName(from: url) {
+                onChannel(channel)
+                return .handled
+            }
+            return .systemAction
+        })
     }
 
     private func topicText(_ plain: String?, lineLimit: Int?) -> some View {
         // Each piece carries its own colour: a view-wide foregroundStyle would
         // paint over the topic's mIRC colours.
-        Text(topic.map { Self.formatted($0, color: Color(nsColor: style.events), background: style.background) } ?? Self.noTopic(style))
+        Text(topic.map { Self.formatted($0, color: Color(nsColor: style.events), background: style.background, link: Color(nsColor: style.link)) } ?? Self.noTopic(style))
             .font(.callout)
             .lineLimit(lineLimit)
             // Selectable text ignores lineLimit on macOS and overflows the
@@ -319,7 +330,22 @@ private struct TopicBar: View {
         return text
     }
 
-    static func formatted(_ raw: String, color defaultColor: Color, background barBackground: NSColor? = nil) -> AttributedString {
+    private static let channelScheme = "citron-channel"
+
+    private static func channelURL(_ name: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = channelScheme
+        components.path = name
+        return components.url
+    }
+
+    private static func channelName(from url: URL) -> String? {
+        guard url.scheme == channelScheme,
+              let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.path, !path.isEmpty else { return nil }
+        return path
+    }
+
+    static func formatted(_ raw: String, color defaultColor: Color, background barBackground: NSColor? = nil, link linkColor: Color? = nil) -> AttributedString {
         var result = AttributedString()
         for run in IRCFormatting.parse(raw) {
             var piece = AttributedString(run.text)
@@ -348,16 +374,31 @@ private struct TopicBar: View {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else {
             return result
         }
-        let matches = detector.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
-        for match in matches {
-            guard let url = match.url, let range = Range(match.range, in: text),
-                  LinkRules.shouldLink(String(text[range])) else { continue }
-            // Same characters in `text` and `result`: map by character offset.
+        let whole = NSRange(location: 0, length: (text as NSString).length)
+        // Same characters in `text` and `result`: map by character offset.
+        func mark(_ nsRange: NSRange, as url: URL) {
+            guard let range = Range(nsRange, in: text) else { return }
             let start = text.distance(from: text.startIndex, to: range.lowerBound)
             let count = text.distance(from: range.lowerBound, to: range.upperBound)
             let lower = result.characters.index(result.characters.startIndex, offsetBy: start)
             let upper = result.characters.index(lower, offsetBy: count)
+            // Look like links, as in the chat: link colour, underlined.
             result[lower..<upper].link = url
+            result[lower..<upper].underlineStyle = .single
+            if let linkColor { result[lower..<upper].foregroundColor = linkColor }
+        }
+        var linked: [NSRange] = []
+        for match in detector.matches(in: text, range: whole) {
+            guard let url = match.url, let range = Range(match.range, in: text),
+                  LinkRules.shouldLink(String(text[range])) else { continue }
+            mark(match.range, as: url)
+            linked.append(match.range)
+        }
+        // #channels join when clicked (skipping any inside a web link).
+        for match in LineRenderer.channelPattern?.matches(in: text, range: whole) ?? [] {
+            guard !linked.contains(where: { NSIntersectionRange($0, match.range).length > 0 }),
+                  let url = channelURL((text as NSString).substring(with: match.range)) else { continue }
+            mark(match.range, as: url)
         }
         return result
     }

@@ -11,6 +11,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 - The pointer turns into a hand over links, #channels and nicknames in the chat, so you can see what's clickable.
+- Links in a channel's topic look like links (link colour, underlined), and #channels in the topic join the channel when clicked.
 
 ## [0.1.3] - 2026-12-08
 

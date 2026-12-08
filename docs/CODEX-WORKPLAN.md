@@ -1133,7 +1133,7 @@ Steps
 - User check: Settings → Appearance → untick "Show joins, parts and quits" → an empty test channel shows no "… sets mode +Cnst" lines.
 
 ### Batch 16k — Pointing hand over links
-**Status:** To do. Commit only — no tag; goes out with the next release.
+**Status:** Done (6a2603a). Commit only — no tag; goes out with the next release.
 
 In 0.1.3 links open on click, but the pointer stays an I-beam over them. The `.cursor` attribute isn't enough in this scroll view.
 
@@ -1146,3 +1146,19 @@ Steps
 - `swift test` (189), Debug build. No new warnings (Swift 6 concurrency included).
 - Commit `Pointing hand over links, channels and nicknames`, push `main`. Hand off with the links.
 - User check: hover a link, a #channel and a nickname in a channel → hand; plain text → I-beam; selecting text still works; clicking a link still opens it.
+
+### Batch 16l — Links and #channels in the topic bar
+**Status:** To do. Commit only — no tag; goes out with the next release.
+
+Topic links open on click but look like plain text (the topic's own colour overrides the link tint), and #channels in a topic aren't clickable.
+
+Claude has written (read, don't redesign):
+- `App/Citron/BufferView.swift`, `TopicBar`: `formatted(…, link:)` gives web links and #channels the theme's link colour and an underline; #channels get a `citron-channel:` URL, handled by an `openURL` environment action that calls the new `onChannel` closure (`joinAndShow`, same as the chat). Channel matches inside a web link are skipped.
+- `App/Citron/MessageLogView.swift`: `LineRenderer.channelPattern` is no longer private (the topic bar reuses it).
+- `CHANGELOG.md` [Unreleased] → Fixed.
+
+Steps
+- First: `git pull`. Check the latest CI run passed (rule 10).
+- `swift test` (189), Debug build. No new warnings (Swift 6 concurrency included). If `LineRenderer.channelPattern` trips a Sendable/isolation error from the topic bar, fix it minimally and say how.
+- Commit `Links and channels in the topic bar`, push `main`. Hand off with the links.
+- User check: in #ubuntu on Libera the topic's links are link-coloured and underlined and open in the browser; `#ubuntu-next` is underlined and joins that channel when clicked; in #citron, `#citron` is a link too; the "Copy Topic" right-click still works.
