@@ -8,6 +8,20 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.2</title>
+      <pubDate>Tue, 08 Dec 2026 07:28:25 GMT</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>Citron no longer offers the same update again after you&#x27;ve installed it.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.2/Citron-0.1.2.dmg" length="5757359" type="application/octet-stream" sparkle:edSignature="7ga1ClGQ/LfmldZB8RA61upt2+NZESygZhqbh4JvWY8djGw9lYrxejRa/1YMlIcJNuX4SX0XbXPHoMjquTEFDA=="/>
+    </item>
+    <item>
       <title>Citron 0.1.1</title>
       <pubDate>Tue, 08 Dec 2026 07:11:44 GMT</pubDate>
       <sparkle:version>6</sparkle:version>
