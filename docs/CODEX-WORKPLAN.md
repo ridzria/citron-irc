@@ -14,7 +14,7 @@ Prepared by Claude, 2 December 2026. Specs come from docs/PLAN.md and AGENTS.md.
 > 7. **Commit and push only when the batch says so.** When finished, reply with a short handoff: files changed, what the user should open and check in Xcode, and anything you could not do. Nothing else.
 > 8. **Changelog:** every batch that changes behaviour adds one line per change under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Fixed), in the same commit, ending with `(Batch N)`.
 > 9. **Claude's uncommitted Swift changes listed in the batch belong to that batch** — always commit them with it.
-> 10. **Don't wait for GitHub's CI queue.** After your own `swift test` and Debug + Release builds pass, commit, push and hand off straight away with the CI run link marked "CI running". At the start of the **next** batch, first check that the previous run passed (`gh run list` / `gh run view`); if it failed, stop and report it before doing anything else.
+> 10. **Don't wait for GitHub's CI queue.** After your own `swift test` and Debug + Release builds pass, commit, push and hand off straight away with the CI run link marked "CI running". At the start of the **next** batch, first check that the previous run passed (`gh run list` / `gh run view`); if it **failed**, stop and report it before doing anything else. If it was only **cancelled or is still queued** (GitHub's Mac runners), don't wait: re-run it if needed, mention it in your handoff, and carry on — your own local tests and builds are the gate.
 
 ## Batch order (highest priority first)
 
@@ -493,7 +493,7 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "LimeChat import keeps every channel: ones LimeChat didn't join automatically stay in the sidebar; right-click → Join (Batch 12b2)".
 - Commit `Keep non-auto-join channels from LimeChat` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R):
-  1. Delete the imported Rizon (`tmariaz`). Server → Import from LimeChat… → Rizon shows "8 channels (6 join automatically)". Import.
+  1. Delete the imported Rizon (`yournick`). Server → Import from LimeChat… → Rizon shows "8 channels (6 join automatically)". Import.
   2. The sidebar shows all 8 under it; Connect → 6 join (the banned one says +b), #python and the other stay grey.
   3. Right-click #python → Join → it joins. Right-click a grey channel → Close → it's gone, and still gone after quitting and reopening Citron.
   4. Quit and reopen: the remaining grey channel is still listed.
@@ -510,7 +510,7 @@ Steps
 - Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings (report any from Claude's code with file:line).
 - `CHANGELOG.md` under [Unreleased] → Added: "LimeChat import is now a step-by-step assistant: choose servers, switch to secure connections (TLS) where the network supports it, copy passwords from LimeChat's Keychain with your permission, review and import (Batch 12b3)".
 - Commit `LimeChat import assistant` and push `main`. Confirm CI passes (link in handoff).
-- User checks in Xcode (⌘R) — delete the imported Rizon (`tmariaz`) first:
+- User checks in Xcode (⌘R) — delete the imported Rizon (`yournick`) first:
   1. Server → Import from LimeChat… → step 1 lists the servers; tick Rizon → Next.
   2. Security: warning that Rizon (port 6667) isn't encrypted, switch "Use secure connection (port 6697, TLS)" on → Next.
   3. Passwords: click "Read Passwords from LimeChat…" → macOS asks permission for LimeChat's Keychain entry → Allow → the Rizon field fills, "Copied from LimeChat's Keychain entry". (Try Deny once too: field stays empty, note says "1 not allowed".)
@@ -544,14 +544,14 @@ Steps
 - Build **Debug and Release** (`CODE_SIGNING_ALLOWED=NO`). No new warnings.
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)"; "LimeChat import shows port numbers without a thousands separator (Batch 12d)".
 - Commit `Join channels after NickServ identifies` and push `main`. Confirm CI passes (link in handoff).
-- User checks in Xcode (⌘R) on the imported Rizon (`tmariaz`, NickServ password set, SASL off): Connect → server window shows IDENTIFY, then "Password accepted", then the channels join; in a channel where LimeChat got +v, Citron's member list now shows `+tmariaz`. A server without a NickServ password still joins immediately. Libera (SASL) is unchanged.
+- User checks in Xcode (⌘R) on the imported Rizon (`yournick`, NickServ password set, SASL off): Connect → server window shows IDENTIFY, then "Password accepted", then the channels join; in a channel where LimeChat got +v, Citron's member list now shows `+yournick`. A server without a NickServ password still joins immediately. Libera (SASL) is unchanged.
 
 ### Batch 12e — Server Properties with tabs (LimeChat parity) + import those settings
 **Status:** Done 2026-12-07. Commit `1142b9b`; CI run [47769453151](https://github.com/ridzria/citron-irc/actions/runs/47769453151) passed both jobs.
 
 From the user's LimeChat Server Properties screenshots. Claude has changed (read, don't redesign):
 - `SessionKit`: `IRCServerConfig.autojoinKeys`; `SessionCore.joinMessage(_:keys:)` (channels with keys first); `LimeChatServer` + parser: `username`, `alternateNicknames`, `leavingComment`, `loginCommands`, `invisible`, `channelKeys`. Tests: `joinPutsKeyedChannelsFirst` (SessionCoreTests), `readsServerDetails` (LimeChatImportTests).
-- App: `ServerSettings.swift` (`channelKeys`, `username`, `alternateNicknames`, `quitMessage`, `loginCommands`, `invisible`; all decoded with defaults), `ServerSettingsView.swift` rewritten with tabs **General / Details / On Login** (channel table: Channel, Password, Join; + / −; "Perform commands on login"; invisible), `ServerConnection.swift` (quit message, `join(channel:)` with key, MODE +i on register, login commands and keyed rejoin on `.readyToJoin`), `ContentView.swift` (sidebar Join uses the key; server header shows "Rizon (tmariaz)" when two servers share a name), `AppModel.swift` (import fills the new fields).
+- App: `ServerSettings.swift` (`channelKeys`, `username`, `alternateNicknames`, `quitMessage`, `loginCommands`, `invisible`; all decoded with defaults), `ServerSettingsView.swift` rewritten with tabs **General / Details / On Login** (channel table: Channel, Password, Join; + / −; "Perform commands on login"; invisible), `ServerConnection.swift` (quit message, `join(channel:)` with key, MODE +i on register, login commands and keyed rejoin on `.readyToJoin`), `ContentView.swift` (sidebar Join uses the key; server header shows "Rizon (yournick)" when two servers share a name), `AppModel.swift` (import fills the new fields).
 - Also commit `docs/PLAN.md` (Settings → Events and Advanced added to Batch 13b).
 
 Steps
@@ -560,11 +560,11 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Server Properties has tabs like LimeChat: login name, alternative nicknames, leaving (quit) message, a channel table with passwords and a Join column, commands to run on login, invisible mode (Batch 12e)"; "LimeChat import brings these settings too (Batch 12e)"; "Servers with the same name show the nickname in the sidebar (Batch 12e)".
 - Commit `Server Properties tabs and more LimeChat settings` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R):
-  1. Sidebar: the two Rizon servers show as "Rizon (dematrix)" and "Rizon (tmariaz)".
-  2. ⌘U on Rizon (tmariaz): three tabs. **General**: alt. nicknames, login name. **Details**: leaving comment. **On Login**: the 8 channels in a table, 6 with Join ticked, 2 unticked; + adds a row, − removes the selected one.
+  1. Sidebar: the two Rizon servers show as "Rizon (othernick)" and "Rizon (yournick)".
+  2. ⌘U on Rizon (yournick): three tabs. **General**: alt. nicknames, login name. **Details**: leaving comment. **On Login**: the 8 channels in a table, 6 with Join ticked, 2 unticked; + adds a row, − removes the selected one.
   3. Untick Join on one channel and Save → it stays in the sidebar but isn't joined next connect.
   4. Details → Leaving comment "Bye from Citron", Save; Disconnect → others see that quit message (check from LimeChat or the other Rizon).
-  5. On Login → commands `/msg NickServ INFO tmariaz`, Save & Connect → NickServ's INFO reply appears after joining.
+  5. On Login → commands `/msg NickServ INFO yournick`, Save & Connect → NickServ's INFO reply appears after joining.
   6. Delete the imported Rizon and import again: Details shows "Leaving..." from LimeChat.
 
 ### Batch 12f — Fixes from 12e testing: unticked channels, quit message, +/− buttons
@@ -582,7 +582,7 @@ Steps
 - Commit `Fix unticked channels rejoining and quit message` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R):
   1. ⌘U → On Login: untick Join on #citron, Save & Connect → after reconnecting #citron is grey, not joined. Tick it again, Save & Connect → joined.
-  2. Details → Leaving comment "Bye from Citron", Save; Server → Disconnect → LimeChat (in the same channel) shows "tmariaz has quit (Quit: Bye from Citron)" or similar.
+  2. Details → Leaving comment "Bye from Citron", Save; Server → Disconnect → LimeChat (in the same channel) shows "yournick has quit (Quit: Bye from Citron)" or similar.
   3. + and − are the same size.
 
 ### Batch 12g — Settings export/import; ★ on your own nickname; topic bar; plain quit message
@@ -601,7 +601,7 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "File → Export Settings… / Import Settings… (.citronsettings: servers, appearance, custom themes; never passwords; add or replace) (Batch 12g)"; "Your own messages show ★ after your nickname, like LimeChat (Settings → Appearance) (Batch 12g)"; "Long topics: hover to read, click the arrow to expand; links in topics are clickable (Batch 12g)". → Changed: "The default quit message is plain text without a link (Batch 12g)".
 - Commit `Settings export/import, own-nick star, topic bar` and push `main`. Confirm CI passes (link in handoff).
 - User checks in Xcode (⌘R):
-  1. Your messages show `tmariaz ★`; Settings → Appearance → untick "Mark your own messages with ★" → gone.
+  1. Your messages show `yournick ★`; Settings → Appearance → untick "Mark your own messages with ★" → gone.
   2. #ubuntu (Libera): hover the topic → full text; click the arrow → whole topic; click a link → opens in the browser.
   3. File → Export Settings… → save to Desktop; Finder Get Info → Kind "Citron Settings"; open it in TextEdit → servers listed, **no passwords**.
   4. Change the theme; File → Import Settings… → that file → Add → "Imported 0 servers" (all already exist) and the theme is back.
@@ -610,15 +610,15 @@ Steps
 ### Batch 12h — Topic bar arrow and height; ★ inside the nickname style
 **Status:** Done 2026-12-07. Commit `4ca8e07`; CI run [47778340038](https://github.com/ridzria/citron-irc/actions/runs/47778340038) passed both jobs.
 
-Found in 12g testing: the topic's expand arrow didn't appear and the third line was cut in half (selectable text ignores `lineLimit` on macOS); with `<nick>` style the star showed as `<dematrix> ★`. Claude has changed (read, don't redesign):
+Found in 12g testing: the topic's expand arrow didn't appear and the third line was cut in half (selectable text ignores `lineLimit` on macOS); with `<nick>` style the star showed as `<othernick> ★`. Claude has changed (read, don't redesign):
 - `BufferView.swift` `TopicBar`: no `.textSelection` (right-click → Copy Topic instead), `fixedSize(vertical)`, `layoutPriority(1)`, arrow button `fixedSize()`; `import AppKit` for the pasteboard.
-- `MessageLogView.swift`: star inside the nickname style → `<dematrix ★>`, `dematrix ★:`, `dematrix ★`.
+- `MessageLogView.swift`: star inside the nickname style → `<othernick ★>`, `othernick ★:`, `othernick ★`.
 
 Steps
 - No new files. Run `swift test` (expect **156**). Build **Debug and Release**. No new warnings.
 - `CHANGELOG.md` under [Unreleased] → Fixed: "Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)"; "The ★ sits inside the nickname brackets: <nick ★> (Batch 12h)".
 - Commit `Fix topic bar and own-nick star placement` and push `main`. Confirm CI passes (link in handoff).
-- User checks in Xcode (⌘R): #ubuntu shows exactly 2 topic lines with an arrow on the right; the arrow expands to the whole topic and back; links open; right-click → Copy Topic. Own messages show `<tmariaz ★>` with the `<nick>` style.
+- User checks in Xcode (⌘R): #ubuntu shows exactly 2 topic lines with an arrow on the right; the arrow expands to the whole topic and back; links open; right-click → Copy Topic. Own messages show `<yournick ★>` with the `<nick>` style.
 
 ### Batch 12h2 — Topic arrow visible on light theme backgrounds
 **Status:** Done 2026-12-07. Commit `a550f74`; CI run [47784676698](https://github.com/ridzria/citron-irc/actions/runs/47784676698) passed both jobs.
@@ -667,7 +667,7 @@ Steps
 
 Claude has changed (read, don't redesign):
 - **SessionKit**: `ChannelModes` (flags, key, limit, `summary`, `change(to:channel:)`) in `ChatModels.swift`; `ChatBuffer.modes`; `NetworkState` tracks 324 and MODE (flags, +k, +l) and resets on leave. New test file `Tests/SessionKitTests/ChannelModeTests.swift` (3 tests).
-- **App**: new `App/Citron/ChannelModeView.swift` (Channel → Mode… ⌘O). `MessageLogView.swift` (mark line after a line ID, Go To Mark scrolls and flashes it). `BufferView.swift` passes the mark. `AppModel.swift` (`marks`, `markJumpID`, `markScrollback()`, `clearMark()`, `goToMark()`, `isShowingModeEditor`, `applyModes(_:)`). `ServerConnection.swift` (`sendRaw`, asks `MODE #channel` after joining). `ContentView.swift` (subtitle "Libera.Chat · @tmariaz · +nst · 42 members"; Mode… sheet). `CitronCommands.swift` (View: Mark Scrollback ⌘L, Clear Mark ⇧⌘L, Go To Mark ⌥⌘L; **Channel List moves to ⇧⌘J** (LimeChat uses ⌘L for Mark Scrollback); Channel: Mode… ⌘O).
+- **App**: new `App/Citron/ChannelModeView.swift` (Channel → Mode… ⌘O). `MessageLogView.swift` (mark line after a line ID, Go To Mark scrolls and flashes it). `BufferView.swift` passes the mark. `AppModel.swift` (`marks`, `markJumpID`, `markScrollback()`, `clearMark()`, `goToMark()`, `isShowingModeEditor`, `applyModes(_:)`). `ServerConnection.swift` (`sendRaw`, asks `MODE #channel` after joining). `ContentView.swift` (subtitle "Libera.Chat · @yournick · +nst · 42 members"; Mode… sheet). `CitronCommands.swift` (View: Mark Scrollback ⌘L, Clear Mark ⇧⌘L, Go To Mark ⌥⌘L; **Channel List moves to ⇧⌘J** (LimeChat uses ⌘L for Mark Scrollback); Channel: Mode… ⌘O).
 - **Website**: new folder `site/` (home page + 15 help pages, `assets/style.css`, `assets/icon.svg`, `README-site.md`), already updated for 13a and 13b.
 
 Steps
@@ -678,7 +678,7 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "View → Mark Scrollback (⌘L), Clear Mark (⇧⌘L), Go To Mark (⌥⌘L): a line showing where you stopped reading (Batch 13b)"; "Channel → Mode… (⌘O): channel modes as checkboxes, +k password and +l limit (Batch 13b)"; "The title bar shows your status, the channel modes and the member count, like LimeChat (Batch 13b)"; "Website and help pages in site/, published with GitHub Pages (Batch 13b)". → Changed: "Channel List… is now ⇧⌘J (⌘L is Mark Scrollback, as in LimeChat) (Batch 13b)". Also merge the two "### Fixed" headings under [Unreleased] into one, and change the Batch 12b4 line's "Server Properties → Other channels" to "Server Properties → On Login".
 - Commit `Mark scrollback, channel modes, title bar, website` and push `main`. Confirm CI and the Pages deploy pass (links in handoff).
 - User checks in Xcode (⌘R):
-  1. In #citron: the title shows "Libera.Chat · @tmariaz · +nst · 1 member" (or similar).
+  1. In #citron: the title shows "Libera.Chat · @yournick · +nst · 1 member" (or similar).
   2. ⌘L → a "──── marked ────" line under the newest message; chat a bit; scroll up; ⌥⌘L → jumps to the mark and flashes it; ⇧⌘L → gone.
   3. ⌘O in a channel where you're @ → tick +m and +l 10 → OK → server window/channel shows "sets mode +ml 10"; title shows +lmnst; ⌘O again → untick both → OK → back.
   4. ⇧⌘J opens the Channel List.
@@ -749,7 +749,7 @@ Steps
 - Commit `Highlight words, ignore list, delete confirmation` and push `main`. Confirm CI and Pages pass (links in handoff).
 - User checks in Xcode (⌘R):
   1. Settings → Notifications → add `citron` → from LimeChat say "I like Citron" in #citron → highlighted + notification; "citronella" isn't.
-  2. In Citron: `/ignore tmariaz` (the LimeChat nick) → note "Ignoring tmariaz!*@*"; LimeChat's messages in #citron and private messages no longer appear. `/ignore` lists it. ⌘U → Ignores shows it. `/unignore tmariaz` → messages appear again.
+  2. In Citron: `/ignore yournick` (the LimeChat nick) → note "Ignoring yournick!*@*"; LimeChat's messages in #citron and private messages no longer appear. `/ignore` lists it. ⌘U → Ignores shows it. `/unignore yournick` → messages appear again.
   3. Member list → right-click someone → Ignore → added (then remove it in ⌘U → Ignores).
   4. Channel → Delete Channel… → asks "Delete #…?" → Cancel keeps it; Delete removes it.
   5. `/ctcp #citron VERSION` → server window says "You sent CTCP VERSION to #citron." (once).
@@ -868,3 +868,21 @@ Steps
   3. Click a link inside a help page → stays in the window, sidebar follows. Click a GitHub link → opens in the browser.
   4. Help → Keyboard Shortcuts → opens on that page. Help → Report a Bug… → GitHub "New issue" with Citron and macOS versions filled in (don't submit). Help → What's New → changelog. Help → Citron Website → the site.
   5. Help → Join #citron on Libera.Chat → selects Libera and joins #citron.
+
+### Batch 15b — Demo mode, cleaner in-app Help, no personal nicknames in the repo
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- New `App/Citron/DemoData.swift`: demo mode with the `-CitronDemo` launch argument — two made-up servers (Libera.Chat: #citron, #swift, #macos and a private chat; Rizon: #lounge) with members, ops/voice, away people, a coloured topic, a mention, an action and formatted text. Nothing connects, nothing is saved, no logs or Keychain.
+- `AppModel.swift`: loads the demo instead of saved servers when active (opens on #citron, two demo mentions), never saves servers in demo. `ServerConnection.swift`: `loadDemo(_:)`; in demo it never connects, and what you type is shown as sent without leaving the Mac.
+- `HelpView.swift`: inside the app, help pages hide the website's header, page list and footer (injected stylesheet) — the window already has its own page list.
+- Personal IRC nicknames replaced with neutral examples in `LimeChatImportTests.swift`, `ContentView.swift` (comment), `docs/CODEX-WORKPLAN.md` and `docs/PLAN.md`.
+
+Steps
+- First: check the Batch 15a CI and Pages runs passed (rule 10).
+- Add `DemoData.swift` to the `Citron` target.
+- **Scheme**: duplicate the shared `Citron` scheme as **"Citron (Demo)"** (shared, committed) with the launch argument `-CitronDemo` checked in Run → Arguments. The normal `Citron` scheme stays unchanged.
+- Run `swift test` (expect **181**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Demo mode for screenshots (the \"Citron (Demo)\" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)". Changed: "Help pages inside Citron show just the page, without the website's navigation (Batch 15b)".
+- Commit `Demo mode; cleaner in-app help; neutral example nicknames`, push `main`, hand off with the CI link ("CI running").
+- User checks in Xcode: choose the **Citron (Demo)** scheme → ⌘R → Libera.Chat and Rizon with #citron open (topic, members, messages); nothing connects. Switch back to the **Citron** scheme → ⌘R → your real servers are untouched. Help → Citron Help → pages show without the website's top bar and page list.

@@ -16,14 +16,14 @@ struct LimeChatImportTests {
     @Test func readsServersLikeLimeChatSavesThem() throws {
         let data = try plist([
             [
-                "name": "Rizon", "host": "irc.rizon.net", "port": 6667, "ssl": false, "clientID": "427F5BD4",
-                "nick": "tmariaz", "realname": "", "auto_connect": true, "useSASL": false,
+                "name": "Rizon", "host": "irc.rizon.net", "port": 6667, "ssl": false, "clientID": "A1B2C3D4",
+                "nick": "alice", "realname": "", "auto_connect": true, "useSASL": false,
                 "password": "",
                 "channels": [channel("#one", autoJoin: true), channel("#python", autoJoin: false), channel("#citron", autoJoin: true)],
             ],
             [
                 "name": "irc.libera.chat", "host": "irc.libera.chat", "port": 6697, "ssl": true,
-                "nick": "tmariaz", "realname": "tmariaz", "auto_connect": false, "useSASL": true,
+                "nick": "alice", "realname": "alice", "auto_connect": false, "useSASL": true,
                 "password": "", "nickPassword": "secret",
                 "channels": [channel("#elixir", autoJoin: true)],
             ],
@@ -36,19 +36,19 @@ struct LimeChatImportTests {
         #expect(rizon.host == "irc.rizon.net")
         #expect(rizon.port == 6667)
         #expect(rizon.useTLS == false)
-        #expect(rizon.nickname == "tmariaz")
+        #expect(rizon.nickname == "alice")
         #expect(rizon.autoConnect == true)
         #expect(rizon.useSASL == false)
         #expect(rizon.autoJoinChannels == ["#one", "#citron"])
         #expect(rizon.otherChannels == ["#python"])
         #expect(rizon.serverPassword == nil)
         #expect(rizon.nicknamePassword == nil)
-        #expect(rizon.clientID == "427F5BD4")
+        #expect(rizon.clientID == "A1B2C3D4")
 
         let libera = servers[1]
         #expect(libera.useTLS == true)
         #expect(libera.port == 6697)
-        #expect(libera.realname == "tmariaz")
+        #expect(libera.realname == "alice")
         #expect(libera.nicknamePassword == "secret")
         #expect(libera.autoJoinChannels == ["#elixir"])
     }
@@ -93,17 +93,17 @@ struct LimeChatImportTests {
         var keyed = channel("#secret", autoJoin: true)
         keyed["password"] = "opensesame"
         let data = try plist([[
-            "host": "irc.rizon.net", "nick": "tmariaz", "username": "tm",
-            "alt_nicks": ["tmariaz_", "tm2"], "leaving_comment": "Leaving...",
-            "login_commands": ["/mode tmariaz +x", ""], "invisible": true, "fallback_encoding": 1251,
+            "host": "irc.rizon.net", "nick": "alice", "username": "al",
+            "alt_nicks": ["alice_", "alice2"], "leaving_comment": "Leaving...",
+            "login_commands": ["/mode alice +x", ""], "invisible": true, "fallback_encoding": 1251,
             "ignores": ["spammer", ["nick": "bot*", "text": ""]],
             "channels": [keyed, channel("#open", autoJoin: true)],
         ]])
         let server = try #require(try LimeChatImport.servers(fromPropertyList: data).first)
-        #expect(server.username == "tm")
-        #expect(server.alternateNicknames == ["tmariaz_", "tm2"])
+        #expect(server.username == "al")
+        #expect(server.alternateNicknames == ["alice_", "alice2"])
         #expect(server.leavingComment == "Leaving...")
-        #expect(server.loginCommands == ["/mode tmariaz +x"])
+        #expect(server.loginCommands == ["/mode alice +x"])
         #expect(server.invisible)
         #expect(server.channelKeys == ["#secret": "opensesame"])
         #expect(server.fallbackEncoding == 1251)

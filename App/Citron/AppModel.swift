@@ -100,10 +100,33 @@ final class AppModel {
     @ObservationIgnored private var isAppActive = true
 
     init() {
-        for settings in ServerStore.load() {
-            servers.append(makeConnection(settings))
+        if DemoData.isActive {
+            // Demo mode: made-up servers for screenshots; nothing is loaded or saved.
+            for demo in DemoData.servers() {
+                let connection = makeConnection(demo.settings)
+                connection.logStore = nil
+                connection.loadDemo(demo.state)
+                servers.append(connection)
+            }
+            if let first = servers.first {
+                mentions = [
+                    Mention(ref: BufferRef(serverID: first.id, bufferID: "#citron"), serverName: "Libera.Chat",
+                            bufferName: "#citron", nick: "nadia",
+                            text: "citronfan: could you share your theme file? The Solarized one looks great",
+                            date: Date().addingTimeInterval(-1500), isPrivate: false),
+                    Mention(ref: BufferRef(serverID: first.id, bufferID: "maria"), serverName: "Libera.Chat",
+                            bufferName: "maria", nick: "maria", text: "Hey! Are you coming to the meetup on Friday?",
+                            date: Date().addingTimeInterval(-600), isPrivate: true),
+                ]
+            }
+        } else {
+            for settings in ServerStore.load() {
+                servers.append(makeConnection(settings))
+            }
         }
-        if let first = servers.first {
+        if DemoData.isActive, let first = servers.first {
+            selection = BufferRef(serverID: first.id, bufferID: "#citron")
+        } else if let first = servers.first {
             selection = BufferRef(serverID: first.id, bufferID: NetworkState.serverBufferID)
         } else {
             isShowingWelcome = true
@@ -675,6 +698,7 @@ final class AppModel {
     }
 
     private func saveServers() {
+        guard !DemoData.isActive else { return }
         ServerStore.save(servers.map(\.settings))
     }
 

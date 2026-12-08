@@ -71,8 +71,19 @@ final class ServerConnection: Identifiable {
 
     // MARK: - Connecting
 
+    /// Demo mode: shows made-up conversations; never connects or sends.
+    @ObservationIgnored private var isDemo = false
+
+    func loadDemo(_ demoState: NetworkState) {
+        isDemo = true
+        state = demoState
+        isRunning = true
+        isOnline = true
+        status = "Online as \(demoState.nickname) (demo)"
+    }
+
     func connect() {
-        guard session == nil, settings.isComplete else { return }
+        guard !isDemo, session == nil, settings.isComplete else { return }
         let config = settings.makeConfig(
             serverPassword: Keychain.password(for: settings.serverPasswordKey),
             nicknamePassword: Keychain.password(for: settings.nicknamePasswordKey),
@@ -358,6 +369,11 @@ final class ServerConnection: Identifiable {
 
     private func send(_ messages: [IRCMessage], noteIn bufferID: String?) {
         guard !messages.isEmpty else { return }
+        if isDemo {
+            // Show what you typed as if it was sent; nothing leaves the Mac.
+            for message in messages { state.apply(.sent(message)) }
+            return
+        }
         guard let session, isConnected else {
             state.appendNote("Not connected to \(settings.displayName). Use Server → Connect first.", isError: true, bufferID: bufferID)
             return

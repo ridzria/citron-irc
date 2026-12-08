@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Demo mode for screenshots (the "Citron (Demo)" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)
 - Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)
 - When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)
 - Welcome window on first launch: import from LimeChat or set up a network, nickname and theme in one step (Batch 14)
@@ -84,6 +85,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- Help pages inside Citron show just the page, without the website's navigation (Batch 15b)
 - File types renamed to com.ridzria.citron.theme / .settings (Batch 14)
 - Invitations always notify (Batch 13g)
 - Channel → Delete Channel… asks first (Batch 13e)

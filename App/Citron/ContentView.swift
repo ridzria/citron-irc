@@ -188,7 +188,7 @@ struct ContentView: View {
         }
     }
 
-    /// "Libera.Chat · @tmariaz · +nst · 42 members" in a joined channel
+    /// "Libera.Chat · @alice · +nst · 42 members" in a joined channel
     /// (like LimeChat's title); otherwise the server and its status.
     private func subtitle(server: ServerConnection, buffer: ChatBuffer) -> String {
         guard buffer.kind == .channel, buffer.isJoined, server.isConnected else {

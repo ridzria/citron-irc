@@ -114,7 +114,18 @@ private struct HelpWebView: NSViewRepresentable {
     let onNavigate: (String) -> Void
 
     func makeNSView(context: Context) -> WKWebView {
-        let webView = WKWebView()
+        // Inside Citron the window has its own page list: hide the website's
+        // header, page list and footer, and centre the page.
+        let css = ".site-header,.help-nav,.site-footer,.skip-link{display:none!important}"
+            + ".help-layout{display:block!important}main{max-width:760px;margin:0 auto!important;padding:24px 28px!important}"
+        let script = WKUserScript(
+            source: "var s=document.createElement('style');s.textContent='\(css)';document.documentElement.appendChild(s);",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        let configuration = WKWebViewConfiguration()
+        configuration.userContentController.addUserScript(script)
+        let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         load(url, in: webView, context: context)
         return webView
