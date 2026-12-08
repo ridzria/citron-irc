@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag like v0.1.0 → builds the DMG and publishes a GitHub Release.
+# Run it by hand (Actions → Release → Run workflow) → builds a test DMG
+# and attaches it to the run as an artifact; nothing is published.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for a test build (nothing is published)'
+        default: '0.1.0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dmg:
+    name: Build DMG
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="$INPUT_VERSION"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: swift test --package-path Packages/CitronKit
+
+      - name: Build the DMG
+        run: scripts/make-dmg.sh "${{ steps.version.outputs.version }}" "${{ github.run_number }}" build
+
+      - name: Attach the test DMG to this run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Citron-${{ steps.version.outputs.version }}-test
+          path: |
+            build/Citron-*.dmg
+            build/Citron-*.dmg.sha256
+
+      - name: Publish the GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # Release notes: this version's section of CHANGELOG.md, then the
+          # first-launch steps and links.
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          cat docs/release-notes-footer.md >> notes.md
+          # A stable name too, so the website can link to
+          # releases/latest/download/Citron.dmg.
+          cp "build/Citron-$VERSION.dmg" build/Citron.dmg
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Citron $VERSION" \
+            --notes-file notes.md \
+            --latest \
+            "build/Citron-$VERSION.dmg" \
+            "build/Citron-$VERSION.dmg.sha256" \
+            build/Citron.dmg

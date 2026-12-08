@@ -937,7 +937,7 @@ Steps
 - User checks: Help → Themes and appearance on the website (phone and Mac) shows eight theme previews; Citron's follows Light/Dark.
 
 ### Batch 16a — Support links (Ko-fi)
-**Status:** To do.
+**Status:** Done.
 
 Claude has written (read, don't redesign):
 - `site/`: every footer's "Support Citron ♥" now links to https://ko-fi.com/ridzria (the `#support` placeholder and its TODO comment are gone). New "About Citron" section on `site/index.html` (after Questions): one developer, free forever, a Ko-fi button, other ways to help. `site/README-site.md` updated.
@@ -951,3 +951,22 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)".
 - Commit `Support links: Ko-fi`, push `main`, hand off with the CI and Pages links. If Pages fails, start a new run (`gh workflow run pages.yml`).
 - User checks: website footer "Support Citron ♥" and the About section button open ko-fi.com/ridzria. The GitHub repo page shows a ♥ Sponsor button. In Xcode (⌘R), Help → Support Citron… opens the Ko-fi page.
+
+### Batch 16b — Release pipeline: DMG build and test run
+**Status:** To do.
+
+Decisions (with Riaz, 8 Dec): v0.1 is a **free beta, DMG only**, ad-hoc signed, with "Open Anyway" steps. **No Homebrew** until Citron is signed and notarised (official casks must pass Gatekeeper since Sept 2026; a third-party tap would add `brew trust` on top of Open Anyway). Apple Developer membership is bought before the wider public launch (Batch 17). Remaining v0.1 work: 16b (this), 16c Sparkle updates, 16d release day (website download, help, tag v0.1.0).
+
+Claude has written (read, don't redesign):
+- `scripts/make-dmg.sh` (executable): Universal Release build with `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` from the arguments, `CODE_SIGNING_ALLOWED=NO`, then an **ad-hoc** `codesign --deep --sign -` (no hardened runtime — see the comment), verify, `lipo -archs`, DMG with an Applications link (`hdiutil`, UDZO), `.sha256`.
+- `.github/workflows/release.yml`: tag `v*` → tests, DMG, GitHub Release (notes = that version's CHANGELOG section + `docs/release-notes-footer.md`; uploads `Citron-<v>.dmg`, `.sha256` and `Citron.dmg` for a stable download link; `--latest`, not a prerelease, so `releases/latest/download/Citron.dmg` works). Run by hand → test DMG as a run artifact, nothing published.
+- `docs/release-notes-footer.md` (install + Open Anyway steps), `docs/RELEASING.md` (test build, release, how to switch on Developer ID signing later).
+
+Steps
+- First: check the Batch 16a CI and Pages runs passed (rule 10).
+- Run `scripts/make-dmg.sh 0.1.0 1 build` locally once: it must build, sign ad-hoc, verify, report `x86_64 arm64`, and produce the DMG. Fix anything in the script that doesn't work, keeping its behaviour (tell Claude what changed). Don't commit `build/` — add it to `.gitignore` if it isn't ignored.
+- Use the current major versions of `actions/checkout` and `actions/upload-artifact` (move off Node 20 if newer majors exist; same for `pages.yml`). Keep `runs-on: xcode-27` like `ci.yml`.
+- Don't tag anything yet. Don't change `MARKETING_VERSION` in the project (the script sets it).
+- `CHANGELOG.md` under [Unreleased] → Added: "Release workflow: a DMG for each tagged version, and test builds on demand (Batch 16b)".
+- Commit `Release pipeline: DMG build`, push `main`, then start a **test run**: `gh workflow run release.yml -f version=0.1.0`. Hand off with the CI link and the test run link ("CI running").
+- User checks: download the test DMG from the run's Artifacts (unzip), open it, drag Citron to Applications, open it → macOS warns → System Settings → Privacy & Security → Open Anyway → Citron opens with your servers. Keep the Xcode build closed while testing (Debug and Release share the bundle ID).

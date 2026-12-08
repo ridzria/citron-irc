@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Release workflow: a DMG for each tagged version, and test builds on demand (Batch 16b)
 - Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)
 - Theme gallery in Help (Batch 15d)
 - Screenshots on the website and in Help (Batch 15b2)
