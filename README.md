@@ -64,6 +64,10 @@ Citron.xcodeproj        Xcode project
 
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Supporting Citron
+
+Citron is an independent project, made by one developer. It's free and open source, and it will stay that way: no ads, no locked features, no nagging. If it's useful to you, you can [leave a tip on Ko-fi](https://ko-fi.com/ridzria) — thank you! Reporting bugs and sharing ideas in [Issues](https://github.com/ridzria/citron-irc/issues) or [#citron on Libera.Chat](https://web.libera.chat/#citron) helps just as much.
+
 ## License
 
 [MIT](LICENSE) © 2026 ridzria

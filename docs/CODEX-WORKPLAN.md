@@ -923,7 +923,7 @@ Steps
 - User checks: send `\x0308yellow\x03 and \x0302navy\x03` (⌃K → yellow, then navy) to yourself in Light and in Dark mode — both readable in both modes, other colours unchanged. Type `/k` in Dark — the hint line is readable. Server Properties → On Login and View → Mentions — no grey stripes. With VoiceOver (⌘F5) on the sidebar, a server header reads "Libera.Chat, connected".
 
 ### Batch 15d — Theme gallery on the website
-**Status:** To do.
+**Status:** Done.
 
 Claude has written (read, don't redesign) — website only, no Swift changes:
 - `site/assets/shots/theme-*.webp`: one crop per built-in theme (chat area and member list, 1000 × 511), plus `theme-citron-dark.webp`. `theme-monokai.webp` is replaced by the cropped version.
@@ -935,3 +935,19 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Theme gallery in Help (Batch 15d)".
 - Commit `Theme gallery on the website`, push `main`, hand off with the Pages run link. If the Pages deploy fails, start a new run (`gh workflow run pages.yml`), don't re-run the failed one.
 - User checks: Help → Themes and appearance on the website (phone and Mac) shows eight theme previews; Citron's follows Light/Dark.
+
+### Batch 16a — Support links (Ko-fi)
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- `site/`: every footer's "Support Citron ♥" now links to https://ko-fi.com/ridzria (the `#support` placeholder and its TODO comment are gone). New "About Citron" section on `site/index.html` (after Questions): one developer, free forever, a Ko-fi button, other ways to help. `site/README-site.md` updated.
+- `App/Citron/AppModel.swift`: `AppModel.supportURL`. `App/Citron/CitronCommands.swift`: **Help → Support Citron…** opens it (after "Join #citron on Libera.Chat").
+- `.github/FUNDING.yml` (`ko_fi: ridzria`) — GitHub shows a "Sponsor" button on the repo.
+- `README.md`: "Supporting Citron" section before License.
+
+Steps
+- First: check the Batch 15d Pages run passed (rule 10).
+- Run `swift test` (expect **181**). Build **Debug and Release**. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Added: "Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)".
+- Commit `Support links: Ko-fi`, push `main`, hand off with the CI and Pages links. If Pages fails, start a new run (`gh workflow run pages.yml`).
+- User checks: website footer "Support Citron ♥" and the About section button open ko-fi.com/ridzria. The GitHub repo page shows a ♥ Sponsor button. In Xcode (⌘R), Help → Support Citron… opens the Ko-fi page.

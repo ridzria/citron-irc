@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)
 - Theme gallery in Help (Batch 15d)
 - Screenshots on the website and in Help (Batch 15b2)
 - Demo mode for screenshots (the "Citron (Demo)" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)

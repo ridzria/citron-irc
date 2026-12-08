@@ -21,6 +21,7 @@ struct CitronCommands: Commands {
             Divider()
             Button("Citron Website") { NSWorkspace.shared.open(AppModel.websiteURL) }
             Button("Join #citron on Libera.Chat") { model.joinSupportChannel() }
+            Button("Support Citron…") { NSWorkspace.shared.open(AppModel.supportURL) }
         }
 
         CommandGroup(replacing: .importExport) {

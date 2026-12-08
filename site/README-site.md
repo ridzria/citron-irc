@@ -31,7 +31,7 @@ When features ship, move them from `help/coming-soon.html` into the right help p
 
 ## To do before launch
 
-- `href="#support"` in every footer is a placeholder (marked `TODO` in an HTML comment). Point it at GitHub Sponsors / Ko-fi once it exists.
+- "Support Citron ♥" in every footer and the About section on the home page link to https://ko-fi.com/ridzria (tips only, Ko-fi free plan). Add GitHub Sponsors later if approved (also `.github/FUNDING.yml`).
 - Download section: replace "Coming soon with v0.1" with real links when v0.1 is released.
 - `#citron on Libera.Chat` links to `https://web.libera.chat/#citron`; register the channel (PLAN Batch 16) before launch.
 - Screenshots still to take: Search All Logs, the LimeChat import and a notification banner (see below).
