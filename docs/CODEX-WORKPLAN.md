@@ -1015,7 +1015,7 @@ Steps
 - User checks: the website's Download button downloads Citron.dmg; it installs with Open Anyway; Settings → About shows "Version 0.1.0" and the acknowledgments; https://ridzria.github.io/citron-irc/appcast.xml lists Citron 0.1.0.
 
 ### Batch 16e — Friendlier 0.1.0 release notes
-**Status:** To do.
+**Status:** Done.
 
 The 0.1.0 notes shown in Sparkle's update window and on GitHub were our internal batch list ("(Batch 16d)", "Release workflow…"). Rule 8 is updated: user-facing changelog from now on.
 
@@ -1033,4 +1033,28 @@ Steps
 - No Swift changes: no build needed.
 - Commit `Friendlier 0.1.0 release notes`, push `main` (Pages deploys the feed). Hand off with the Pages link.
 - User checks: github.com/ridzria/citron-irc/releases shows the new notes; https://ridzria.github.io/citron-irc/appcast.xml has "Highlights".
+
+### Batch 16f — Developer ID signing and notarisation (test build)
+**Status:** To do.
+
+Riaz renewed the Apple Developer Program (individual, team **UEC72C3E2Y**, "Riaz Mohideen", until 8 Dec 2027). The **Developer ID Application** certificate (with private key) is in his login keychain — made on developer.apple.com because Xcode shows his role as "Admin". He has an app-specific password for notarisation in his Passwords app. Releases stay as they are until 16g; this batch makes a signed, notarised **test** build.
+
+Claude has written (read, don't redesign):
+- `scripts/make-dmg.sh`: with `DEVELOPER_ID_TEAM` set → `xcodebuild archive` (manual signing, "Developer ID Application", hardened runtime, `--timestamp`) + `-exportArchive` with a generated ExportOptions.plist (`developer-id`), verify; DMG signed; with `NOTARY_APPLE_ID`/`NOTARY_PASSWORD` → `notarytool submit --wait`, `stapler staple`, `spctl --assess`. Without → the old ad-hoc path. The build date now comes from the `CITRON_BUILD_DATE` build setting (no more plutil after signing, which would break a real signature).
+- `App/Citron/Info.plist`: `CitronBuildDate` = `$(CITRON_BUILD_DATE)` (a string). `Updater.swift`: parses it as ISO 8601; empty in Xcode builds.
+- `.github/workflows/release.yml`: `HAS_DEVELOPER_ID` from the secrets; a step that imports the .p12 into a temporary keychain; the build step gets `DEVELOPER_ID_TEAM=UEC72C3E2Y` and the notary secrets; the keychain is deleted at the end.
+- `docs/RELEASING.md`: the Signing section (secrets, commands, renewals: membership Dec 2027, certificate Jan 2028).
+
+Steps
+- First: check the 16e Pages run passed (rule 10), and report the per-package test counts (expect 34 + 142 + 5 = 181).
+- **Don't change `DEVELOPMENT_TEAM` in the project** (Debug builds keep using the personal team; releases pass the team on the command line).
+- Local check on Riaz's Mac first: `DEVELOPER_ID_TEAM=UEC72C3E2Y scripts/make-dmg.sh 0.1.1 4 build` (no notary variables). It must archive, export, verify with `Authority=Developer ID Application: Riaz Mohideen (UEC72C3E2Y)` and `Runtime`, and the app must launch from `build/export/Citron.app` (Sparkle loads under the hardened runtime). Fix the script if needed, keep the behaviour, tell Claude. macOS may ask to allow codesign to use the key — that's for Riaz to click **Always Allow**.
+- **Secrets — Riaz runs these himself; never ask for, print or handle the values:** tell him exactly:
+  1. Keychain Access → login → My Certificates → right-click **Developer ID Application: Riaz Mohideen (UEC72C3E2Y)** → **Export…** → save as `DeveloperID.p12` on the Desktop, file format .p12, with a new password (save that password in Passwords as "Citron Developer ID .p12").
+  2. In Terminal, in the repo folder, the five commands from `docs/RELEASING.md` → Signing (`gh secret set …`, then `rm ~/Desktop/DeveloperID.p12`). `NOTARY_APPLE_ID` is the Account Holder email; `NOTARY_PASSWORD` is the app-specific password.
+  Then check with `gh secret list` that the four names exist.
+- `swift test` (181), Debug build. No new warnings.
+- Commit `Developer ID signing and notarisation`, push `main`, start a test run `gh workflow run release.yml -f version=0.1.1`. In the run log, confirm the notarisation status is **Accepted** and `spctl` says **accepted, source=Notarized Developer ID**. Hand off with the links. If notarisation is rejected, get the log (`xcrun notarytool log <id> …`) and report what it says.
+- No CHANGELOG line (nothing users see yet). No tag.
+- User checks: download "Citron test build" from the run → open the DMG → drag Citron to Applications (replace) → it opens **without** any "Not Opened" warning (at most macOS's normal "downloaded from the Internet — Open?" question). macOS asks for the Keychain passwords once more (new signature) → Always Allow.
 

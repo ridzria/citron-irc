@@ -25,6 +25,10 @@ jobs:
   dmg:
     name: Build DMG
     runs-on: xcode-27
+    env:
+      # Developer ID signing and notarisation are on when the secrets exist
+      # (see docs/RELEASING.md); without them the build is ad-hoc signed.
+      HAS_DEVELOPER_ID: ${{ secrets.DEVELOPER_ID_P12 != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -43,7 +47,31 @@ jobs:
       - name: Run tests
         run: swift test --package-path Packages/CitronKit
 
+      - name: Install the Developer ID certificate
+        if: env.HAS_DEVELOPER_ID == 'true'
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+        run: |
+          # A temporary keychain that exists only for this run.
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$DEVELOPER_ID_P12" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$KEYCHAIN" \
+            -P "$DEVELOPER_ID_P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
       - name: Build the DMG
+        env:
+          DEVELOPER_ID_TEAM: ${{ env.HAS_DEVELOPER_ID == 'true' && 'UEC72C3E2Y' || '' }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
         run: scripts/make-dmg.sh "${{ steps.version.outputs.version }}" "${{ github.run_number }}" build
 
       - name: Attach the test DMG to this run
@@ -109,3 +137,7 @@ jobs:
           # Pushes made with GITHUB_TOKEN don't start other workflows, so
           # start the website deploy ourselves.
           gh workflow run pages.yml --ref main
+
+      - name: Remove the temporary keychain
+        if: always() && env.HAS_DEVELOPER_ID == 'true'
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

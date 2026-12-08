@@ -13,14 +13,34 @@ open the DMG and check Citron installs and opens (Open Anyway the first time).
 3. The **Release** workflow builds `Citron-0.1.0.dmg` (plus `Citron.dmg`, the same file, for the website's download button) and publishes the GitHub Release with the notes and install steps (`docs/release-notes-footer.md`).
 4. The version comes from the tag (`MARKETING_VERSION`), the build number from the run number (`CURRENT_PROJECT_VERSION`).
 
-## Signing (not switched on yet)
+## Signing
 
-v0.1 is a free beta with an **ad-hoc** signature (`scripts/make-dmg.sh`): people confirm once with **Open Anyway**. Because an ad-hoc signature changes with every build, macOS may ask again for access to Citron's saved passwords after an update ("Citron wants to use your confidential information…" → **Always Allow**).
+Since Batch 16f, releases are signed with **Developer ID** (team `UEC72C3E2Y`, "Developer ID Application: Riaz Mohideen") and **notarised** by Apple when these repository secrets exist:
 
-When the Apple Developer membership is active:
+| Secret | What |
+|---|---|
+| `DEVELOPER_ID_P12` | The certificate + private key, exported from Keychain Access as .p12, base64 |
+| `DEVELOPER_ID_P12_PASSWORD` | The password chosen when exporting the .p12 |
+| `NOTARY_APPLE_ID` | The Account Holder's Apple ID (email) |
+| `NOTARY_PASSWORD` | An app-specific password from account.apple.com ("Citron notarisation") |
 
-1. Create a **Developer ID Application** certificate; export it as a .p12.
-2. Add repository secrets: `DEVELOPER_ID_P12` (base64), `DEVELOPER_ID_P12_PASSWORD`, `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID`, `NOTARY_PASSWORD` (an app-specific password).
-3. In `scripts/make-dmg.sh`, replace the ad-hoc step with: import the certificate into a temporary keychain, `codesign --force --deep --options runtime --timestamp --sign "Developer ID Application: …"`, then sign the DMG, `xcrun notarytool submit --wait`, and `xcrun stapler staple` the DMG.
-4. Remove the Open Anyway steps from `docs/release-notes-footer.md` and the website.
-5. Then Citron can be submitted to the official Homebrew casks (casks must pass Gatekeeper since September 2026).
+Without them, `scripts/make-dmg.sh` falls back to an ad-hoc signature (Open Anyway needed).
+
+Setting or replacing the secrets (run these yourself in Terminal, in the repo folder — the values never appear on screen or in chat):
+
+```
+base64 -i ~/Desktop/DeveloperID.p12 | gh secret set DEVELOPER_ID_P12
+gh secret set DEVELOPER_ID_P12_PASSWORD
+gh secret set NOTARY_APPLE_ID
+gh secret set NOTARY_PASSWORD
+rm ~/Desktop/DeveloperID.p12
+```
+
+`gh secret set NAME` without a value asks for it, hidden.
+
+**Renewals:**
+- The Apple Developer Program membership renews every year (current: until 8 Dec 2027). If it lapses, new builds can't be notarised; copies already released keep working.
+- The Developer ID certificate expires in **January 2028**. Before then: create a new one (developer.apple.com → Certificates → + → Developer ID Application, with a request from Keychain Access), export it as .p12 and replace `DEVELOPER_ID_P12` and `DEVELOPER_ID_P12_PASSWORD`. Released copies keep working after it expires (signatures are timestamped).
+- The Sparkle update key never expires; its backup is in Riaz's Passwords app.
+
+Note: Xcode's Accounts settings show the role as "Admin" even for the Account Holder; create Developer ID certificates on developer.apple.com instead.

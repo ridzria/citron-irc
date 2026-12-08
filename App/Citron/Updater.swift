@@ -65,10 +65,13 @@ final class Updater {
     static let reminderSnooze: TimeInterval = 30 * 24 * 3600
     private static let snoozedUntilKey = "updates.oldBuildReminderSnoozedUntil"
 
-    /// When this copy was built: `CitronBuildDate` in Info.plist, added by
-    /// scripts/make-dmg.sh (absent in Xcode builds).
+    /// When this copy was built: `CitronBuildDate` in Info.plist, an ISO 8601
+    /// string set by scripts/make-dmg.sh (`CITRON_BUILD_DATE`); empty in Xcode
+    /// builds.
     static var buildDate: Date? {
-        Bundle.main.object(forInfoDictionaryKey: "CitronBuildDate") as? Date
+        guard let text = Bundle.main.object(forInfoDictionaryKey: "CitronBuildDate") as? String,
+              !text.isEmpty else { return nil }
+        return try? Date(text, strategy: .iso8601)
     }
 
     func refreshOldBuildReminder() {
