@@ -39,7 +39,7 @@ When features ship, move them from `help/coming-soon.html` into the right help p
 
 ## Screenshots
 
-Screenshots live in `assets/shots/` as WebP, 1520 px wide (2× for the page width), each with a `-dark` twin that `<picture>` shows in Dark mode. Tall Settings shots use `<figure class="shot tall">`. They were taken in demo mode (the **Citron (Demo)** scheme) except the Channel List and Help, so no real nicknames or chats appear.
+Screenshots live in `assets/shots/` as WebP, 1520 px wide (2× for the page width), each with a `-dark` twin that `<picture>` shows in Dark mode. Tall Settings shots use `<figure class="shot tall">`. The theme gallery in help/themes.html uses crops of the chat area and member list (1000 × 511), one per theme; Citron has a `-dark` twin. They were taken in demo mode (the **Citron (Demo)** scheme) except the Channel List and Help, so no real nicknames or chats appear.
 
 To add or retake one: capture the window with ⇧⌘4 then Space, in Light and Dark; resize to 1520 px wide and save as WebP (quality about 84); use this markup:
 

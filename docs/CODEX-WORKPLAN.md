@@ -905,7 +905,7 @@ Steps
 - User checks: website (after Pages deploys) shows the screenshots, and the Dark versions in Dark mode. In Xcode, **Citron (Demo)** → ⌘R → ⇧⌘M: nadia's and maria's mentions show the same times as their lines in the chat. Help → Citron Help → Themes and appearance shows the screenshots.
 
 ### Batch 15c — Mac polish: readable colours, accessibility, tidier tables
-**Status:** To do.
+**Status:** Done.
 
 Claude has written (read, don't redesign):
 - `Theme.swift`: new `ReadableColor` — an mIRC colour with less than 3:1 contrast against the background is darkened (light background) or lightened (dark background) just enough. With the Citron theme (no theme background) it's a dynamic colour that follows Light/Dark. Colours that are already readable, or come with a background colour, are left as sent.
@@ -921,3 +921,17 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Changed: "Colours that are hard to read on the background (yellow on white, navy on black) are adjusted to stay readable (Batch 15c)"; "Clearer command helper hint, no striped empty rows in the On Login table and Mentions, VoiceOver labels for icon buttons and server status (Batch 15c)".
 - Commit `Mac polish: readable colours, accessibility, tidier tables`, push `main`, hand off with the CI link ("CI running").
 - User checks: send `\x0308yellow\x03 and \x0302navy\x03` (⌃K → yellow, then navy) to yourself in Light and in Dark mode — both readable in both modes, other colours unchanged. Type `/k` in Dark — the hint line is readable. Server Properties → On Login and View → Mentions — no grey stripes. With VoiceOver (⌘F5) on the sidebar, a server header reads "Libera.Chat, connected".
+
+### Batch 15d — Theme gallery on the website
+**Status:** To do.
+
+Claude has written (read, don't redesign) — website only, no Swift changes:
+- `site/assets/shots/theme-*.webp`: one crop per built-in theme (chat area and member list, 1000 × 511), plus `theme-citron-dark.webp`. `theme-monokai.webp` is replaced by the cropped version.
+- `site/help/themes.html`: a gallery of all eight themes under "Built-in themes" (replaces the single Monokai screenshot). `site/assets/style.css`: `.theme-gallery` (one column on phones, two from 700 px). `site/README-site.md`: one line on the gallery.
+
+Steps
+- First: check the Batch 15c CI run passed (rule 10).
+- No build or tests needed (nothing outside `site/` and this file changed); check `git status` shows only these.
+- `CHANGELOG.md` under [Unreleased] → Added: "Theme gallery in Help (Batch 15d)".
+- Commit `Theme gallery on the website`, push `main`, hand off with the Pages run link. If the Pages deploy fails, start a new run (`gh workflow run pages.yml`), don't re-run the failed one.
+- User checks: Help → Themes and appearance on the website (phone and Mac) shows eight theme previews; Citron's follows Light/Dark.

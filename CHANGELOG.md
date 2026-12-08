@@ -7,6 +7,7 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Theme gallery in Help (Batch 15d)
 - Screenshots on the website and in Help (Batch 15b2)
 - Demo mode for screenshots (the "Citron (Demo)" scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)
 - Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What's New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)
