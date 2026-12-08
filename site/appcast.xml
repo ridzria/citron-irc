@@ -8,6 +8,22 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.1</title>
+      <pubDate>Tue, 08 Dec 2026 07:11:44 GMT</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<p>Citron is now signed and notarised by Apple.</p>
+<h3>Changed</h3>
+<ul>
+<li>Citron opens straight away — no more &quot;Citron Not Opened&quot; warning or Open Anyway step for new downloads.</li>
+<li><b>After this update, macOS asks one last time</b> for access to Citron&#x27;s saved passwords (once for each password). Enter your Mac password and click <b>Always Allow</b>. Future updates won&#x27;t ask again.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.1/Citron-0.1.1.dmg" length="5757962" type="application/octet-stream" sparkle:edSignature="xc4U0NxNU1fslZMqmijZIJ/84eRzIoK3jngeCImJP0+d+3bbSpWULZE7LcBlp6pdpZrVwo2QiBa70XKOFoLIBw=="/>
+    </item>
+    <item>
       <title>Citron 0.1.0</title>
       <pubDate>Tue, 08 Dec 2026 05:49:42 GMT</pubDate>
       <sparkle:version>3</sparkle:version>
