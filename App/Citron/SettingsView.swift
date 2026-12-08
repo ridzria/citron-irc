@@ -15,6 +15,8 @@ struct SettingsView: View {
                 .tabItem { Label("Notifications", systemImage: "bell.badge") }
             LogsSettingsView()
                 .tabItem { Label("Logs", systemImage: "archivebox") }
+            AboutSettingsView()
+                .tabItem { Label("About", systemImage: "info.circle") }
         }
         .frame(width: 620, height: 640)
     }
@@ -35,7 +37,7 @@ private struct GeneralSettingsView: View {
                     }
                 HStack {
                     Text(Updater.shared.isAvailable
-                         ? "Citron checks once a day. Updates are verified before they're installed."
+                         ? "When on, Citron checks once a day. Updates are verified before they're installed."
                          : "Updates are off in development and demo builds.")
                         .font(.caption)
                         .foregroundStyle(.secondary)

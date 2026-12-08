@@ -38,7 +38,7 @@
     <li>LimeChat-friendly</li>
   </ul>
   <div class="button-row">
-    <a class="button primary" href="#download">Download — coming soon</a>
+    <a class="button primary" href="https://github.com/ridzria/citron-irc/releases/latest/download/Citron.dmg">Download Citron (free beta)</a>
     <a class="button secondary" href="https://github.com/ridzria/citron-irc">View on GitHub</a>
   </div>
 </section>
@@ -46,7 +46,7 @@
 <section class="section" id="features" aria-labelledby="features-title">
   <div class="inner">
     <h2 id="features-title">What Citron does today</h2>
-    <p class="intro">Citron is still before its first release (v0.1). Everything on this page already works in the current development version. Things that are planned are listed separately under <a href="help/coming-soon.html">Coming soon</a>.</p>
+    <p class="intro">Citron v0.1 is a free public beta. Everything on this page works today. Things that are planned are listed separately under <a href="help/coming-soon.html">Coming soon</a>.</p>
 
     <div class="feature">
       <div class="feature-text">
@@ -281,13 +281,18 @@
   <div class="inner">
     <h2 id="download-title">Download</h2>
     <div class="download-card">
-      <p><strong>Coming soon with v0.1.</strong> There’s nothing to download yet. Star or watch the <a href="https://github.com/ridzria/citron-irc">GitHub repository</a> to hear when it’s ready.</p>
-      <ul>
-        <li><strong>GitHub Releases</strong> <span class="tag">Coming soon with v0.1</span></li>
-        <li><strong>Homebrew:</strong> <code>brew install --cask citron-irc</code> <span class="tag">Coming soon with v0.1</span></li>
-      </ul>
-      <p>Citron needs <strong>macOS 26 Tahoe or later</strong>, on Apple silicon or Intel.</p>
-      <p>Want to try it now? You can build it from source with Xcode — see the <a href="https://github.com/ridzria/citron-irc#building-from-source">instructions in the README</a>.</p>
+      <p><a class="button primary" href="https://github.com/ridzria/citron-irc/releases/latest/download/Citron.dmg">Download Citron.dmg</a></p>
+      <p>Citron v0.1 is a <strong>free public beta</strong>. It needs <strong>macOS 26 Tahoe or later</strong>, on Apple silicon or Intel. Older versions and release notes are on <a href="https://github.com/ridzria/citron-irc/releases">GitHub Releases</a>.</p>
+      <h3>Installing</h3>
+      <ol>
+        <li>Open <strong>Citron.dmg</strong> and drag <strong>Citron</strong> to <strong>Applications</strong>.</li>
+        <li>Open Citron. Because this beta isn’t signed by Apple yet, macOS says <em>“Citron” Not Opened</em>. Click <strong>Done</strong> — <strong>not</strong> Move to Trash (that’s the blue button).</li>
+        <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong> next to Citron. (The button is there for about an hour.) Enter your Mac password.</li>
+        <li>One more question appears: click <strong>Open Anyway</strong> again. That’s it — you only do this once.</li>
+      </ol>
+      <p>After that, Citron keeps itself up to date: it asks on its second launch whether to check for updates automatically.</p>
+      <p class="note">Why the warning? Signing Citron with Apple costs US$99 a year. It’s planned before the wider launch — and you can <a href="https://ko-fi.com/ridzria">chip in on Ko-fi</a> if you’d like to help. Until then, Citron is open source: you can read every line or <a href="https://github.com/ridzria/citron-irc#building-from-source">build it yourself</a>.</p>
+      <p><strong>Homebrew:</strong> coming once Citron is signed.</p>
     </div>
   </div>
 </section>

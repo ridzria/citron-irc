@@ -40,8 +40,10 @@
 		FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5A6B7C8D901234FF5A6B7C /* WelcomeView.swift */; };
 		A1C2D3E4F5A60718A1C2D3E4 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D2E3F4A5B60718B1D2E3F4 /* DemoData.swift */; };
 		B3D4E5F6A7B80912B3D4E5F6 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E5F6A7B80912C4E5F6A7B /* Updater.swift */; };
+		D5E6F7A8B90123D5E6F7A8B9 /* AboutSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6F7A8B9C01234E6F7A8B9C0 /* AboutSettingsView.swift */; };
 		A0B1C2D3E4F56789A0B1C2D3 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1B2C3D4E5F67890F1B2C3D4 /* HelpView.swift */; };
 		F2C3D4E5F6A78901F2C3D4E5 /* site in Resources */ = {isa = PBXBuildFile; fileRef = F3D4E5F6A7B89012F3D4E5F6 /* site */; };
+		E7F8A9B0C12345E7F8A9B0C1 /* Acknowledgments.txt in Resources */ = {isa = PBXBuildFile; fileRef = F8A9B0C1D23456F8A9B0C1D /* Acknowledgments.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -80,6 +82,8 @@
 		F3D4E5F6A7B89012F3D4E5F6 /* site */ = {isa = PBXFileReference; lastKnownFileType = folder; name = site; path = site; sourceTree = SOURCE_ROOT; };
 		FDE14E9D891474FD717DE261 /* Citron.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Citron.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C4E5F6A7B80912C4E5F6A7B /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
+		E6F7A8B9C01234E6F7A8B9C0 /* AboutSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsView.swift; sourceTree = "<group>"; };
+		F8A9B0C1D23456F8A9B0C1D /* Acknowledgments.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Acknowledgments.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +150,8 @@
 				F1B2C3D4E5F67890F1B2C3D4 /* HelpView.swift */,
 				B1D2E3F4A5B60718B1D2E3F4 /* DemoData.swift */,
 				C4E5F6A7B80912C4E5F6A7B /* Updater.swift */,
+				E6F7A8B9C01234E6F7A8B9C0 /* AboutSettingsView.swift */,
+				F8A9B0C1D23456F8A9B0C1D /* Acknowledgments.txt */,
 				B1C7D272269B8FA4B568725E /* ContentView.swift */,
 				B1C2D3E4F5A60718293A4B5C /* AppModel.swift */,
 				B8C9D0E1F2A345A6B7C8D9E0 /* ServerConnection.swift */,
@@ -273,6 +279,7 @@
 				FC2D3E4F5A678901FC2D3E4F /* MentionsView.swift in Sources */,
 				FE4F5A6B7C890123FE4F5A6B /* WelcomeView.swift in Sources */,
 				B3D4E5F6A7B80912B3D4E5F6 /* Updater.swift in Sources */,
+				D5E6F7A8B90123D5E6F7A8B9 /* AboutSettingsView.swift in Sources */,
 				A1C2D3E4F5A60718A1C2D3E4 /* DemoData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -286,6 +293,7 @@
 			files = (
 				C7D8E9F0A1B234A5C6D7E8F9 /* Assets.xcassets in Resources */,
 				F2C3D4E5F6A78901F2C3D4E5 /* site in Resources */,
+				E7F8A9B0C12345E7F8A9B0C1 /* Acknowledgments.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

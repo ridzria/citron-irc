@@ -51,6 +51,12 @@
 <h1>Troubleshooting</h1>
 <p class="lead">Common problems and what to do about them. Most of them are about how IRC networks work, not about Citron.</p>
 
+<h2 id="not-opened">“Citron” Not Opened / “Apple could not verify…”</h2>
+<p>The v0.1 beta isn’t signed by Apple yet, so macOS asks you to confirm it once. Click <strong>Done</strong> (not Move to Trash), then open <strong>System Settings → Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and click <strong>Open Anyway</strong> next to Citron. The button is there for about an hour after you try to open Citron; if it’s gone, open Citron again first.</p>
+
+<h2 id="keychain-prompt">“Citron wants to use your confidential information stored in ‘Citron IRC’ in your keychain”</h2>
+<p>Citron keeps your passwords in the macOS Keychain. While the beta isn’t signed by Apple, macOS sees each new version as a different app and asks again after an update — once for each saved password. Enter your Mac password and click <strong>Always Allow</strong>. This stops once Citron is signed.</p>
+
 <h2 id="nick-in-use">“Nickname is already in use”</h2>
 <p>Someone else — or another copy of you — is using that nickname.</p>
 <ul>

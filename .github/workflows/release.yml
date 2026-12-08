@@ -50,7 +50,7 @@ jobs:
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v7
         with:
-          name: Citron-${{ steps.version.outputs.version }}-test
+          name: Citron test build
           path: |
             build/Citron-*.dmg
             build/Citron-*.dmg.sha256

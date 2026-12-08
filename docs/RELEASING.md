@@ -3,7 +3,7 @@
 ## A test build (nothing is published)
 
 GitHub → **Actions → Release → Run workflow** (enter a version, e.g. `0.1.0`).
-When it finishes, download **Citron-0.1.0-test** from the run's Artifacts,
+When it finishes, download **Citron test build** from the run's Artifacts,
 open the DMG and check Citron installs and opens (Open Anyway the first time).
 
 ## A release

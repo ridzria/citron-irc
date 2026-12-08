@@ -972,7 +972,7 @@ Steps
 - User checks: download the test DMG from the run's Artifacts (unzip), open it, drag Citron to Applications, open it → macOS warns → System Settings → Privacy & Security → Open Anyway → Citron opens with your servers. Keep the Xcode build closed while testing (Debug and Release share the bundle ID).
 
 ### Batch 16c — Updates with Sparkle
-**Status:** To do.
+**Status:** Done (tested: Check for Updates… → up to date; Settings → General → Updates; Sparkle asked on the second launch).
 
 Decisions (Riaz, 8 Dec): automatic update checks (Sparkle asks once on the second launch), Check for Updates…, critical updates, and a gentle "this copy is a few months old" bar. No expiry date for betas.
 
@@ -994,3 +994,22 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Automatic updates: Citron → Check for Updates…, Settings → General → Updates; a gentle reminder when a copy is a few months old and update checks are off (Batch 16c)".
 - Commit `Updates with Sparkle`, push `main`, start a test release run (`gh workflow run release.yml -f version=0.1.0`), hand off with the links.
 - User checks: test DMG (from the run's Artifacts) → install over the old one → Citron → Check for Updates… says Citron is up to date (empty feed). Settings → General shows Updates. In Xcode (Debug), Check for Updates… says updates are off in this build. A real update is tested after v0.1.0, with v0.1.1.
+
+### Batch 16d — Release day: About pane, website download, v0.1.0
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- New `App/Citron/AboutSettingsView.swift`: **Settings → About** (icon, version + build, Check for Updates…, Website, Citron Help, Report a Bug…, Join #citron, Support Citron on Ko-fi, Acknowledgments sheet). `SettingsView.swift`: the About tab; the Updates caption now starts "When on, …".
+- New `App/Citron/Acknowledgments.txt` (bundle resource): Citron's notice + a placeholder for Sparkle's licence.
+- `.github/workflows/release.yml`: test artifact named "Citron test build" (Finder cut "Citron-0.1.0-test" at the first dot). `docs/RELEASING.md` updated to match.
+- `site/index.html`: hero button and Download section link to `releases/latest/download/Citron.dmg`, with install steps (Done — not Move to Trash; Open Anyway in Privacy & Security), why the warning, Ko-fi, "Homebrew: coming once Citron is signed"; features intro says v0.1 is a free public beta. `site/assets/style.css`: list padding in the download card. `site/help/getting-started.html`: download link. `site/help/troubleshooting.html`: "Citron Not Opened" and the Keychain prompt after updates. `README.md`: status → free public beta with the download link.
+
+Steps
+- First: check the Batch 16c CI, Pages and test-release runs passed (rule 10).
+- Add `AboutSettingsView.swift` and `Acknowledgments.txt` (as a resource) to the Citron target.
+- In `Acknowledgments.txt`, replace the placeholder with Sparkle's `LICENSE` file, unchanged, from the resolved package checkout (it lists the licences of the code Sparkle bundles). Check the sheet shows it.
+- Run `swift test` (181). Build Debug and Release; `scripts/make-dmg.sh 0.1.0 3 build` locally. No new warnings.
+- `CHANGELOG.md`: add under [Unreleased] → Added: "Settings → About with version, links and acknowledgments (Batch 16d)". Then **rename `## [Unreleased]` to `## [0.1.0] - 2026-12-08`** and add a new empty `## [Unreleased]` above it. Put a short intro line at the top of the 0.1.0 section: "First public beta. Free and open source." (the Release workflow uses this section as release notes and in the update feed).
+- Commit `Citron 0.1.0`, push `main`. Then tag and push: `git tag v0.1.0 && git push origin v0.1.0`. The Release workflow publishes the GitHub Release (Citron-0.1.0.dmg, .sha256, Citron.dmg), signs it for Sparkle, commits `site/appcast.xml` to `main` and starts the Pages deploy. Pull afterwards (the workflow pushed to `main`).
+- Hand off with the CI, Release and Pages links. If any step of the Release workflow fails after the GitHub Release was created, report exactly which step — don't delete the release or the tag without asking.
+- User checks: the website's Download button downloads Citron.dmg; it installs with Open Anyway; Settings → About shows "Version 0.1.0" and the acknowledgments; https://ridzria.github.io/citron-irc/appcast.xml lists Citron 0.1.0.

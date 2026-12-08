@@ -369,7 +369,7 @@ td.yes { color: var(--accent); font-weight: 600; }
   border-radius: var(--radius);
   background: var(--bg-raised);
 }
-.download-card ul { padding-left: 1.2em; }
+.download-card ul, .download-card ol { padding-left: 1.2em; }
 
 /* ---------- Help pages ---------- */
 

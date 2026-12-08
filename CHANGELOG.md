@@ -6,7 +6,12 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
+First public beta. Free and open source.
+
 ### Added
+- Settings → About with version, links and acknowledgments (Batch 16d)
 - Automatic updates: Citron → Check for Updates…, Settings → General → Updates; a gentle reminder when a copy is a few months old and update checks are off (Batch 16c)
 - Release workflow: a DMG for each tagged version, and test builds on demand (Batch 16b)
 - Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)
