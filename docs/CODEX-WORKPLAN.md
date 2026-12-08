@@ -1059,7 +1059,7 @@ Steps
 - User checks: download "Citron test build" from the run → open the DMG → drag Citron to Applications (replace) → it opens **without** any "Not Opened" warning (at most macOS's normal "downloaded from the Internet — Open?" question). macOS asks for the Keychain passwords once more (new signature) → Always Allow.
 
 ### Batch 16g — Release 0.1.1 (signed and notarised)
-**Status:** To do.
+**Status:** Done (0.1.1 released; but see 16h).
 
 Claude has written (read, don't redesign):
 - `CHANGELOG.md` [Unreleased]: the 0.1.1 notes (signed and notarised; the one-time Keychain question after updating).
@@ -1073,4 +1073,23 @@ Steps
 - Commit `Citron 0.1.1`, push `main`, tag and push `v0.1.1`. The Release workflow signs, notarises, staples, publishes the GitHub Release, updates the feed and starts the Pages deploy. Pull afterwards.
 - In the Release run log, confirm notarisation **Accepted** and `source=Notarized Developer ID`. Hand off with the links.
 - User checks: a 0.1.0 copy → Check for Updates… offers 0.1.1 → Install Update → relaunches (Keychain asks once more → Always Allow); Settings → About shows 0.1.1. The website's Download button gets 0.1.1 and it opens without any warning.
+
+### Batch 16h — Fix the build number (update offered forever) and release 0.1.2
+**Status:** To do. **Urgent:** every 0.1.0/0.1.1 user is offered 0.1.1 again after installing it.
+
+Cause: `App/Citron/Info.plist` had `CFBundleVersion` hard-coded to `1`, so `CURRENT_PROJECT_VERSION` from `make-dmg.sh` never reached the app. Every build says "(1)"; Sparkle compares that with `sparkle:version` (the run number, 6 for 0.1.1) and keeps offering the update. Riaz's /Applications/Citron.app shows 0.1.1 (1) after installing 0.1.1 (6).
+
+Claude has written (read, don't redesign):
+- `Info.plist`: `CFBundleVersion` = `$(CURRENT_PROJECT_VERSION)`.
+- `scripts/make-dmg.sh`: after building, fails if the app's version/build differ from the arguments.
+- `CHANGELOG.md` [Unreleased] → Fixed.
+
+Steps
+- First: check the v0.1.1 Release run and its Pages deploy passed (rule 10). Also answer: why did the first 16f test run need a rerun?
+- Check the project's `CURRENT_PROJECT_VERSION` (Debug/Release) is a number (it is 1 today; fine for Xcode builds — Xcode builds don't update themselves).
+- Local: `scripts/make-dmg.sh 0.1.2 99 build` (ad-hoc is fine) must print `Version: 0.1.2 (99)`. Delete `build/` afterwards.
+- `swift test` (181), Debug build. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` to `## [0.1.2] - 2026-12-08`, new empty `## [Unreleased]` above.
+- Commit `Citron 0.1.2: fix the build number`, push `main`, tag and push `v0.1.2`. Confirm in the Release run log: `Version: 0.1.2 (<run number>)`, notarisation Accepted, feed updated. Hand off with links.
+- User checks: Check for Updates… offers 0.1.2 → Install → Settings → About shows `0.1.2 (<run number>)` → Check for Updates… now says **up to date**.
 

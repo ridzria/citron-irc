@@ -6,6 +6,11 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+### Fixed
+- Citron no longer offers the same update again after you've installed it.
+
 ## [0.1.1] - 2026-12-08
 
 Citron is now signed and notarised by Apple.

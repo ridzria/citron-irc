@@ -90,6 +90,17 @@ else
 fi
 echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/Citron")"
 
+# The app must carry the version and build number we asked for: Sparkle
+# compares the build number (CFBundleVersion) with the update feed, and a
+# wrong one makes it offer the same update forever.
+ACTUAL_VERSION="$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString)"
+ACTUAL_BUILD="$(defaults read "$APP/Contents/Info.plist" CFBundleVersion)"
+if [ "$ACTUAL_VERSION" != "$VERSION" ] || [ "$ACTUAL_BUILD" != "$BUILD" ]; then
+  echo "error: Citron.app says $ACTUAL_VERSION ($ACTUAL_BUILD), expected $VERSION ($BUILD)" >&2
+  exit 1
+fi
+echo "Version: $ACTUAL_VERSION ($ACTUAL_BUILD)"
+
 STAGE="$OUT/dmg"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
