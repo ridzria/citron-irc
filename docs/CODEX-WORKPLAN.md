@@ -1075,7 +1075,7 @@ Steps
 - User checks: a 0.1.0 copy → Check for Updates… offers 0.1.1 → Install Update → relaunches (Keychain asks once more → Always Allow); Settings → About shows 0.1.1. The website's Download button gets 0.1.1 and it opens without any warning.
 
 ### Batch 16h — Fix the build number (update offered forever) and release 0.1.2
-**Status:** To do. **Urgent:** every 0.1.0/0.1.1 user is offered 0.1.1 again after installing it.
+**Status:** Done (0.1.2 (7) installed; Check for Updates says up to date). **Urgent:** every 0.1.0/0.1.1 user is offered 0.1.1 again after installing it.
 
 Cause: `App/Citron/Info.plist` had `CFBundleVersion` hard-coded to `1`, so `CURRENT_PROJECT_VERSION` from `make-dmg.sh` never reached the app. Every build says "(1)"; Sparkle compares that with `sparkle:version` (the run number, 6 for 0.1.1) and keeps offering the update. Riaz's /Applications/Citron.app shows 0.1.1 (1) after installing 0.1.1 (6).
 
@@ -1092,4 +1092,24 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` to `## [0.1.2] - 2026-12-08`, new empty `## [Unreleased]` above.
 - Commit `Citron 0.1.2: fix the build number`, push `main`, tag and push `v0.1.2`. Confirm in the Release run log: `Version: 0.1.2 (<run number>)`, notarisation Accepted, feed updated. Hand off with links.
 - User checks: Check for Updates… offers 0.1.2 → Install → Settings → About shows `0.1.2 (<run number>)` → Check for Updates… now says **up to date**.
+
+### Batch 16i — 0.1.3: fixes from the first day of real use
+**Status:** To do.
+
+Found while setting up #citron on Libera and Rizon with Citron itself.
+
+Claude has written (read, don't redesign):
+- **Scroll position** (`MessageLogView.swift`): switching back to a conversation opened at the top, because `scrollToEndOfDocument` ran in `makeNSView` before the view had its size. Now `restorePosition()` scrolls after the first layout pass (a `Task` on the main actor), and `dismantleNSView` calls `rememberPosition()`: at the bottom → back at the newest line; scrolled up → back to the first visible character (`MessageLog.savedTopCharacter`).
+- **Password masking** (new `SessionKit/SecretMasking.swift`, used in `NetworkState.route` for our own messages): passwords in IDENTIFY/LOGIN, REGISTER, GHOST/RECOVER/RELEASE/REGAIN/GROUP, SET PASSWORD, VERIFY/CONFIRM codes to NickServ/ChanServ/… show as "••••••" in the window and logs; the server gets the real text. Tests: `SecretMaskingTests.swift`.
+- **Paste** (`AppModel.sendPasted`, `pastedLineAction`): lines starting with a known command run as typed (`server.execute`); `//text` sends "/text"; other lines are messages. The paste dialog works in the server window too (text lines are skipped there). `BufferView.swift`, `showPasteDialog`. Help: `site/help/channels.html`.
+- **Links** (new `SessionKit/LinkRules.swift`, used in `LineRenderer.addLinks` and `TopicBar.formatted`): only text with "://", "www." or "mailto:" becomes a link — not `~nick@host` masks or bare server names. Tests: `LinkRulesTests.swift`.
+- `CHANGELOG.md` [Unreleased] → Fixed (user-facing).
+
+Steps
+- First: `git pull` (the 0.1.2 Release workflow pushed the feed). Check the 0.1.2 Release and Pages runs passed (rule 10). Answer from 16h: why the first 16f test run needed a rerun.
+- Add the two new SessionKit files and tests are picked up by SwiftPM automatically; nothing to add to the Xcode project for them.
+- `swift test` (expect 181 + 7 = 188). Debug and Release builds. Fix any Swift 6 warning in `restorePosition()`/`rememberPosition()` without changing what they do. No new warnings.
+- **Icon investigation (report only, don't change):** Riaz's notifications and Stage Manager show a blank icon for Citron even from /Applications. Report from a Release build (`scripts/make-dmg.sh 0.1.3 99 build`): `Info.plist` values `CFBundleIconFile` and `CFBundleIconName`, whether `Contents/Resources/AppIcon.icns` and `Assets.car` exist, and what `ASSETCATALOG_COMPILER_APPICON_NAME` and the app icon source (.icon / asset catalog) are in the project. Delete `build/` afterwards.
+- Then release: `CHANGELOG.md` rename `## [Unreleased]` → `## [0.1.3] - 2026-12-08`, new empty `## [Unreleased]`. Commit `Citron 0.1.3`, push, tag `v0.1.3`, push the tag. Confirm `Version: 0.1.3 (<run>)` and notarisation Accepted in the log. Hand off with links.
+- User checks (after updating via Check for Updates): switch channel → server → channel: each opens at the newest line; scroll up in a channel, switch away and back: same place. `/msg NickServ IDENTIFY test` shows `IDENTIFY ••••••`. Paste two lines `/msg NickServ INFO ridzria` and `hello` into a test channel: the first runs, the second is sent. A server notice with `~nick@host` shows no link.
 

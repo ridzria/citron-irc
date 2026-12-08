@@ -6,6 +6,14 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-08
+
+### Fixed
+- Coming back to a channel, conversation or server window shows the newest messages again — or the place you'd scrolled up to — instead of the top.
+- Passwords you send to NickServ or ChanServ (IDENTIFY, REGISTER, GHOST, SET PASSWORD…) show as •••••• in the window and in your logs.
+- Pasting several lines runs the ones that start with a command (such as `/msg ChanServ …` or `/topic …`) instead of sending them as text. Start a line with `//` to send it as text. The paste dialog now works in the server window too.
+- Host names and `user@host` masks in server messages are no longer shown as web or email links; only real links (with `https://`, `www.` or `mailto:`) are clickable.
+
 ## [0.1.2] - 2026-12-08
 
 ### Fixed

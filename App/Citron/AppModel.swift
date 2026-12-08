@@ -446,25 +446,48 @@ final class AppModel {
 
     /// Edit → Paste Dialog…: the clipboard text, to check before sending.
     func showPasteDialog() {
-        guard canSend, selectedBuffer?.kind != .server else { return }
+        guard canSend, selectedBuffer != nil else { return }
         pasteText = NSPasteboard.general.string(forType: .string) ?? ""
     }
 
     /// Sends pasted text one line at a time (0.5 s apart, so the server
-    /// doesn't disconnect you for flooding). Lines are sent as messages, even
-    /// ones starting with "/".
+    /// doesn't disconnect you for flooding). A line that starts with a
+    /// command Citron knows ("/msg ChanServ …", "/topic …") runs as that
+    /// command, as if typed; "//text" sends "/text" as a message; any other
+    /// line (including "/usr/bin/…") is sent as a message.
     func sendPasted(_ text: String) {
         pasteText = nil
-        guard let server = selectedServer, let buffer = selectedBuffer, buffer.kind != .server else { return }
+        guard let server = selectedServer, let buffer = selectedBuffer else { return }
         let lines = Self.pasteLines(text)
         let target = buffer.name
         let bufferID = buffer.id
+        let isServerWindow = buffer.kind == .server
         Task { @MainActor in
             for (index, line) in lines.enumerated() {
                 if index > 0 { try? await Task.sleep(for: .milliseconds(500)) }
-                server.sendRaw(IRCMessage(command: "PRIVMSG", params: [target, line]), noteIn: bufferID)
+                switch Self.pastedLineAction(line) {
+                case .command:
+                    server.execute(line, in: bufferID)
+                case .message(let message):
+                    // The server window has no one to send text to.
+                    guard !isServerWindow else { continue }
+                    server.sendRaw(IRCMessage(command: "PRIVMSG", params: [target, message]), noteIn: bufferID)
+                }
             }
         }
+    }
+
+    enum PastedLine: Equatable {
+        case command
+        case message(String)
+    }
+
+    /// What a pasted line does (see `sendPasted`).
+    static func pastedLineAction(_ line: String) -> PastedLine {
+        if line.hasPrefix("//") { return .message(String(line.dropFirst())) }
+        guard line.hasPrefix("/") else { return .message(line) }
+        let name = line.dropFirst().prefix { !$0.isWhitespace }.lowercased()
+        return CommandCatalog.info(for: name) != nil ? .command : .message(line)
     }
 
     /// The lines a paste sends: blank lines dropped, trailing spaces trimmed.

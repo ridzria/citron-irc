@@ -455,7 +455,9 @@ public struct NetworkState: Sendable {
         isSelf: Bool,
         date: Date
     ) {
-        var text = rawText
+        // Our own messages to NickServ/ChanServ: hide passwords on screen and
+        // in the logs (what's sent to the server is unchanged).
+        var text = isSelf ? SecretMasking.masked(target: target, text: rawText) : rawText
         var kind: ChatLine.Kind = command == "NOTICE" ? .notice : .message
 
         // CTCP: \u{1}ACTION waves\u{1}

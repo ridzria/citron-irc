@@ -98,7 +98,7 @@ struct BufferView: View {
                     onSpecialKey: handleSpecialKey,
                     textColor: appearance.style.background == nil ? nil : appearance.style.text,
                     font: appearance.style.background == nil ? nil : appearance.style.font,
-                    onMultilinePaste: buffer.kind == .server ? nil : { text in model.pasteText = text }
+                    onMultilinePaste: { text in model.pasteText = text }
                 )
                 if showFormattingButtons, buffer.kind != .server {
                     FormattingButtons(showPalette: $showPalette)
@@ -340,7 +340,8 @@ private struct TopicBar: View {
         }
         let matches = detector.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
         for match in matches {
-            guard let url = match.url, let range = Range(match.range, in: text) else { continue }
+            guard let url = match.url, let range = Range(match.range, in: text),
+                  LinkRules.shouldLink(String(text[range])) else { continue }
             // Same characters in `text` and `result`: map by character offset.
             let start = text.distance(from: text.startIndex, to: range.lowerBound)
             let count = text.distance(from: range.lowerBound, to: range.upperBound)

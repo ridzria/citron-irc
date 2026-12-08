@@ -71,7 +71,11 @@ struct MessageLogView: NSViewRepresentable {
         textView.onChannel = onChannel
         context.coordinator.lastFindID = findCommand?.id
         context.coordinator.lastMarkJumpID = markJumpID
-        context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: true)
+        context.coordinator.update(lines, style: style, mark: markAfterID, forceScroll: false)
+        // Back where you were: at the newest line, or where you'd scrolled up
+        // to. Done after the first layout pass — scrolling now, before the
+        // view has its size, would leave it at the top.
+        context.coordinator.restorePosition()
         return scrollView
     }
 
@@ -93,6 +97,8 @@ struct MessageLogView: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ scrollView: NSScrollView, coordinator: Coordinator) {
+        // Remember where you were for the next visit.
+        coordinator.rememberPosition()
         // Detach this view from the cached text so the cache doesn't keep it alive.
         if let layoutManager = coordinator.textView?.layoutManager {
             coordinator.log?.storage.removeLayoutManager(layoutManager)
@@ -164,6 +170,40 @@ struct MessageLogView: NSViewRepresentable {
             textView.performTextFinderAction(item)
         }
 
+        /// Leaving this conversation: at the bottom → come back to the newest
+        /// line; scrolled up → come back to the same place.
+        func rememberPosition() {
+            guard let textView, let log else { return }
+            guard !isAtBottom(textView),
+                  let layoutManager = textView.layoutManager,
+                  let container = textView.textContainer else {
+                log.savedTopCharacter = nil
+                return
+            }
+            let visible = textView.visibleRect
+            let point = NSPoint(x: textView.textContainerInset.width, y: visible.minY - textView.textContainerInset.height)
+            let glyph = layoutManager.glyphIndex(for: point, in: container)
+            log.savedTopCharacter = layoutManager.characterIndexForGlyph(at: glyph)
+        }
+
+        /// Coming back to this conversation (see `rememberPosition`).
+        func restorePosition() {
+            Task { @MainActor [weak self] in
+                guard let self, let textView = self.textView, let log = self.log else { return }
+                let length = log.storage.length
+                if let top = log.savedTopCharacter, top < length,
+                   let layoutManager = textView.layoutManager,
+                   let container = textView.textContainer {
+                    let glyphs = layoutManager.glyphRange(forCharacterRange: NSRange(location: top, length: 0), actualCharacterRange: nil)
+                    layoutManager.ensureLayout(forGlyphRange: NSRange(location: 0, length: glyphs.location))
+                    let rect = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyphs.location, length: 1), in: container)
+                    textView.scroll(NSPoint(x: 0, y: rect.minY + textView.textContainerInset.height))
+                } else {
+                    textView.scrollToEndOfDocument(nil)
+                }
+            }
+        }
+
         private func isAtBottom(_ textView: NSTextView) -> Bool {
             guard let scrollView = textView.enclosingScrollView else { return true }
             let visible = scrollView.contentView.bounds
@@ -184,6 +224,9 @@ final class MessageLog {
     /// View → Mark Scrollback: the mark is drawn after this line. Set before
     /// `rebuild` (changing it needs a rebuild).
     var markAfterID: Int?
+    /// Where you'd scrolled up to when you left this conversation (the first
+    /// visible character); nil = you were at the newest line.
+    var savedTopCharacter: Int?
     private var markerLength = 0
 
     /// Where the mark line is in the text, if it's still in the log.
@@ -500,7 +543,7 @@ enum LineRenderer {
         guard let linkDetector else { return }
         let string = text.string
         for match in linkDetector.matches(in: string, range: NSRange(location: 0, length: (string as NSString).length)) {
-            if let url = match.url {
+            if let url = match.url, LinkRules.shouldLink((string as NSString).substring(with: match.range)) {
                 text.addAttribute(.link, value: url, range: match.range)
             }
         }
