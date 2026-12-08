@@ -46,7 +46,25 @@ def markdown_to_html(text: str) -> str:
     return "\n".join(out)
 
 
+def replace_notes(version: str, notes_path: str) -> None:
+    """--notes-only VERSION NOTES_MD: rewrite the notes of an existing item."""
+    notes = Path(notes_path).read_text(encoding="utf-8")
+    feed = APPCAST.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"(<title>Citron " + re.escape(version) + r"</title>.*?<description><!\[CDATA\[\n).*?(\n      \]\]></description>)",
+        re.S,
+    )
+    feed, count = pattern.subn(lambda m: m.group(1) + markdown_to_html(notes) + m.group(2), feed, count=1)
+    if count != 1:
+        sys.exit(f"appcast.xml: no item for Citron {version}")
+    APPCAST.write_text(feed, encoding="utf-8")
+    print(f"Replaced the notes of Citron {version}")
+
+
 def main() -> None:
+    if sys.argv[1:2] == ["--notes-only"]:
+        replace_notes(sys.argv[2], sys.argv[3])
+        return
     version, build, url, signature, length, notes_path = sys.argv[1:7]
     notes = Path(notes_path).read_text(encoding="utf-8")
     critical = "<sparkle:criticalUpdate></sparkle:criticalUpdate>\n      " if "**Critical update**" in notes else ""

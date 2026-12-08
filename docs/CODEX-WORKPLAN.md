@@ -12,7 +12,7 @@ Prepared by Claude, 2 December 2026. Specs come from docs/PLAN.md and AGENTS.md.
 > 5. Smallest change that meets the spec. No refactors, no renames, no new dependencies. Keep existing code style.
 > 6. Never commit `Config/Local.xcconfig`, certificates, tokens or `Citron.xcodeproj` user data (`xcuserdata/`). Never force-push to `main`.
 > 7. **Commit and push only when the batch says so.** When finished, reply with a short handoff: files changed, what the user should open and check in Xcode, and anything you could not do. Nothing else.
-> 8. **Changelog:** every batch that changes behaviour adds one line per change under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Fixed), in the same commit, ending with `(Batch N)`.
+> 8. **Changelog:** every batch that changes something users notice adds one line per change under `## [Unreleased]` in `CHANGELOG.md` (Added / Changed / Fixed), in the same commit. Since 0.1.0 these are **user-facing release notes**: plain words, no batch numbers, nothing about our build process or CI (those go in the commit message). They're shown in Sparkle's update window and on GitHub Releases. Claude rewrites the section into highlights before each release. (`docs/DEVELOPMENT-LOG.md` keeps the batch-by-batch list up to 0.1.0.)
 > 9. **Claude's uncommitted Swift changes listed in the batch belong to that batch** — always commit them with it.
 > 10. **Don't wait for GitHub's CI queue.** After your own `swift test` and Debug + Release builds pass, commit, push and hand off straight away with the CI run link marked "CI running". At the start of the **next** batch, first check that the previous run passed (`gh run list` / `gh run view`); if it **failed**, stop and report it before doing anything else. If it was only **cancelled or is still queued** (GitHub's Mac runners), don't wait: re-run it if needed, mention it in your handoff, and carry on — your own local tests and builds are the gate.
 
@@ -996,7 +996,7 @@ Steps
 - User checks: test DMG (from the run's Artifacts) → install over the old one → Citron → Check for Updates… says Citron is up to date (empty feed). Settings → General shows Updates. In Xcode (Debug), Check for Updates… says updates are off in this build. A real update is tested after v0.1.0, with v0.1.1.
 
 ### Batch 16d — Release day: About pane, website download, v0.1.0
-**Status:** To do.
+**Status:** Done (v0.1.0 released 8 Dec; Sparkle update 0.1.0 (1) → (3) installed fine).
 
 Claude has written (read, don't redesign):
 - New `App/Citron/AboutSettingsView.swift`: **Settings → About** (icon, version + build, Check for Updates…, Website, Citron Help, Report a Bug…, Join #citron, Support Citron on Ko-fi, Acknowledgments sheet). `SettingsView.swift`: the About tab; the Updates caption now starts "When on, …".
@@ -1013,3 +1013,24 @@ Steps
 - Commit `Citron 0.1.0`, push `main`. Then tag and push: `git tag v0.1.0 && git push origin v0.1.0`. The Release workflow publishes the GitHub Release (Citron-0.1.0.dmg, .sha256, Citron.dmg), signs it for Sparkle, commits `site/appcast.xml` to `main` and starts the Pages deploy. Pull afterwards (the workflow pushed to `main`).
 - Hand off with the CI, Release and Pages links. If any step of the Release workflow fails after the GitHub Release was created, report exactly which step — don't delete the release or the tag without asking.
 - User checks: the website's Download button downloads Citron.dmg; it installs with Open Anyway; Settings → About shows "Version 0.1.0" and the acknowledgments; https://ridzria.github.io/citron-irc/appcast.xml lists Citron 0.1.0.
+
+### Batch 16e — Friendlier 0.1.0 release notes
+**Status:** To do.
+
+The 0.1.0 notes shown in Sparkle's update window and on GitHub were our internal batch list ("(Batch 16d)", "Release workflow…"). Rule 8 is updated: user-facing changelog from now on.
+
+Claude has written (read, don't redesign):
+- `CHANGELOG.md`: the 0.1.0 section rewritten as highlights + "Good to know". The old detailed list moved to new `docs/DEVELOPMENT-LOG.md`.
+- `scripts/update-appcast.py --notes-only VERSION NOTES_MD`: rewrites the notes of an existing feed item.
+- Rule 8 in "How Codex works" (above).
+
+Steps
+- First: `git pull` (the Release workflow pushed `Update feed: Citron 0.1.0` to `main`). Check the 16d CI, Release and Pages runs passed (rule 10). **Also confirm the test count:** 16d reported 142; it should be 181 (34 IRCKit + 142 SessionKit + 5 LogKit). Report the per-package numbers.
+- Extract the 0.1.0 section (same awk as in `release.yml`) to `notes-changelog.md`, then:
+  - `python3 scripts/update-appcast.py --notes-only 0.1.0 notes-changelog.md`
+  - `cat notes-changelog.md docs/release-notes-footer.md > notes.md && gh release edit v0.1.0 --notes-file notes.md`
+  - delete both temporary files.
+- No Swift changes: no build needed.
+- Commit `Friendlier 0.1.0 release notes`, push `main` (Pages deploys the feed). Hand off with the Pages link.
+- User checks: github.com/ridzria/citron-irc/releases shows the new notes; https://ridzria.github.io/citron-irc/appcast.xml has "Highlights".
+

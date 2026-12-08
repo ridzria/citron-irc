@@ -14,128 +14,22 @@
       <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
-<p>First public beta. Free and open source.</p>
-<h3>Added</h3>
+<p>Citron&#x27;s first public beta — a native IRC client for macOS. Free and open source.</p>
+<h3>Highlights</h3>
 <ul>
-<li>Settings → About with version, links and acknowledgments (Batch 16d)</li>
-<li>Automatic updates: Citron → Check for Updates…, Settings → General → Updates; a gentle reminder when a copy is a few months old and update checks are off (Batch 16c)</li>
-<li>Release workflow: a DMG for each tagged version, and test builds on demand (Batch 16b)</li>
-<li>Help → Support Citron…, a Ko-fi link on the website and a Sponsor button on GitHub (Batch 16a)</li>
-<li>Theme gallery in Help (Batch 15d)</li>
-<li>Screenshots on the website and in Help (Batch 15b2)</li>
-<li>Demo mode for screenshots (the &quot;Citron (Demo)&quot; scheme / -CitronDemo): made-up servers and conversations, nothing sent or saved (Batch 15b)</li>
-<li>Help menu: Citron Help (⌘?) with searchable help pages that work offline, Keyboard Shortcuts, Coming from LimeChat, What&#x27;s New, Report a Bug…, Citron Website, Join #citron on Libera.Chat (Batch 15a)</li>
-<li>When a network closes the connection because it needs SASL from your connection (e.g. on a VPN), Citron explains what to do (Batch 14b)</li>
-<li>Welcome window on first launch: import from LimeChat or set up a network, nickname and theme in one step (Batch 14)</li>
-<li>A bar tells you when macOS is blocking Citron&#x27;s notifications, with a button to System Settings (Batch 14)</li>
-<li>Click a nickname in the messages for its menu; click a #channel to join it (Batch 13g)</li>
-<li>Away people are dimmed in the member list (away-notify and WHO) (Batch 13g)</li>
-<li>LimeChat import can copy your notification sounds; &quot;Beep&quot; sound (Batch 13g)</li>
-<li>Settings → Notifications → Events: notification and sound for each event (highlight, private messages, notices, channel messages, kicked, invited, logged in, disconnected), Dock bounce, quiet while in front, join when invited (Batch 13f)</li>
-<li>View → Mentions (⇧⌘M): every mention and private message from all servers, with filter; double-click to go there (Batch 13f)</li>
-<li>Member menu shows Unignore for ignored people (Batch 13e2)</li>
-<li>Highlight words (Settings → Notifications): highlighted and notified like your nickname (Batch 13e)</li>
-<li>Ignore list: /ignore, /unignore, right-click → Ignore, Server Properties → Ignores; imported from LimeChat (Batch 13e)</li>
-<li>Formatting buttons (B, I, U, colour) beside the message box; they format the selection or what you type next (Batch 13d)</li>
-<li>Colour palette on Ctrl+K or the colour button: 16 colours with names, ⇧-click for background (Batch 13d)</li>
-<li>The message box shows bold, italic, underline and colours as you type (Batch 13d)</li>
-<li>Channel topics show their colours and formatting (Batch 13d)</li>
-<li>Channel → Add Channel…, Delete Channel and Channel Properties… (⌘I): password, join on connect, and modes/topic set when you create a channel (Batch 13c)</li>
-<li>Pasting several lines shows them first and sends one line every half second; Edit → Paste Dialog… (⇧⌘V) (Batch 13c)</li>
-<li>Quitting asks first while you&#x27;re connected (Settings → General), and disconnects every server so your leaving comment is sent (Batch 13a)</li>
-<li>View → Make Text Bigger / Smaller / Actual Size (⌘+ / ⌘− / ⌘0) and Mark All as Read (⇧⌘R) (Batch 13a)</li>
-<li>Server Properties → Details: fallback encoding for non-UTF-8 messages, proxy (macOS settings, none or SOCKS 5), accept invalid certificates for private servers (Batch 13a)</li>
-<li>File → Export Settings… / Import Settings… (.citronsettings: servers, appearance, custom themes; never passwords; add or replace) (Batch 12g)</li>
-<li>Your own messages show ★ after your nickname, like LimeChat (Settings → Appearance) (Batch 12g)</li>
-<li>Long topics: hover to read, click the arrow to expand; links in topics are clickable (Batch 12g)</li>
-<li>Server Properties has tabs like LimeChat: login name, alternative nicknames, leaving (quit) message, a channel table with passwords and a Join column, commands to run on login, invisible mode (Batch 12e)</li>
-<li>LimeChat import brings these settings too (Batch 12e)</li>
-<li>Servers with the same name show the nickname in the sidebar (Batch 12e)</li>
-<li>LimeChat import is now a step-by-step assistant: choose servers, switch to secure connections (TLS) where the network supports it, copy passwords from LimeChat&#x27;s Keychain with your permission, review and import (Batch 12b3)</li>
-<li>LimeChat import keeps every channel: ones LimeChat didn&#x27;t join automatically stay in the sidebar; right-click → Join (Batch 12b2)</li>
-<li>Server → Import from LimeChat…: copies your LimeChat servers, nicknames and auto-join channels into Citron (Batch 12b)</li>
-<li>App icon (working version; the final icon comes before v0.1) (Batch 14a)</li>
-<li>Chat logs: every channel and private conversation is saved on this Mac (SQLite), with a per-server on/off switch (Batch 10)</li>
-<li>Search All Logs (⇧⌘F): search every server and conversation, see the conversation around a result, double-click to open it (Batch 10)</li>
-<li>Earlier messages are shown after a restart (Settings → Logs: none / 100 / 300 / 1000 lines) (Batch 10)</li>
-<li>Citron remembers the channels you were in and rejoins them next time, like LimeChat (Batch 10)</li>
-<li>Settings → Logs: Open Logs Folder, Delete All Logs (Batch 10)</li>
-<li>Custom themes: duplicate any theme, edit every colour and the nickname palette, choose its font; import and export .citrontheme files (Batch 9b)</li>
-<li>Settings window (⌘,) with Appearance: 8 built-in themes (Citron, Matrix, mIRC Classic, Lime Night, Solarized Light/Dark, Monokai, High Contrast), font and size, line spacing, timestamp format, nickname style, nickname colours on/off, show/hide joins, parts and quits, with a live preview (Batch 9a)</li>
-<li>Member list: double-click a name to open a private conversation; right-click for Whois, Copy, Insert, CTCP and Op/Voice/Kick/Ban (Batch 8e)</li>
-<li>Channel List window (⌘L or /list): download a server&#x27;s channels, search names and topics, sort by users, filter by minimum users, double-click to join; the list is saved per server (Batch 8)</li>
-<li>Command helper: typing / shows matching commands with descriptions; ↑↓ to choose, Tab or Return to pick; usage hint while typing a command (Batch 7)</li>
-<li>Formatting keys in the input box: Ctrl+B bold, Ctrl+K colour, Ctrl+U underline, Ctrl+I italic, Ctrl+R reverse, Ctrl+O plain (Batch 7)</li>
-<li>LimeChat-style right-click menu on servers, including Add Channel… (Batch 7)</li>
-<li>Message area built on NSTextView: select across lines, ⌘A / ⌘C, Find (⌘F, ⌘G, ⇧⌘G), clickable links, stays put while you read older lines (Batch 6)</li>
-<li>mIRC formatting: bold, italic, underline, strikethrough, colours (16 classic + hex) (Batch 6)</li>
-<li>Notifications for mentions and private messages, and an unread badge on the Dock icon (Batch 6)</li>
-<li>Multiple servers in the sidebar with a LimeChat-style Server menu: Add, Copy, Delete, Server Properties (Batch 5)</li>
-<li>Network presets for Libera.Chat, Rizon and OFTC (Batch 5)</li>
-<li>Passwords stored in the macOS Keychain; SASL login with NickServ IDENTIFY fallback (Batch 5)</li>
-<li>Connect automatically when Citron starts, per server (Batch 5)</li>
-<li>mIRC-style commands: /op, /deop, /voice, /devoice, /kick, /kickban, /ban, /unban, /invite, /mode, /cycle, /ns, /cs, /ctcp, /clear, /close, /help (Batch 4)</li>
-<li>Replies to CTCP VERSION, PING, TIME and CLIENTINFO, with flood protection (Batch 4)</li>
-<li>↑ / ↓ input history and Tab completion of nicknames and channels (Batch 4)</li>
-<li>Server and Channel menus modelled on LimeChat (Batch 4)</li>
-<li>Chat window: channels, private conversations, topic bar, member list, unread badges, highlights (Batch 3)</li>
-<li>Commands: /join, /part, /msg, /query, /me, /notice, /nick, /topic, /whois, /away, /quit (Batch 3)</li>
-<li>Instant reconnect when Wi-Fi returns or the Mac wakes; detects dead connections (Batch 3)</li>
-<li>Server settings window, remembered between launches (Batch 3)</li>
-<li>TLS connection, IRCv3 capability negotiation (14 capabilities), automatic reconnect with backoff (Batch 2)</li>
-<li>IRC message parser with IRCv3 message tags and server-time (Batch 1)</li>
+<li><b>Feels at home on your Mac:</b> all your servers, channels and private conversations in one sidebar, with Light and Dark mode, 8 themes (or make your own) and a native, fast message view.</li>
+<li><b>Coming from LimeChat?</b> Import your servers, channels, passwords, ignore list and sounds in a few steps. Menus and shortcuts will feel familiar.</li>
+<li><b>Secure and reliable:</b> secure connections (TLS), SASL and NickServ login with passwords in the macOS Keychain, modern IRCv3, and instant reconnect when your Wi-Fi returns or your Mac wakes.</li>
+<li><b>Notifications that matter:</b> mentions, highlight words and private messages, with a sound for each kind of event; the Dock badge counts only what&#x27;s meant for you; the Mentions window collects them all.</li>
+<li><b>Colours and formatting:</b> bold, italic, underline and the mIRC colour palette (Ctrl+K), shown as you type; hard-to-read colours are adjusted automatically.</li>
+<li><b>Logs on your Mac:</b> every conversation saved locally, and Search All Logs (⇧⌘F) across every server.</li>
+<li><b>Commands you don&#x27;t have to memorise:</b> type / to see them all with descriptions; Tab completes nicknames and channels.</li>
+<li><b>Also:</b> Channel List with search, member list with Whois / Op / Voice / Kick / Ban, ignore list, Mark Scrollback, a paste dialog for multi-line pastes, settings export and import, built-in help, and automatic updates.</li>
 </ul>
-<h3>Fixed</h3>
+<h3>Good to know</h3>
 <ul>
-<li>Demo mode: the Mentions window shows the same times as the chat (Batch 15b2)</li>
-<li>The notifications-blocked bar no longer overlaps the window title (Batch 14b)</li>
-<li>Notifications arrive while Citron&#x27;s window is minimised or hidden (Batch 13g)</li>
-<li>Settings → Notifications: the highlight word box is visible (Batch 13e2)</li>
-<li>The topic&#x27;s expand arrow is visible with every theme, and expanding a topic no longer makes the window taller, and the expanded topic fits its text (Batch 12h2–12h3)</li>
-<li>Topic bar: the expand arrow shows and long topics are no longer cut off; right-click → Copy Topic (Batch 12h)</li>
-<li>The ★ sits inside the nickname brackets: &lt;nick ★&gt; (Batch 12h)</li>
-<li>Unticking Join for a channel in Server Properties stops Citron rejoining it (Batch 12f)</li>
-<li>Your quit message (Leaving comment) is sent reliably when disconnecting (Batch 12f)</li>
-<li>Equal-size + / − buttons in Server Properties → On Login (Batch 12f)</li>
-<li>Channels are joined after NickServ accepts your password (up to 5 s), so ChanServ auto-voice/op and identified-only channels work like in LimeChat (Batch 12d)</li>
-<li>LimeChat import shows port numbers without a thousands separator (Batch 12d)</li>
-<li>Saved (not auto-joined) channels stay in the sidebar after connecting, and can be edited in Server Properties → On Login (Batch 12b4)</li>
-<li>Removed Swift concurrency warnings in the message box (Batch 12a)</li>
-</ul>
-<h3>Changed</h3>
-<ul>
-<li>Colours that are hard to read on the background (yellow on white, navy on black) are adjusted to stay readable (Batch 15c)</li>
-<li>Clearer command helper hint, no striped empty rows in the On Login table and Mentions, VoiceOver labels for icon buttons and server status (Batch 15c)</li>
-<li>Help pages inside Citron show just the page, without the website&#x27;s navigation (Batch 15b)</li>
-<li>File types renamed to com.ridzria.citron.theme / .settings (Batch 14)</li>
-<li>Invitations always notify (Batch 13g)</li>
-<li>Channel → Delete Channel… asks first (Batch 13e)</li>
-<li>Settings import says &quot;No new servers&quot; when you already have them all (Batch 13a)</li>
-<li>The default quit message is plain text without a link (Batch 12g)</li>
-<li>Themes now cover the topic bar, input box and member list (Batch 9b)</li>
-<li>/list no longer floods the server window (Batch 8)</li>
-<li>Channels in the sidebar use a radio-waves icon instead of &quot;#&quot; (Batch 5b)</li>
-<li>Error messages are in plain English instead of network error codes (Batch 3)</li>
-</ul>
-<h3>Fixed</h3>
-<ul>
-<li>Topic colours now show in the topic bar (Batch 13e)</li>
-<li>Your own CTCP requests no longer show as requests from yourself (Batch 13e)</li>
-<li>Exported .citrontheme files can be imported again (the file type is now registered) (Batch 9c)</li>
-<li>Member list nickname colours now match the messages (Batch 9b)</li>
-<li>Switching to and from channels with thousands of members is instant (member list uses a native table) (Batch 8d)</li>
-<li>Switching to busy channels is instant (formatted text is kept per channel) (Batch 8c)</li>
-<li>Hostmasks in join/quit lines are no longer shown as email links (Batch 8c)</li>
-<li>Busy channels (thousands of members) no longer slow the app down (Batch 8a)</li>
-<li>Double-click in the Channel List joins the channel (Batch 8a)</li>
-<li>Member list stayed closed after visiting the server window (Batch 7)</li>
-<li>Dock badge now shows unread mentions and private messages (Batch 6b)</li>
-<li>Member list is hidden for the server window and private conversations (Batch 6b)</li>
-<li>Duplicate SASL lines in the server window (Batch 6)</li>
-<li>Status dot stayed green while still connecting (Batch 5c)</li>
-<li>Sidebar rows couldn&#x27;t be selected with two servers connected (Batch 5a)</li>
-<li>CTCP VERSION reported version 1.0 instead of 0.0.1 (Batch 5)</li>
-<li>Save &amp; Connect didn&#x27;t switch to the joined channel, and changed settings weren&#x27;t applied while connected (Batch 4)</li>
+<li>This beta isn&#x27;t signed by Apple yet: the first time, confirm with <b>System Settings → Privacy &amp; Security → Open Anyway</b>. After an update, macOS may ask once more for access to Citron&#x27;s saved passwords — click <b>Always Allow</b>.</li>
+<li>Found a bug or have an idea? <b>Help → Report a Bug…</b>, or say hello in #citron on Libera.Chat.</li>
 </ul>
       ]]></description>
       <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.0/Citron-0.1.0.dmg" length="6658904" type="application/octet-stream" sparkle:edSignature="SGvl34ycdZUMWdDerDtsqSe3h46E1w70B5VxZXgXhGRzkM8Ky9eJkPKvqiE3xwqKXUdFX8imRTt+Vi+VjSGGDQ=="/>
