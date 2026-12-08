@@ -1035,7 +1035,7 @@ Steps
 - User checks: github.com/ridzria/citron-irc/releases shows the new notes; https://ridzria.github.io/citron-irc/appcast.xml has "Highlights".
 
 ### Batch 16f — Developer ID signing and notarisation (test build)
-**Status:** To do.
+**Status:** Done (test build signed + notarised; opened without warning; Keychain asked once more as expected).
 
 Riaz renewed the Apple Developer Program (individual, team **UEC72C3E2Y**, "Riaz Mohideen", until 8 Dec 2027). The **Developer ID Application** certificate (with private key) is in his login keychain — made on developer.apple.com because Xcode shows his role as "Admin". He has an app-specific password for notarisation in his Passwords app. Releases stay as they are until 16g; this batch makes a signed, notarised **test** build.
 
@@ -1057,4 +1057,20 @@ Steps
 - Commit `Developer ID signing and notarisation`, push `main`, start a test run `gh workflow run release.yml -f version=0.1.1`. In the run log, confirm the notarisation status is **Accepted** and `spctl` says **accepted, source=Notarized Developer ID**. Hand off with the links. If notarisation is rejected, get the log (`xcrun notarytool log <id> …`) and report what it says.
 - No CHANGELOG line (nothing users see yet). No tag.
 - User checks: download "Citron test build" from the run → open the DMG → drag Citron to Applications (replace) → it opens **without** any "Not Opened" warning (at most macOS's normal "downloaded from the Internet — Open?" question). macOS asks for the Keychain passwords once more (new signature) → Always Allow.
+
+### Batch 16g — Release 0.1.1 (signed and notarised)
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- `CHANGELOG.md` [Unreleased]: the 0.1.1 notes (signed and notarised; the one-time Keychain question after updating).
+- `docs/release-notes-footer.md`: install steps without Open Anyway.
+- `site/index.html` (Download: two steps, a note for 0.1.0 users, "Homebrew: coming soon"; the "Why the warning?" note removed), `site/help/getting-started.html`, `site/help/troubleshooting.html` (Not Opened → only 0.1.0; Keychain → once after updating from 0.1.0), `README.md` status line.
+
+Steps
+- First: check the 16f CI and the signed test release run passed (rule 10). Tell Claude why the first 16f test run needed a rerun.
+- No Swift changes: no build needed beyond what the Release workflow does.
+- `CHANGELOG.md`: rename `## [Unreleased]` to `## [0.1.1] - 2026-12-08` and add a new empty `## [Unreleased]` above it.
+- Commit `Citron 0.1.1`, push `main`, tag and push `v0.1.1`. The Release workflow signs, notarises, staples, publishes the GitHub Release, updates the feed and starts the Pages deploy. Pull afterwards.
+- In the Release run log, confirm notarisation **Accepted** and `source=Notarized Developer ID`. Hand off with the links.
+- User checks: a 0.1.0 copy → Check for Updates… offers 0.1.1 → Install Update → relaunches (Keychain asks once more → Always Allow); Settings → About shows 0.1.1. The website's Download button gets 0.1.1 and it opens without any warning.
 

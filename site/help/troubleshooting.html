@@ -52,10 +52,10 @@
 <p class="lead">Common problems and what to do about them. Most of them are about how IRC networks work, not about Citron.</p>
 
 <h2 id="not-opened">“Citron” Not Opened / “Apple could not verify…”</h2>
-<p>The v0.1 beta isn’t signed by Apple yet, so macOS asks you to confirm it once. Click <strong>Done</strong> (not Move to Trash), then open <strong>System Settings → Privacy &amp; Security</strong>, scroll to <strong>Security</strong> and click <strong>Open Anyway</strong> next to Citron. The button is there for about an hour after you try to open Citron; if it’s gone, open Citron again first.</p>
+<p>This only happens with the first beta, <strong>0.1.0</strong>, which wasn’t signed by Apple. <a href="../index.html#download">Download the current version</a> — it opens without any warning. To open a 0.1.0 copy anyway: click <strong>Done</strong> (not Move to Trash), then <strong>System Settings → Privacy &amp; Security → Security → Open Anyway</strong>.</p>
 
 <h2 id="keychain-prompt">“Citron wants to use your confidential information stored in ‘Citron IRC’ in your keychain”</h2>
-<p>Citron keeps your passwords in the macOS Keychain. While the beta isn’t signed by Apple, macOS sees each new version as a different app and asks again after an update — once for each saved password. Enter your Mac password and click <strong>Always Allow</strong>. This stops once Citron is signed.</p>
+<p>Citron keeps your passwords in the macOS Keychain. When you update from 0.1.0 to a signed version, macOS asks once more — once for each saved password. Enter your Mac password and click <strong>Always Allow</strong>. Later updates don’t ask again. If you see this at any other time, <a href="https://github.com/ridzria/citron-irc/issues">tell us</a>.</p>
 
 <h2 id="nick-in-use">“Nickname is already in use”</h2>
 <p>Someone else — or another copy of you — is using that nickname.</p>

@@ -8,7 +8,7 @@ Built with SwiftUI. Speaks modern IRCv3. Free, forever.</p>
 ---
 
 > **Status: free public beta (v0.1).** [Download Citron.dmg](https://github.com/ridzria/citron-irc/releases/latest/download/Citron.dmg) — macOS 26 Tahoe or later, Apple silicon and Intel.
-> The beta isn't signed by Apple yet: the first time, confirm with **System Settings → Privacy & Security → Open Anyway** ([step by step](https://ridzria.github.io/citron-irc/#download)).
+> Signed and notarised by Apple; updates itself (Citron → Check for Updates…).
 > See [CHANGELOG.md](CHANGELOG.md) for what's new.
 
 ## Why Citron?

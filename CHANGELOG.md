@@ -6,6 +6,14 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+Citron is now signed and notarised by Apple.
+
+### Changed
+- Citron opens straight away — no more "Citron Not Opened" warning or Open Anyway step for new downloads.
+- **After this update, macOS asks one last time** for access to Citron's saved passwords (once for each password). Enter your Mac password and click **Always Allow**. Future updates won't ask again.
+
 ## [0.1.0] - 2026-12-08
 
 Citron's first public beta — a native IRC client for macOS. Free and open source.
