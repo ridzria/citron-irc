@@ -1094,7 +1094,7 @@ Steps
 - User checks: Check for Updates… offers 0.1.2 → Install → Settings → About shows `0.1.2 (<run number>)` → Check for Updates… now says **up to date**.
 
 ### Batch 16i — 0.1.3: fixes from the first day of real use
-**Status:** To do.
+**Status:** Done (0.1.3 released; icon packaging fine — the blank icon was a cache, cleared by a restart).
 
 Found while setting up #citron on Libera and Rizon with Citron itself.
 
@@ -1112,4 +1112,23 @@ Steps
 - **Icon investigation (report only, don't change):** Riaz's notifications and Stage Manager show a blank icon for Citron even from /Applications. Report from a Release build (`scripts/make-dmg.sh 0.1.3 99 build`): `Info.plist` values `CFBundleIconFile` and `CFBundleIconName`, whether `Contents/Resources/AppIcon.icns` and `Assets.car` exist, and what `ASSETCATALOG_COMPILER_APPICON_NAME` and the app icon source (.icon / asset catalog) are in the project. Delete `build/` afterwards.
 - Then release: `CHANGELOG.md` rename `## [Unreleased]` → `## [0.1.3] - 2026-12-08`, new empty `## [Unreleased]`. Commit `Citron 0.1.3`, push, tag `v0.1.3`, push the tag. Confirm `Version: 0.1.3 (<run>)` and notarisation Accepted in the log. Hand off with links.
 - User checks (after updating via Check for Updates): switch channel → server → channel: each opens at the newest line; scroll up in a channel, switch away and back: same place. `/msg NickServ IDENTIFY test` shows `IDENTIFY ••••••`. Paste two lines `/msg NickServ INFO ridzria` and `hello` into a test channel: the first runs, the second is sent. A server notice with `~nick@host` shows no link.
+
+### Batch 16j — Re-runnable website deploy; hide server mode lines
+**Status:** To do. Commit only — no tag; these go out with the next release.
+
+The 0.1.3 feed deploy (Deploy website #23, started by the Release workflow) failed with "Fetching artifact metadata failed" and then "Multiple artifacts named github-pages … Artifact count is 2". Riaz started a fresh run by hand.
+
+Claude has written (read, don't redesign):
+- `.github/workflows/pages.yml`: rebuilt as two jobs (`build` uploads, `deploy` needs it — the layout deploy-pages recommends), a `pages` concurrency group, and the artifact named `github-pages-${{ github.run_attempt }}` with the same `artifact_name` for `deploy-pages`, so a re-run works. Riaz's manual run #24 failed too: "No artifacts named github-pages were found" right after uploading in the same job (and "Fetching artifact metadata failed").
+- `App/Citron/BufferView.swift`: `isServerModeLine` — with "Show joins, parts and quits" off, mode lines set by a server (first word contains a dot) are hidden too.
+- `CHANGELOG.md` [Unreleased] → Changed.
+
+Steps
+- First: `git pull`. Check the 0.1.3 Release run passed and the latest Deploy website run passed (rule 10).
+- **Find the cause first:** read the failed deploy logs — `gh run list --workflow pages.yml --limit 5`, then `gh run view <id> --log-failed` for runs #23 (48023253585) and #24 — and compare with the last successful deploy (which versions ran, what the upload step reported, the artifact id/name). Tell Claude what you find, in a sentence or two.
+- Check `actions/upload-pages-artifact` and `actions/deploy-pages`: use a pair that the deploy-pages README documents as working together (16c moved upload to v5 but left deploy at v4 — that mismatch may be the cause). Prefer current majors of both; if deploy-pages has no newer major, use the upload-pages-artifact major its README pairs with v4. Keep the `name`/`artifact_name` pair.
+- If `.github/workflows/release.yml` also starts the Pages deploy, nothing else changes there.
+- `swift test` (189), Debug build. No new warnings.
+- Commit `Reliable website deploy; hide server mode lines`, push `main`. The push starts a Pages deploy — it must pass: it also publishes the 0.1.3 update feed, which hasn't gone live yet. If it fails, don't loop: report the exact error. Hand off with the links.
+- User check: Settings → Appearance → untick "Show joins, parts and quits" → an empty test channel shows no "… sets mode +Cnst" lines.
 

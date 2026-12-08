@@ -131,7 +131,17 @@ struct BufferView: View {
     /// Settings → Appearance → "Show joins, parts and quits".
     private var visibleLines: [ChatLine] {
         guard !appearance.showJoinsParts else { return buffer.lines }
-        return buffer.lines.filter { $0.kind != .join && $0.kind != .part && $0.kind != .quit }
+        return buffer.lines.filter {
+            $0.kind != .join && $0.kind != .part && $0.kind != .quit && !Self.isServerModeLine($0)
+        }
+    }
+
+    /// "cadmium.libera.chat sets mode +Cnst": modes the server sets by itself
+    /// (when a channel is created). Nicknames can't contain a dot, so a dot in
+    /// the first word means a server. Hidden together with joins and parts.
+    static func isServerModeLine(_ line: ChatLine) -> Bool {
+        guard line.kind == .mode, let who = line.text.split(separator: " ").first else { return false }
+        return who.contains(".")
     }
 
     // MARK: - Command helper
