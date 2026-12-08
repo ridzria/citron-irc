@@ -8,6 +8,23 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.3</title>
+      <pubDate>Tue, 08 Dec 2026 08:49:23 GMT</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>Coming back to a channel, conversation or server window shows the newest messages again — or the place you&#x27;d scrolled up to — instead of the top.</li>
+<li>Passwords you send to NickServ or ChanServ (IDENTIFY, REGISTER, GHOST, SET PASSWORD…) show as •••••• in the window and in your logs.</li>
+<li>Pasting several lines runs the ones that start with a command (such as <code>/msg ChanServ …</code> or <code>/topic …</code>) instead of sending them as text. Start a line with <code>//</code> to send it as text. The paste dialog now works in the server window too.</li>
+<li>Host names and <code>user@host</code> masks in server messages are no longer shown as web or email links; only real links (with <code>https://</code>, <code>www.</code> or <code>mailto:</code>) are clickable.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.3/Citron-0.1.3.dmg" length="5770349" type="application/octet-stream" sparkle:edSignature="puzLTgP1qLWYKd96H0WFYsJ0epwb4A2CIZqWUDGhmAWxEl4S86ELyUTIzcCWPHpkDzDUZenwx4pBd3GAsdjCBQ=="/>
+    </item>
+    <item>
       <title>Citron 0.1.2</title>
       <pubDate>Tue, 08 Dec 2026 07:28:25 GMT</pubDate>
       <sparkle:version>7</sparkle:version>
