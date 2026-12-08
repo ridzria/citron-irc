@@ -204,7 +204,7 @@ private struct CommandHelper: View {
             }
             Text("↑↓ choose · Tab or Return to pick · Esc to hide")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
         }
@@ -265,6 +265,7 @@ private struct TopicBar: View {
                 .buttonStyle(.borderless)
                 .fixedSize()
                 .help(isExpanded ? "Show less" : "Show the whole topic")
+                .accessibilityLabel(isExpanded ? "Show less of the topic" : "Show the whole topic")
             }
         }
         .padding(.horizontal, 14)
@@ -275,7 +276,7 @@ private struct TopicBar: View {
     private func topicText(_ plain: String?, lineLimit: Int?) -> some View {
         // Each piece carries its own colour: a view-wide foregroundStyle would
         // paint over the topic's mIRC colours.
-        Text(topic.map { Self.formatted($0, color: Color(nsColor: style.events)) } ?? Self.noTopic(style))
+        Text(topic.map { Self.formatted($0, color: Color(nsColor: style.events), background: style.background) } ?? Self.noTopic(style))
             .font(.callout)
             .lineLimit(lineLimit)
             // Selectable text ignores lineLimit on macOS and overflows the
@@ -300,7 +301,7 @@ private struct TopicBar: View {
         return text
     }
 
-    static func formatted(_ raw: String, color defaultColor: Color) -> AttributedString {
+    static func formatted(_ raw: String, color defaultColor: Color, background barBackground: NSColor? = nil) -> AttributedString {
         var result = AttributedString()
         for run in IRCFormatting.parse(raw) {
             var piece = AttributedString(run.text)
@@ -316,7 +317,7 @@ private struct TopicBar: View {
             }
             if runStyle.underline { piece.underlineStyle = .single }
             if runStyle.strikethrough { piece.strikethroughStyle = .single }
-            var foreground = runStyle.foreground.flatMap(LineRenderer.color)
+            var foreground = LineRenderer.readableForeground(runStyle, on: barBackground)
             var background = runStyle.background.flatMap(LineRenderer.color)
             if runStyle.reverse {
                 swap(&foreground, &background)

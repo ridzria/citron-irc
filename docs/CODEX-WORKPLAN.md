@@ -888,7 +888,7 @@ Steps
 - User checks in Xcode: choose the **Citron (Demo)** scheme → ⌘R → Libera.Chat and Rizon with #citron open (topic, members, messages); nothing connects. Switch back to the **Citron** scheme → ⌘R → your real servers are untouched. Help → Citron Help → pages show without the website's top bar and page list.
 
 ### Batch 15b2 — Website screenshots; demo Mentions times match the chat
-**Status:** To do.
+**Status:** Done.
 
 Claude has written (read, don't redesign):
 - New folder `site/assets/shots/`: 19 WebP screenshots (Light, plus a `-dark` twin for most) taken in demo mode, plus the Channel List.
@@ -903,3 +903,21 @@ Steps
 - `CHANGELOG.md` under [Unreleased] → Added: "Screenshots on the website and in Help (Batch 15b2)". Fixed: "Demo mode: the Mentions window shows the same times as the chat (Batch 15b2)".
 - Commit `Website screenshots; demo mentions match chat times`, push `main`, hand off with the CI link ("CI running").
 - User checks: website (after Pages deploys) shows the screenshots, and the Dark versions in Dark mode. In Xcode, **Citron (Demo)** → ⌘R → ⇧⌘M: nadia's and maria's mentions show the same times as their lines in the chat. Help → Citron Help → Themes and appearance shows the screenshots.
+
+### Batch 15c — Mac polish: readable colours, accessibility, tidier tables
+**Status:** To do.
+
+Claude has written (read, don't redesign):
+- `Theme.swift`: new `ReadableColor` — an mIRC colour with less than 3:1 contrast against the background is darkened (light background) or lightened (dark background) just enough. With the Citron theme (no theme background) it's a dynamic colour that follows Light/Dark. Colours that are already readable, or come with a background colour, are left as sent.
+- `MessageLogView.swift`: `LineRenderer.readableForeground(_:on:)`, used for message text and the live formatting in the message box. `BufferView.swift`: the topic bar uses it too (new `background:` parameter on `TopicBar.formatted`, default nil).
+- `BufferView.swift`: the command helper's hint line ("↑↓ choose · Tab or Return…") uses `.secondary` instead of `.tertiary` (it was hard to read in Dark mode).
+- `ServerSettingsView.swift` (On Login channel table) and `MentionsView.swift`: `.alternatingRowBackgrounds(.disabled)` — the empty striped rows looked like grey placeholder bars.
+- VoiceOver labels: + / − in On Login, the topic bar's expand arrow, B / I / U and the palette button, the notifications bar's close button, and each server header now reads "Libera.Chat, connected" (or connecting / not connected).
+- `site/help/formatting.html`: a paragraph explaining the readable-colour adjustment.
+
+Steps
+- First: check the Batch 15b2 CI run passed. The 15b2 Pages deploy failed on GitHub's side and a re-run can't fix that (it adds a second "github-pages" artifact); the user started a fresh run with Run workflow and it passed. Note for the future: if Pages fails, start a new run with `gh workflow run pages.yml`, don't re-run the failed one.
+- Run `swift test` (expect **181**). Build **Debug and Release**. Fix any Swift 6 concurrency warning from `ReadableColor` (the `NSColor(name:dynamicProvider:)` closure) without changing what it does — e.g. mark `ReadableColor` `nonisolated` if the target uses MainActor default isolation. No new warnings.
+- `CHANGELOG.md` under [Unreleased] → Changed: "Colours that are hard to read on the background (yellow on white, navy on black) are adjusted to stay readable (Batch 15c)"; "Clearer command helper hint, no striped empty rows in the On Login table and Mentions, VoiceOver labels for icon buttons and server status (Batch 15c)".
+- Commit `Mac polish: readable colours, accessibility, tidier tables`, push `main`, hand off with the CI link ("CI running").
+- User checks: send `\x0308yellow\x03 and \x0302navy\x03` (⌃K → yellow, then navy) to yourself in Light and in Dark mode — both readable in both modes, other colours unchanged. Type `/k` in Dark — the hint line is readable. Server Properties → On Login and View → Mentions — no grey stripes. With VoiceOver (⌘F5) on the sidebar, a server header reads "Libera.Chat, connected".

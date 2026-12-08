@@ -194,6 +194,7 @@ struct NotificationsBlockedBar: View {
             }
             .buttonStyle(.borderless)
             .help("Hide until Citron is opened again")
+            .accessibilityLabel("Hide")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

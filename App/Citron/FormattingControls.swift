@@ -21,6 +21,7 @@ struct FormattingButtons: View {
             }
             .buttonStyle(.borderless)
             .help("Colour (⌃K)")
+            .accessibilityLabel("Colour")
         }
         .foregroundStyle(.secondary)
     }
@@ -36,6 +37,7 @@ struct FormattingButtons: View {
         }
         .buttonStyle(.borderless)
         .help(help)
+        .accessibilityLabel(help.components(separatedBy: " (").first ?? help)
     }
 }
 

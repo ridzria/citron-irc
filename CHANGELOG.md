@@ -87,6 +87,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 - Removed Swift concurrency warnings in the message box (Batch 12a)
 
 ### Changed
+- Colours that are hard to read on the background (yellow on white, navy on black) are adjusted to stay readable (Batch 15c)
+- Clearer command helper hint, no striped empty rows in the On Login table and Mentions, VoiceOver labels for icon buttons and server status (Batch 15c)
 - Help pages inside Citron show just the page, without the website's navigation (Batch 15b)
 - File types renamed to com.ridzria.citron.theme / .settings (Batch 14)
 - Invitations always notify (Batch 13g)

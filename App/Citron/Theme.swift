@@ -504,3 +504,57 @@ extension Color {
         )
     }
 }
+
+/// Keeps mIRC colours readable: yellow on white or navy on black is nearly
+/// invisible, so such a colour is darkened (light background) or lightened
+/// (dark background) just enough to reach a 3:1 contrast. Colours that are
+/// already readable are left exactly as sent.
+enum ReadableColor {
+    static let minimumContrast: CGFloat = 3
+
+    /// `background` nil = the window's own background, which follows Light
+    /// and Dark mode; the result then adapts too.
+    static func adjusted(_ color: NSColor, on background: NSColor?) -> NSColor {
+        if let background {
+            return adjusted(color, against: background)
+        }
+        let light = adjusted(color, against: .white)
+        let dark = adjusted(color, against: NSColor(srgbRed: 0.12, green: 0.12, blue: 0.12, alpha: 1))
+        return NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+        }
+    }
+
+    static func adjusted(_ color: NSColor, against background: NSColor) -> NSColor {
+        guard let fg = color.usingColorSpace(.sRGB), let bg = background.usingColorSpace(.sRGB) else { return color }
+        let bgLuminance = luminance(bg)
+        guard contrast(luminance(fg), bgLuminance) < minimumContrast else { return color }
+        // Mix towards black on a light background, towards white on a dark one.
+        let target: CGFloat = bgLuminance > 0.5 ? 0 : 1
+        var mixed = fg
+        for step in 1...20 {
+            let amount = CGFloat(step) * 0.05
+            mixed = NSColor(
+                srgbRed: fg.redComponent + (target - fg.redComponent) * amount,
+                green: fg.greenComponent + (target - fg.greenComponent) * amount,
+                blue: fg.blueComponent + (target - fg.blueComponent) * amount,
+                alpha: fg.alphaComponent
+            )
+            if contrast(luminance(mixed), bgLuminance) >= minimumContrast { break }
+        }
+        return mixed
+    }
+
+    /// WCAG relative luminance (0 = black, 1 = white).
+    static func luminance(_ color: NSColor) -> CGFloat {
+        func channel(_ value: CGFloat) -> CGFloat {
+            value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(color.redComponent) + 0.7152 * channel(color.greenComponent)
+            + 0.0722 * channel(color.blueComponent)
+    }
+
+    static func contrast(_ a: CGFloat, _ b: CGFloat) -> CGFloat {
+        (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+}

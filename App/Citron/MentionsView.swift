@@ -36,6 +36,7 @@ struct MentionsView: View {
                 Text(mention.text).lineLimit(2)
             }
         }
+        .alternatingRowBackgrounds(.disabled)
         .contextMenu(forSelectionType: Mention.ID.self) { _ in
         } primaryAction: { ids in
             if let id = ids.first, let mention = model.mentions.first(where: { $0.id == id }) {

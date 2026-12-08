@@ -298,6 +298,14 @@ private struct ServerHeader: View {
             Text(title)
         }
         .help(server.status)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title), \(statusWord)")
+    }
+
+    private var statusWord: String {
+        if server.isConnected { return "connected" }
+        if server.isRunning { return "connecting" }
+        return "not connected"
     }
 
     private var color: Color {

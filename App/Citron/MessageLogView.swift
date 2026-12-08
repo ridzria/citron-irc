@@ -464,7 +464,7 @@ enum LineRenderer {
             attributes[.font] = font
             if runStyle.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
             if runStyle.strikethrough { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
-            var foreground = runStyle.foreground.flatMap(color) ?? baseColor
+            var foreground = readableForeground(runStyle, on: style.background) ?? baseColor
             var background = runStyle.background.flatMap(color)
             if runStyle.reverse {
                 let swapped = background ?? style.background ?? NSColor.textBackgroundColor
@@ -522,7 +522,7 @@ enum LineRenderer {
             var attributes: [NSAttributedString.Key: Any] = [.font: runFont]
             if runStyle.underline { attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue }
             if runStyle.strikethrough { attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue }
-            var foreground = runStyle.foreground.flatMap(color) ?? baseColor
+            var foreground = readableForeground(runStyle, on: nil) ?? baseColor
             var background = runStyle.background.flatMap(color)
             if runStyle.reverse {
                 let swapped = background ?? NSColor.textBackgroundColor
@@ -534,6 +534,15 @@ enum LineRenderer {
             storage.addAttributes(attributes, range: range)
         }
         storage.endEditing()
+    }
+
+    /// A run's text colour, made readable on the log's background
+    /// (`nil` background = the window's, Light or Dark). Left exactly as
+    /// sent when the sender also chose a background colour.
+    static func readableForeground(_ runStyle: IRCTextStyle, on background: NSColor?) -> NSColor? {
+        guard let foreground = runStyle.foreground.flatMap(color) else { return nil }
+        guard runStyle.background == nil, !runStyle.reverse else { return foreground }
+        return ReadableColor.adjusted(foreground, on: background)
     }
 
     /// The classic 16 mIRC colours; others fall back to the default colour.
