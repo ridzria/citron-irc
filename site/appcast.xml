@@ -8,6 +8,25 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.4</title>
+      <pubDate>Thu, 10 Dec 2026 02:32:03 GMT</pubDate>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>0.1.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Changed</h3>
+<ul>
+<li>With &quot;Show joins, parts and quits&quot; off, the modes a server sets on a new channel (&quot;… sets mode +Cnst&quot;) are hidden too.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>The pointer turns into a hand over links, #channels and nicknames in the chat, so you can see what&#x27;s clickable.</li>
+<li>Links in a channel&#x27;s topic look like links (link colour, underlined), and #channels in the topic join the channel when clicked.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.4/Citron-0.1.4.dmg" length="6880406" type="application/octet-stream" sparkle:edSignature="bXOSO5ipPRkB/FeiuASfRa0mOPSceBRoejy3ukb7UP0BrebikCJ52m/DA+WHPv/fGxtQDtgQWLRyHaBmpPMwBg=="/>
+    </item>
+    <item>
       <title>Citron 0.1.3</title>
       <pubDate>Tue, 08 Dec 2026 08:49:23 GMT</pubDate>
       <sparkle:version>8</sparkle:version>
