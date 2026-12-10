@@ -1148,7 +1148,7 @@ Steps
 - User check: hover a link, a #channel and a nickname in a channel → hand; plain text → I-beam; selecting text still works; clicking a link still opens it.
 
 ### Batch 16l — Links and #channels in the topic bar
-**Status:** To do. Commit only — no tag; goes out with the next release.
+**Status:** Done (2f86a18). Known gap: no pointing hand over topic links (SwiftUI Text has no per-link cursor) — v0.2, with an AppKit topic bar. Commit only — no tag; goes out with the next release.
 
 Topic links open on click but look like plain text (the topic's own colour overrides the link tint), and #channels in a topic aren't clickable.
 
@@ -1162,3 +1162,13 @@ Steps
 - `swift test` (189), Debug build. No new warnings (Swift 6 concurrency included). If `LineRenderer.channelPattern` trips a Sendable/isolation error from the topic bar, fix it minimally and say how.
 - Commit `Links and channels in the topic bar`, push `main`. Hand off with the links.
 - User check: in #ubuntu on Libera the topic's links are link-coloured and underlined and open in the browser; `#ubuntu-next` is underlined and joins that channel when clicked; in #citron, `#citron` is a link too; the "Copy Topic" right-click still works.
+
+### Batch 16m — Release 0.1.4
+**Status:** To do — Thursday 10 Dec, morning. If Claude adds fixes from the shakedown first, they arrive as their own batch before this one.
+
+Steps
+- First: `git pull`. Check the latest CI and Deploy website runs passed (rule 10).
+- `swift test` (189 unless a later batch added tests), Debug build. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.4] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.4`, push, tag `v0.1.4`, push the tag.
+- Watch the Release run: `Version: 0.1.4 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the deploy fails, start one new run (`gh workflow run pages.yml`); if that fails too, report the exact error — don't loop. Hand off with links.
+- User check: installed Citron → Check for Updates offers 0.1.4 → install → Settings → About shows 0.1.4; links/#channels/nicknames show the hand; topic links are coloured.

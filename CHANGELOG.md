@@ -6,6 +6,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-10
+
 ### Changed
 - With "Show joins, parts and quits" off, the modes a server sets on a new channel ("… sets mode +Cnst") are hidden too.
 
