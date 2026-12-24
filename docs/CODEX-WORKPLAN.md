@@ -1164,7 +1164,7 @@ Steps
 - User check: in #ubuntu on Libera the topic's links are link-coloured and underlined and open in the browser; `#ubuntu-next` is underlined and joins that channel when clicked; in #citron, `#citron` is a link too; the "Copy Topic" right-click still works.
 
 ### Batch 16m — Release 0.1.4
-**Status:** To do — Thursday 10 Dec, morning. If Claude adds fixes from the shakedown first, they arrive as their own batch before this one.
+**Status:** Done (0.1.4 released 10 Dec 2026).
 
 Steps
 - First: `git pull`. Check the latest CI and Deploy website runs passed (rule 10).
@@ -1172,3 +1172,20 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.4] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.4`, push, tag `v0.1.4`, push the tag.
 - Watch the Release run: `Version: 0.1.4 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the deploy fails, start one new run (`gh workflow run pages.yml`); if that fails too, report the exact error — don't loop. Hand off with links.
 - User check: installed Citron → Check for Updates offers 0.1.4 → install → Settings → About shows 0.1.4; links/#channels/nicknames show the hand; topic links are coloured.
+
+### Batch 16n — Calmer reconnect after waking the Mac
+**Status:** To do. Commit only — no tag; goes out with the next release.
+
+After a long sleep, Riaz's Rizon server window showed: four reconnect attempts within a second (each "network back" signal cancelled the backoff and started a new attempt while Wi-Fi was still settling), then 15 red "You have not registered" lines (451). Cause of the 451s: every further network signal made `networkMayHaveChanged()` send a PING while the connection was open but not yet registered; servers (Rizon's hybrid/plexus) answer an unregistered PING with 451, which counted as activity and cleared `pingDeadline`, so the next signal PINGed again.
+
+Claude has written (read, don't redesign):
+- `Packages/CitronKit/Sources/SessionKit/IRCSession.swift`: `networkMayHaveChanged()` PINGs only when `core.phase == .registered`; the watchdog's `.sendPing` sets the deadline but sends the PING only when registered (an unregistered silent connection still times out).
+- `App/Citron/AppModel.swift`: `checkConnectionsSoon()` is debounced — a `checkConnectionsTask` waits 2 s after the last wake/network signal, then calls `networkMayHaveChanged()` once per server.
+- `CHANGELOG.md` [Unreleased] → Fixed.
+
+Steps
+- First: `git pull`. Check the 0.1.4 Release and Deploy website runs passed (rule 10).
+- If `core` isn't reachable from the watchdog code path as written, keep the behaviour and fix it minimally.
+- `swift test` (189 — the watchdog timing tests don't change), Debug build. No new warnings (Swift 6 concurrency included).
+- Commit `Calmer reconnect after waking the Mac`, push `main`. Hand off with the links.
+- User check: with Citron connected, close the lid for 10+ minutes, open it: the server window shows at most one or two reconnect attempts and no "You have not registered" lines.

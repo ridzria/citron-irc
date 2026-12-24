@@ -72,7 +72,9 @@ public actor IRCSession {
     public func networkMayHaveChanged() async {
         if let backoffTask {
             backoffTask.cancel()
-        } else if isConnected, pingDeadline == nil {
+        } else if isConnected, core.phase == .registered, pingDeadline == nil {
+            // Only once signed in: before that, servers answer PING with
+            // "You have not registered", and signing in shows the link works.
             await connection.send(IRCMessage(command: "PING", params: ["citron"]))
             pingDeadline = ContinuousClock.now + Self.wakePingTimeout
         }
@@ -225,7 +227,11 @@ public actor IRCSession {
             break
         case .sendPing:
             pingDeadline = ContinuousClock.now + Self.pingTimeout
-            await connection.send(IRCMessage(command: "PING", params: ["citron"]))
+            // Not signed in yet: don't PING (servers reply "You have not
+            // registered"); the deadline alone drops a silent connection.
+            if core.phase == .registered {
+                await connection.send(IRCMessage(command: "PING", params: ["citron"]))
+            }
         case .timeOut:
             pingDeadline = nil
             await connection.disconnect(reason: "Connection timed out (the server stopped responding).")

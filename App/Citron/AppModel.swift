@@ -89,6 +89,7 @@ final class AppModel {
     @ObservationIgnored private let pathWatcher = NetworkPathWatcher()
     @ObservationIgnored private var networkAvailable: Bool?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var checkConnectionsTask: Task<Void, Never>?
     @ObservationIgnored private var activeObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var highlightObserver: NSObjectProtocol?
     @ObservationIgnored private let notifier = Notifier()
@@ -893,10 +894,18 @@ final class AppModel {
         }
     }
 
-    /// Wi-Fi back or Mac awake: reconnect waiting servers now, verify the rest.
+    /// Wi-Fi back or Mac awake: reconnect waiting servers, verify the rest.
+    /// Waking from sleep sends several "network changed" signals in a row
+    /// while Wi-Fi settles; act once, two seconds after the last one, instead
+    /// of starting a new connection attempt for each.
     private func checkConnectionsSoon() {
-        for server in servers {
-            server.networkMayHaveChanged()
+        checkConnectionsTask?.cancel()
+        checkConnectionsTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            for server in self.servers {
+                server.networkMayHaveChanged()
+            }
         }
     }
 }
