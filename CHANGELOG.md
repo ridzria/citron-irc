@@ -6,6 +6,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-24
+
 ### Fixed
 - After waking your Mac, Citron waits for Wi-Fi to settle before reconnecting, instead of trying several times in a row, and no longer shows a run of red "You have not registered" lines while it signs in.
 

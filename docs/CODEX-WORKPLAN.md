@@ -1174,7 +1174,7 @@ Steps
 - User check: installed Citron → Check for Updates offers 0.1.4 → install → Settings → About shows 0.1.4; links/#channels/nicknames show the hand; topic links are coloured.
 
 ### Batch 16n — Calmer reconnect after waking the Mac
-**Status:** To do. Commit only — no tag; goes out with the next release.
+**Status:** Done (7600dfa; CI #108 passed on re-run — first run hung on GitHub's side). Commit only — no tag; goes out with the next release.
 
 After a long sleep, Riaz's Rizon server window showed: four reconnect attempts within a second (each "network back" signal cancelled the backoff and started a new attempt while Wi-Fi was still settling), then 15 red "You have not registered" lines (451). Cause of the 451s: every further network signal made `networkMayHaveChanged()` send a PING while the connection was open but not yet registered; servers (Rizon's hybrid/plexus) answer an unregistered PING with 451, which counted as activity and cleared `pingDeadline`, so the next signal PINGed again.
 
@@ -1189,3 +1189,13 @@ Steps
 - `swift test` (189 — the watchdog timing tests don't change), Debug build. No new warnings (Swift 6 concurrency included).
 - Commit `Calmer reconnect after waking the Mac`, push `main`. Hand off with the links.
 - User check: with Citron connected, close the lid for 10+ minutes, open it: the server window shows at most one or two reconnect attempts and no "You have not registered" lines.
+
+### Batch 16o — Release 0.1.5
+**Status:** To do.
+
+Steps
+- First: `git pull`. Check the latest CI run passed (rule 10).
+- `swift test` (189), Debug build. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.5] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.5`, push, tag `v0.1.5`, push the tag.
+- Watch the Release run: `Version: 0.1.5 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the deploy fails, start one new run (`gh workflow run pages.yml`); if that fails too, report the exact error — don't loop. Hand off with links.
+- User check: installed Citron → Check for Updates offers 0.1.5 → install → About shows 0.1.5. Then close the lid 10+ min and open it: one or two reconnect lines, no "You have not registered".
