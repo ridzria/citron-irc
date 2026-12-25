@@ -13,6 +13,13 @@ struct ServerSettingsView: View {
         var autoJoin: Bool
     }
 
+    /// The four sections, picked with a segmented control.
+    private enum Pane: String, CaseIterable, Identifiable {
+        case general = "General", details = "Details", onLogin = "On Login", ignores = "Ignores"
+        var id: Self { self }
+    }
+
+    @State private var pane: Pane = .general
     @State private var draft: ServerSettings
     @State private var serverPassword = ""
     @State private var nicknamePassword = ""
@@ -46,12 +53,26 @@ struct ServerSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TabView {
-                generalTab.tabItem { Text("General") }
-                detailsTab.tabItem { Text("Details") }
-                onLoginTab.tabItem { Text("On Login") }
-                ignoresTab.tabItem { Text("Ignores") }
+            // A segmented control rather than a TabView: in a sheet on
+            // macOS 27 the TabView's tabs collapsed into a tiny icon.
+            Picker("Section", selection: $pane) {
+                ForEach(Pane.allCases) { Text($0.rawValue).tag($0) }
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .frame(maxWidth: .infinity)
+            .padding(.top)
+
+            Group {
+                switch pane {
+                case .general: generalTab
+                case .details: detailsTab
+                case .onLogin: onLoginTab
+                case .ignores: ignoresTab
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding([.horizontal, .top])
 
             HStack {

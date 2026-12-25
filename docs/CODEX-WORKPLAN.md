@@ -1191,7 +1191,7 @@ Steps
 - User check: with Citron connected, close the lid for 10+ minutes, open it: the server window shows at most one or two reconnect attempts and no "You have not registered" lines.
 
 ### Batch 16o — Release 0.1.5
-**Status:** To do.
+**Status:** Done (0.1.5 released 24 Dec 2026).
 
 Steps
 - First: `git pull`. Check the latest CI run passed (rule 10).
@@ -1199,3 +1199,21 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.5] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.5`, push, tag `v0.1.5`, push the tag.
 - Watch the Release run: `Version: 0.1.5 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the deploy fails, start one new run (`gh workflow run pages.yml`); if that fails too, report the exact error — don't loop. Hand off with links.
 - User check: installed Citron → Check for Updates offers 0.1.5 → install → About shows 0.1.5. Then close the lid 10+ min and open it: one or two reconnect lines, no "You have not registered".
+
+### Batch 16p — Lime # for channels; Server Properties sections
+**Status:** To do. Commit only — no tag; goes out with 0.1.6.
+
+Riaz liked the coloured # in another client's sidebar. Citron's channel rows used the `dot.radiowaves.left.and.right` symbol.
+
+Claude has written (read, don't redesign):
+- `App/Citron/ContentView.swift`, `BufferRow`: channel rows show SF Symbol `number` (semibold) in `Color.citronLime`, dimmed to 45% for channels you're not in; on the selected row of the focused sidebar (`backgroundProminence == .increased`) it uses `.primary` so it doesn't clash with the highlight. Server and private-chat icons unchanged.
+- `App/Citron/Theme.swift`: `Color.citronLime` — dynamic: #B0E033 in Dark mode, #5C8C0D in Light mode.
+- `App/Citron/ServerSettingsView.swift`: the sheet's `TabView` (General/Details/On Login/Ignores) is replaced by a segmented `Picker` + `switch` over a private `Pane` enum. On Riaz's MacBook Air (macOS 27.0) the TabView's tabs rendered as a tiny collapsed icon at the top of the sheet. Content views are unchanged.
+- `CHANGELOG.md` [Unreleased] → Fixed + Changed.
+
+Steps
+- First: `git pull`. Check the 0.1.5 Release and Deploy website runs passed (rule 10). CI run 51608746183 was cancelled while queued on GitHub's runners (no steps ran) and re-run; once it (or any later main CI run) is green, rule 10 is satisfied.
+- `swift test` (189), Debug build. No new warnings.
+- If the website or help shows the sidebar's channel icon in words ("antenna"/"broadcast"), say so — don't retake screenshots.
+- Commit `Lime # for channels; segmented Server Properties`, push `main`. Hand off with the links.
+- User check (Xcode build, installed Citron quit first): channels show a lime #, in Light and Dark mode; a channel you've left shows a faded #; the selected channel's # is readable on the highlight; servers and private chats look as before. Server Properties (⌘I or the gear): a segmented control with General / Details / On Login / Ignores at the top, each section shows its fields, Save still works. Check on macOS 27 (MacBook Air) too.

@@ -318,6 +318,9 @@ private struct ServerHeader: View {
 private struct BufferRow: View {
     let item: SidebarItem
     let isServerConnected: Bool
+    /// `.increased` on the selected row of the focused sidebar, where the
+    /// lime # would clash with the highlight; it follows the text there.
+    @Environment(\.backgroundProminence) private var prominence
 
     var body: some View {
         Label {
@@ -325,7 +328,16 @@ private struct BufferRow: View {
                 .foregroundStyle(isInactive ? .secondary : .primary)
                 .fontWeight(item.highlightCount > 0 ? .semibold : .regular)
         } icon: {
-            Image(systemName: icon)
+            if item.kind == .channel {
+                // A # in Citron's lime: what an IRC channel is, at a glance.
+                Image(systemName: "number")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(prominence == .increased
+                        ? AnyShapeStyle(.primary)
+                        : AnyShapeStyle(Color.citronLime.opacity(isInactive ? 0.45 : 1)))
+            } else {
+                Image(systemName: icon)
+            }
         }
         .badge(item.unreadCount)
     }
@@ -333,7 +345,7 @@ private struct BufferRow: View {
     private var icon: String {
         switch item.kind {
         case .server: "server.rack"
-        case .channel: "dot.radiowaves.left.and.right"
+        case .channel: "number"
         case .query: "person"
         }
     }

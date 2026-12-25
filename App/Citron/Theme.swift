@@ -558,3 +558,13 @@ enum ReadableColor {
         (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 }
+
+extension Color {
+    /// Citron's lime, used for the # beside channels in the sidebar.
+    /// Darker in Light mode so it stays readable on a pale sidebar.
+    static let citronLime = Color(nsColor: NSColor(name: "citronLime") { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.69, green: 0.88, blue: 0.20, alpha: 1)  // #B0E033
+            : NSColor(srgbRed: 0.36, green: 0.55, blue: 0.05, alpha: 1)  // #5C8C0D
+    })
+}

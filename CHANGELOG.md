@@ -6,6 +6,12 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Server Properties shows its General, Details, On Login and Ignores sections as a clear segmented control; on macOS 27 the tabs had collapsed into a tiny icon.
+
+### Changed
+- Channels in the sidebar show a # in Citron's lime green instead of the broadcast icon, so they're easy to tell apart from private chats.
+
 ## [0.1.5] - 2026-12-24
 
 ### Fixed
