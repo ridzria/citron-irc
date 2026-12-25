@@ -8,6 +8,20 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.5</title>
+      <pubDate>Fri, 25 Dec 2026 03:51:21 GMT</pubDate>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>0.1.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>After waking your Mac, Citron waits for Wi-Fi to settle before reconnecting, instead of trying several times in a row, and no longer shows a run of red &quot;You have not registered&quot; lines while it signs in.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.5/Citron-0.1.5.dmg" length="6885688" type="application/octet-stream" sparkle:edSignature="dZQuG5WcMct7dXTlqn0c/rJBnKyPWLnm8XgdB7GfJpYQtiFDDenqrRDTvBpANttdljAGYp9xqSR9dv3oA+byDA=="/>
+    </item>
+    <item>
       <title>Citron 0.1.4</title>
       <pubDate>Thu, 10 Dec 2026 02:32:03 GMT</pubDate>
       <sparkle:version>9</sparkle:version>
