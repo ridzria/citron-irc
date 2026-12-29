@@ -1201,7 +1201,7 @@ Steps
 - User check: installed Citron → Check for Updates offers 0.1.5 → install → About shows 0.1.5. Then close the lid 10+ min and open it: one or two reconnect lines, no "You have not registered".
 
 ### Batch 16p — Lime # for channels; Server Properties sections
-**Status:** To do. Commit only — no tag; goes out with 0.1.6.
+**Status:** Done (8582eb5; CI 110 green after re-runs — GitHub's xcode-27 hosted runners were unavailable over Christmas).
 
 Riaz liked the coloured # in another client's sidebar. Citron's channel rows used the `dot.radiowaves.left.and.right` symbol.
 
@@ -1217,3 +1217,13 @@ Steps
 - If the website or help shows the sidebar's channel icon in words ("antenna"/"broadcast"), say so — don't retake screenshots.
 - Commit `Lime # for channels; segmented Server Properties`, push `main`. Hand off with the links.
 - User check (Xcode build, installed Citron quit first): channels show a lime #, in Light and Dark mode; a channel you've left shows a faded #; the selected channel's # is readable on the highlight; servers and private chats look as before. Server Properties (⌘I or the gear): a segmented control with General / Details / On Login / Ignores at the top, each section shows its fields, Save still works. Check on macOS 27 (MacBook Air) too.
+
+### Batch 16q — Release 0.1.6
+**Status:** To do.
+
+Steps
+- First: `git pull`. Check the latest CI run on main passed (rule 10). If a job was cancelled with "The job was not acquired by Runner of type hosted", that's GitHub capacity, not a failure: re-run the failed jobs once and wait; if it's still not acquired, stop and report.
+- `swift test` (189), Debug build. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.6] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.6`, push, tag `v0.1.6`, push the tag.
+- Watch the Release run: `Version: 0.1.6 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the Release job isn't acquired by a runner, re-run it once; if the deploy fails, start one new run (`gh workflow run pages.yml`). If either still fails, report the exact error — don't loop. Hand off with links.
+- User check: on both Macs, Check for Updates offers 0.1.6 → install → About shows 0.1.6. On the MacBook Air (macOS 27): Server Properties shows the segmented General / Details / On Login / Ignores control; sidebar channels show the lime #.

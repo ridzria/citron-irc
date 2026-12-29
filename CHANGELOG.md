@@ -6,6 +6,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-29
+
 ### Fixed
 - Server Properties shows its General, Details, On Login and Ignores sections as a clear segmented control; on macOS 27 the tabs had collapsed into a tiny icon.
 
