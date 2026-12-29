@@ -8,6 +8,24 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.6</title>
+      <pubDate>Tue, 29 Dec 2026 05:45:01 GMT</pubDate>
+      <sparkle:version>11</sparkle:version>
+      <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>Server Properties shows its General, Details, On Login and Ignores sections as a clear segmented control; on macOS 27 the tabs had collapsed into a tiny icon.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Channels in the sidebar show a # in Citron&#x27;s lime green instead of the broadcast icon, so they&#x27;re easy to tell apart from private chats.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.6/Citron-0.1.6.dmg" length="6899469" type="application/octet-stream" sparkle:edSignature="udKJshsBAAUkBfgKCXjnEBfcoxp9zl4a1KfhiSOO+Gd6WaXPAP6RKD/DqkTtOJ+MNprmYTbZ8E9fAkRbGxpDAA=="/>
+    </item>
+    <item>
       <title>Citron 0.1.5</title>
       <pubDate>Fri, 25 Dec 2026 03:51:21 GMT</pubDate>
       <sparkle:version>10</sparkle:version>
