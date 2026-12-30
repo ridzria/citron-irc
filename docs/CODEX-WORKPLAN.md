@@ -1258,7 +1258,7 @@ Steps
 - Commit `Website at citronirc.com`, push `main` (no tag — the app changes ship in the next release; the push redeploys the site). Confirm the Deploy website run passed and https://citronirc.com/ still loads afterwards. Hand off with the links and the curl results.
 
 ### Batch 16t — Stop reconnecting when refused; ↑/↓ history past commands
-**Status:** To do. Commit only — no tag; goes out with 0.1.7.
+**Status:** Done (ed362fa; 191 tests). History fix confirmed by Riaz (Xcode build).
 
 On Riaz's MacBook Air, Libera answered `465 :You are banned from this server- SASL authentication to a verified NickServ account is required…`, then `ERROR :Closing Link: … (K-Lined)`. Citron showed the generic "banned" advice (not the SASL one) and reconnected every few seconds — which only gets refused again and can lengthen a ban.
 
@@ -1275,3 +1275,16 @@ Steps
 - Check the app side: after a `.fatal` from 465, the server row shows not connected (no "retrying in…"), and Server → Connect starts a fresh attempt.
 - Commit `Stop reconnecting when refused; arrow-key history past commands`, push `main`. Hand off with links.
 - User check (Air, Xcode not needed — goes out in 0.1.7): connect to Libera without SASL from the Air → one red refusal line, one SASL explanation, one "Citron stopped reconnecting…" line, and no further attempts. History (main Mac, Xcode build): send `/clear`, then two normal messages; ↑ ↑ ↑ walks back through all three and ↓ walks forward again with no popup; editing a recalled `/cl` shows the helper again.
+
+### Batch 16u — Release 0.1.7
+**Status:** To do.
+
+0.1.7 = website at citronirc.com (SUFeedURL now https://citronirc.com/appcast.xml), stop reconnecting when the network refuses the connection (465), ↑/↓ history past commands.
+
+Steps
+- First: `git pull`. Check the latest CI run on main passed (rule 10; if a job wasn't acquired by a hosted runner, re-run once, then stop and report).
+- `swift test` (191), Debug build. No new warnings.
+- Confirm `App/Citron/Info.plist` SUFeedURL is `https://citronirc.com/appcast.xml` and that `scripts/update-appcast.py` writes to `site/appcast.xml` as before.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.7] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.7`, push, tag `v0.1.7`, push the tag.
+- Watch the Release run: `Version: 0.1.7 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed. Then verify both feed URLs serve the 0.1.7 item: `curl -sL https://ridzria.github.io/citron-irc/appcast.xml | grep 0.1.7` and `curl -s https://citronirc.com/appcast.xml | grep 0.1.7`. Hand off with links.
+- User check: on both Macs (0.1.6 installed, old feed URL) Check for Updates offers 0.1.7 → install → About shows 0.1.7. This proves the redirect path for existing installs.
