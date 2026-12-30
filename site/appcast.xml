@@ -8,6 +8,25 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.7</title>
+      <pubDate>Wed, 30 Dec 2026 20:26:17 GMT</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.1.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>↑ and ↓ in the message box keep moving through what you sent before, even past a command like <code>/clear</code>; the command list no longer pops up and takes over the arrow keys.</li>
+<li>When a network refuses the connection (for example Libera asking you to log in with SASL from your current connection), Citron stops reconnecting every few seconds and shows one clear explanation of how to fix it.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Citron&#x27;s website is now at citronirc.com (the old address redirects).</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.7/Citron-0.1.7.dmg" length="6909842" type="application/octet-stream" sparkle:edSignature="A2wCoGkV2yBTwbDh8PThFG1ZWSFX5G5bTMBYMt/a5h5dIJ9xEa2Gs8+qEScALcv8xfMv1qc7WpO2FSzJT1syBw=="/>
+    </item>
+    <item>
       <title>Citron 0.1.6</title>
       <pubDate>Tue, 29 Dec 2026 05:45:01 GMT</pubDate>
       <sparkle:version>11</sparkle:version>
