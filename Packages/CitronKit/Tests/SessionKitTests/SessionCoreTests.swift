@@ -250,3 +250,24 @@ struct SASLTests {
         #expect(long[1].count < 400)
     }
 }
+
+@Suite("Refused connections")
+struct RefusedConnectionTests {
+    @Test func bannedNumericStopsReconnecting() {
+        var core = SessionCore(config: baseConfig)
+        _ = core.start()
+        let output = core.handle(line(":calcium.libera.chat 465 citron :You are banned from this server- SASL authentication to a verified NickServ account is required."))
+        #expect(output.events.contains { if case .fatal = $0 { return true } else { return false } })
+        #expect(core.phase == .idle)
+    }
+
+    @Test func saslRequiredRefusalGetsSASLAdviceOnce() {
+        var state = NetworkState(networkName: "Libera.Chat", nickname: "citron")
+        state.apply(.connecting(attempt: 1))
+        state.apply(.message(line(":calcium.libera.chat 465 citron :You are banned from this server- SASL authentication to a verified NickServ account is required.")))
+        state.apply(.message(line("ERROR :Closing Link: 192.0.2.1 (K-Lined)")))
+        let texts = state.buffer(id: NetworkState.serverBufferID)?.lines.map(\.text) ?? []
+        #expect(texts.contains { $0.contains("Log in with SASL") })
+        #expect(!texts.contains { $0.hasPrefix("The network has banned this connection") })
+    }
+}

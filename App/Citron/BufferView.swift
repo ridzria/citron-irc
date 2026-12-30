@@ -15,6 +15,10 @@ struct BufferView: View {
     @State private var commandSelection = 0
     /// Esc hides the helper until the text changes.
     @State private var helperDismissed = false
+    /// Text just brought back with ↑/↓. While it's unchanged the command
+    /// helper stays hidden, so ↑/↓ keep moving through history even when the
+    /// recalled line is a command like "/clear".
+    @State private var recalledText: String?
     /// The colour palette above the message box (Ctrl+K or the colour button).
     @State private var showPalette = false
     /// Settings → Appearance → "Show formatting buttons".
@@ -93,7 +97,9 @@ struct BufferView: View {
                         input = ""
                     },
                     onHistory: { up, current in
-                        up ? model.historyPrevious(current: current) : model.historyNext()
+                        let value = up ? model.historyPrevious(current: current) : model.historyNext()
+                        if let value { recalledText = value }
+                        return value
                     },
                     onComplete: { current in model.complete(current) },
                     onEdit: { model.inputChanged() },
@@ -113,6 +119,7 @@ struct BufferView: View {
         .onChange(of: input) { _, newValue in
             commandSelection = 0
             helperDismissed = false
+            if newValue != recalledText { recalledText = nil }
             // Typing a colour number after Ctrl+K keeps the palette; anything else closes it.
             if showPalette, newValue.range(of: "\u{03}[0-9]{0,2}(,[0-9]{0,2})?$", options: .regularExpression) == nil {
                 showPalette = false
@@ -150,7 +157,8 @@ struct BufferView: View {
 
     /// "/jo" → matching commands, while the first word is still being typed.
     private var visibleMatches: [CommandInfo] {
-        guard !helperDismissed, input.hasPrefix("/"), !input.hasPrefix("//"), !input.contains(" ") else { return [] }
+        guard !helperDismissed, input != recalledText,
+              input.hasPrefix("/"), !input.hasPrefix("//"), !input.contains(" ") else { return [] }
         return Array(CommandCatalog.matches(String(input.dropFirst())).prefix(8))
     }
 

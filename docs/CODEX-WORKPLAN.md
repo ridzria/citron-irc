@@ -1240,7 +1240,7 @@ Steps
 - Commit `README badges`, push `main`. Hand off with the README link.
 
 ### Batch 16s — Custom domain citronirc.com
-**Status:** To do — only after Riaz confirms the Cloudflare DNS records (and, if done, the GitHub domain verification TXT record).
+**Status:** Done (168ce70; HTTPS enforced, old site and appcast URLs 301 to citronirc.com).
 
 Riaz bought **citronirc.com** (Cloudflare Registrar). DNS (Cloudflare, all "DNS only"/grey cloud): A `@` → 185.199.108.153 / .109.153 / .110.153 / .111.153; CNAME `www` → ridzria.github.io. The site is deployed by `.github/workflows/pages.yml` (Actions), so the custom domain is a Pages setting, not a CNAME file.
 
@@ -1256,3 +1256,22 @@ Steps
 - `CHANGELOG.md` [Unreleased] → Changed: "Citron's website is now at citronirc.com (the old address redirects)."
 - `swift test` (189), Debug build. No new warnings.
 - Commit `Website at citronirc.com`, push `main` (no tag — the app changes ship in the next release; the push redeploys the site). Confirm the Deploy website run passed and https://citronirc.com/ still loads afterwards. Hand off with the links and the curl results.
+
+### Batch 16t — Stop reconnecting when refused; ↑/↓ history past commands
+**Status:** To do. Commit only — no tag; goes out with 0.1.7.
+
+On Riaz's MacBook Air, Libera answered `465 :You are banned from this server- SASL authentication to a verified NickServ account is required…`, then `ERROR :Closing Link: … (K-Lined)`. Citron showed the generic "banned" advice (not the SASL one) and reconnected every few seconds — which only gets refused again and can lengthen a ban.
+
+Claude has written (read, don't redesign):
+- `SessionCore.handle`: `465` → `phase = .idle` + `.fatal(reason: SessionCore.bannedStopReason)` so `IRCSession` stops reconnecting (wantsConnection = false).
+- `NetworkState`: explicit `465` case shows the server's text and `advice(forClosing:)` for it (the SASL advice when the text mentions SASL required); a private `refusalExplained` flag (reset on `.connecting`) stops the following ERROR line from adding the generic "banned" advice too.
+- Tests: `SessionCoreTests.swift` → suite "Refused connections" (2 tests).
+- **History bug (also in this batch):** with ↑/↓ recalling a sent line that starts with a command (e.g. `/clear`), the command helper popped up and took over ↑/↓, so history got stuck. `BufferView.swift`: `@State recalledText` is set from `onHistory`'s result; `visibleMatches` stays empty while `input == recalledText`; `onChange(of: input)` clears it once the text differs (the user edits). Return on a recalled `/clear` still runs it.
+- `CHANGELOG.md` [Unreleased] → Fixed.
+
+Steps
+- First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q).
+- `swift test` (expect 189 + 2 = 191), Debug build. No new warnings. If `NetworkState.serverBufferID` or `buffer(id:)` isn't accessible from the test as written, adjust the test minimally.
+- Check the app side: after a `.fatal` from 465, the server row shows not connected (no "retrying in…"), and Server → Connect starts a fresh attempt.
+- Commit `Stop reconnecting when refused; arrow-key history past commands`, push `main`. Hand off with links.
+- User check (Air, Xcode not needed — goes out in 0.1.7): connect to Libera without SASL from the Air → one red refusal line, one SASL explanation, one "Citron stopped reconnecting…" line, and no further attempts. History (main Mac, Xcode build): send `/clear`, then two normal messages; ↑ ↑ ↑ walks back through all three and ↓ walks forward again with no popup; editing a recalled `/cl` shows the helper again.

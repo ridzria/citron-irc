@@ -6,6 +6,10 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- ↑ and ↓ in the message box keep moving through what you sent before, even past a command like `/clear`; the command list no longer pops up and takes over the arrow keys.
+- When a network refuses the connection (for example Libera asking you to log in with SASL from your current connection), Citron stops reconnecting every few seconds and shows one clear explanation of how to fix it.
+
 ### Changed
 - Citron's website is now at citronirc.com (the old address redirects).
 

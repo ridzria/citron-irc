@@ -105,6 +105,10 @@ public struct SessionCore: Sendable {
         return output
     }
 
+    /// Shown when the server refuses the connection (465): Citron stops retrying.
+    public static let bannedStopReason =
+        "Citron stopped reconnecting because the network refused this connection. Fix the cause above, then use Server → Connect."
+
     /// Handles one message from the server.
     public mutating func handle(_ message: IRCMessage, now: Date = Date()) -> SessionOutput {
         var output = SessionOutput()
@@ -182,6 +186,12 @@ public struct SessionCore: Sendable {
                Self.isIdentifyAnswer(text) {
                 joinNow(into: &output)
             }
+
+        case "465": // ERR_YOUREBANNEDCREEP: the server refuses this connection (K-line)
+            // Reconnecting would only be refused again, and hammering a ban
+            // can make it longer. Stop and let the user fix the cause.
+            phase = .idle
+            output.events.append(.fatal(reason: Self.bannedStopReason))
 
         case "432", "433": // ERR_ERRONEUSNICKNAME, ERR_NICKNAMEINUSE
             guard phase != .registered, phase != .idle else { break }

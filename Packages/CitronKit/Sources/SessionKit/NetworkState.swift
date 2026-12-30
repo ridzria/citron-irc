@@ -50,6 +50,9 @@ public struct NetworkState: Sendable {
     private var modesWithParameter: Set<Character> = ["b", "e", "I", "k"]
     private var modesWithParameterWhenSet: Set<Character> = ["l"]
     private var nextLineID = 0
+    /// Set once a refusal (465) has been explained, so the ERROR that follows
+    /// doesn't add a second, vaguer explanation. Reset on each new attempt.
+    private var refusalExplained = false
 
     public init(networkName: String, nickname: String) {
         self.networkName = networkName
@@ -181,6 +184,7 @@ public struct NetworkState: Sendable {
     public mutating func apply(_ event: SessionEvent, at date: Date = Date()) {
         switch event {
         case .connecting(let attempt):
+            refusalExplained = false
             append(.info, attempt > 1 ? "Reconnecting (attempt \(attempt))…" : "Connecting…", to: 0, date: date)
         case .connected:
             append(.info, "Connected.", to: 0, date: date)
@@ -398,9 +402,17 @@ public struct NetworkState: Sendable {
         case "ERROR":
             let reason = params.last ?? "Server error."
             append(.error, reason, to: 0, date: date)
+            if !refusalExplained, let advice = Self.advice(forClosing: reason) {
+                append(.info, advice, to: 0, date: date)
+            }
+
+        case "465": // ERR_YOUREBANNEDCREEP: refused, often with the reason (e.g. SASL required)
+            let reason = params.dropFirst().joined(separator: " ")
+            append(.error, reason.isEmpty ? "You are banned from this server." : reason, to: 0, date: date)
             if let advice = Self.advice(forClosing: reason) {
                 append(.info, advice, to: 0, date: date)
             }
+            refusalExplained = true
 
         case "AWAY": // away-notify: "AWAY :message" = away, "AWAY" = back
             guard let source else { return }
