@@ -5,6 +5,13 @@
 <p align="center"><b>A native, open-source IRC client for macOS.</b><br>
 Built with SwiftUI. Speaks modern IRCv3. Free, forever.</p>
 
+<p align="center">
+  <a href="https://github.com/ridzria/citron-irc/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ridzria/citron-irc?display_name=tag&sort=semver&style=flat&label=release&color=84cc16"></a>
+  <a href="https://github.com/ridzria/citron-irc/releases/latest"><img alt="Platform: macOS 26 or later" src="https://img.shields.io/badge/platform-macOS%2026%2B-475569?style=flat"></a>
+  <a href="https://www.swift.org"><img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?style=flat"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/ridzria/citron-irc?style=flat&label=license&color=2563eb"></a>
+</p>
+
 ---
 
 > **Status: free public beta (v0.1).** [Download Citron.dmg](https://github.com/ridzria/citron-irc/releases/latest/download/Citron.dmg) — macOS 26 Tahoe or later, Apple silicon and Intel.

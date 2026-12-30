@@ -1219,7 +1219,7 @@ Steps
 - User check (Xcode build, installed Citron quit first): channels show a lime #, in Light and Dark mode; a channel you've left shows a faded #; the selected channel's # is readable on the highlight; servers and private chats look as before. Server Properties (⌘I or the gear): a segmented control with General / Details / On Login / Ignores at the top, each section shows its fields, Save still works. Check on macOS 27 (MacBook Air) too.
 
 ### Batch 16q — Release 0.1.6
-**Status:** To do.
+**Status:** Done (0.1.6 released 29 Dec 2026; installed via Sparkle on the main Mac).
 
 Steps
 - First: `git pull`. Check the latest CI run on main passed (rule 10). If a job was cancelled with "The job was not acquired by Runner of type hosted", that's GitHub capacity, not a failure: re-run the failed jobs once and wait; if it's still not acquired, stop and report.
@@ -1227,3 +1227,14 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.6] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.6`, push, tag `v0.1.6`, push the tag.
 - Watch the Release run: `Version: 0.1.6 (<run>)`, notarisation Accepted, appcast committed, Deploy website started and passed. If the Release job isn't acquired by a runner, re-run it once; if the deploy fails, start one new run (`gh workflow run pages.yml`). If either still fails, report the exact error — don't loop. Hand off with links.
 - User check: on both Macs, Check for Updates offers 0.1.6 → install → About shows 0.1.6. On the MacBook Air (macOS 27): Server Properties shows the segmented General / Details / On Login / Ignores control; sidebar channels show the lime #.
+
+### Batch 16r — README badges
+**Status:** To do. Docs only — commit, no tag.
+
+Claude has written (read, don't redesign): `README.md` — a centred row of four shields.io badges under the tagline: latest release (lime), platform macOS 26+, Swift 6, license MIT. Deliberately no CI-status badge (GitHub's xcode-27 runners were unavailable over Christmas and the badge would show "failing" for capacity, not code) and no downloads badge yet (add once the count is meaningful).
+
+Steps
+- First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q).
+- Preview: check each badge URL returns an image (e.g. `curl -sI <url>` → 200, `image/svg+xml`) and that the release badge shows v0.1.6.
+- No app code changed, so no test run needed; don't touch CHANGELOG.
+- Commit `README badges`, push `main`. Hand off with the README link.
