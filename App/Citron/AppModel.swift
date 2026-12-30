@@ -241,7 +241,7 @@ final class AppModel {
 
     // MARK: - Help menu
 
-    static let websiteURL = URL(string: "https://ridzria.github.io/citron-irc/")!
+    static let websiteURL = URL(string: "https://citronirc.com/")!
     /// Help → Support Citron…: the Ko-fi tip page (free, optional, never nags).
     static let supportURL = URL(string: "https://ko-fi.com/ridzria")!
     static let repositoryURL = URL(string: "https://github.com/ridzria/citron-irc")!

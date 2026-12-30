@@ -34,7 +34,7 @@ struct HelpView: View {
                 HelpWebView(url: url, highlight: search) { file in selection = file }
             } else {
                 ContentUnavailableView("Help isn't available", systemImage: "questionmark.circle",
-                                       description: Text("The help pages are missing from this build. See ridzria.github.io/citron-irc instead."))
+                                       description: Text("The help pages are missing from this build. See citronirc.com instead."))
             }
         }
         .searchable(text: $search, placement: .sidebar, prompt: "Search Help")
@@ -165,7 +165,7 @@ private struct HelpWebView: NSViewRepresentable {
             if url.isFileURL {
                 // Help pages stay here; the website's home page opens online.
                 if url.deletingLastPathComponent().lastPathComponent == "help" { return .allow }
-                if let website = URL(string: "https://ridzria.github.io/citron-irc/") {
+                if let website = URL(string: "https://citronirc.com/") {
                     NSWorkspace.shared.open(website)
                 }
                 return .cancel

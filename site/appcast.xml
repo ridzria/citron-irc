@@ -4,7 +4,7 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
     <title>Citron</title>
-    <link>https://ridzria.github.io/citron-irc/</link>
+    <link>https://citronirc.com/</link>
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>

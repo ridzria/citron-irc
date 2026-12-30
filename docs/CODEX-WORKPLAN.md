@@ -1229,7 +1229,7 @@ Steps
 - User check: on both Macs, Check for Updates offers 0.1.6 → install → About shows 0.1.6. On the MacBook Air (macOS 27): Server Properties shows the segmented General / Details / On Login / Ignores control; sidebar channels show the lime #.
 
 ### Batch 16r — README badges
-**Status:** To do. Docs only — commit, no tag.
+**Status:** Done (3cfa00d). Docs only — commit, no tag.
 
 Claude has written (read, don't redesign): `README.md` — a centred row of four shields.io badges under the tagline: latest release (lime), platform macOS 26+, Swift 6, license MIT. Deliberately no CI-status badge (GitHub's xcode-27 runners were unavailable over Christmas and the badge would show "failing" for capacity, not code) and no downloads badge yet (add once the count is meaningful).
 
@@ -1238,3 +1238,21 @@ Steps
 - Preview: check each badge URL returns an image (e.g. `curl -sI <url>` → 200, `image/svg+xml`) and that the release badge shows v0.1.6.
 - No app code changed, so no test run needed; don't touch CHANGELOG.
 - Commit `README badges`, push `main`. Hand off with the README link.
+
+### Batch 16s — Custom domain citronirc.com
+**Status:** To do — only after Riaz confirms the Cloudflare DNS records (and, if done, the GitHub domain verification TXT record).
+
+Riaz bought **citronirc.com** (Cloudflare Registrar). DNS (Cloudflare, all "DNS only"/grey cloud): A `@` → 185.199.108.153 / .109.153 / .110.153 / .111.153; CNAME `www` → ridzria.github.io. The site is deployed by `.github/workflows/pages.yml` (Actions), so the custom domain is a Pages setting, not a CNAME file.
+
+Steps
+- First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q).
+- Check DNS from here: `dig +short citronirc.com` → the four 185.199.x.153 addresses; `dig +short www.citronirc.com` → ridzria.github.io + those addresses. If not, stop and report (propagation can take a few minutes).
+- Set the custom domain: `gh api -X PUT repos/ridzria/citron-irc/pages -f cname=citronirc.com`. Then poll `gh api repos/ridzria/citron-irc/pages` until the certificate is approved/`https_certificate.state` is `approved` (can take up to ~30 min; check every few minutes, don't loop forever — report if it isn't approved after ~45 min). Then enforce HTTPS: `gh api -X PUT repos/ridzria/citron-irc/pages -F https_enforced=true` (keep cname).
+- Verify:
+  - `curl -sI https://citronirc.com/` → 200; `curl -sI https://www.citronirc.com/` → redirects to https://citronirc.com/.
+  - `curl -sI https://ridzria.github.io/citron-irc/` → 301 to https://citronirc.com/.
+  - **Update feed for existing installs (critical):** `curl -sIL https://ridzria.github.io/citron-irc/appcast.xml` ends in 200 with XML at https://citronirc.com/appcast.xml. Installed copies (0.1.0–0.1.6) have the old SUFeedURL and must keep getting updates via this redirect.
+- Replace `https://ridzria.github.io/citron-irc/` with `https://citronirc.com/` (keep paths, e.g. `/help/`, `/appcast.xml`) in: `App/Citron/Info.plist` (SUFeedURL), `App/Citron/AppModel.swift` (websiteURL), `App/Citron/HelpView.swift` (link + the "help pages are missing" text), `App/Citron/DemoData.swift` (demo topic), `site/appcast.xml` (`<link>`), `docs/release-notes-footer.md`, `site/README-site.md`, and `scripts/update-appcast.py` if it writes the site URL. Leave `LinkRulesTests.swift` strings and older workplan history as they are. README.md links stay GitHub links; add the website link near the top if there isn't one ("Website: https://citronirc.com").
+- `CHANGELOG.md` [Unreleased] → Changed: "Citron's website is now at citronirc.com (the old address redirects)."
+- `swift test` (189), Debug build. No new warnings.
+- Commit `Website at citronirc.com`, push `main` (no tag — the app changes ship in the next release; the push redeploys the site). Confirm the Deploy website run passed and https://citronirc.com/ still loads afterwards. Hand off with the links and the curl results.

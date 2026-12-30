@@ -23,7 +23,7 @@
 	<key>CitronBuildDate</key>
 	<string>$(CITRON_BUILD_DATE)</string>
 	<key>SUFeedURL</key>
-	<string>https://ridzria.github.io/citron-irc/appcast.xml</string>
+	<string>https://citronirc.com/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>epQTTJp34/jntLtk2I6m15PulF+rZTtfxeVTf90T/B0=</string>
 	<key>LSApplicationCategoryType</key>

@@ -6,6 +6,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Citron's website is now at citronirc.com (the old address redirects).
+
 ## [0.1.6] - 2026-12-29
 
 ### Fixed

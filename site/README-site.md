@@ -1,6 +1,6 @@
 # Citron website
 
-Plain static HTML for Citron's public website and help pages. No build step, no JavaScript, no external fonts, CDNs or trackers. All links between pages are relative, so the site works at `https://ridzria.github.io/citron-irc/` or any other path.
+Plain static HTML for Citron's public website and help pages. No build step, no JavaScript, no external fonts, CDNs or trackers. All links between pages are relative, so the site works at `https://citronirc.com/` or any other path.
 
 ## Layout
 

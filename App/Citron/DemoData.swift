@@ -44,7 +44,7 @@ enum DemoData {
 
         state.apply(.registered(nickname: nickname), at: clock.next())
         join(&state, "#citron", clock: &clock,
-             topic: "Citron — the native IRC client for macOS \u{3}03★\u{3} | Help: https://ridzria.github.io/citron-irc/ | Be kind",
+             topic: "Citron — the native IRC client for macOS \u{3}03★\u{3} | Help: https://citronirc.com/ | Be kind",
              members: "@citronfan @maria +lena jonas priya kenji theo sam_ nadia",
              away: ["jonas", "theo"])
         say(&state, "#citron", "maria", "Morning everyone ☀️", clock: &clock)
