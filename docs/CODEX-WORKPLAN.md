@@ -1290,7 +1290,7 @@ Steps
 - User check: on both Macs (0.1.6 installed, old feed URL) Check for Updates offers 0.1.7 → install → About shows 0.1.7. This proves the redirect path for existing installs.
 
 ### Batch 16v — Keep unread counts across restarts; clearer log divider
-**Status:** To do. Commit only — no tag; goes out with 0.1.8.
+**Status:** Done (f143dba; 194 tests). Commit only — no tag; goes out with 0.1.8.
 
 Riaz updated to 0.1.7 in the morning and all overnight unread counts were gone: counts lived only in memory, and every update relaunches Citron. Also, "— Earlier messages from your logs —" sits *after* the restored lines and read like a heading for what follows.
 
@@ -1309,3 +1309,13 @@ Steps
 - Check the website/help for the old divider text ("Earlier messages from your logs"); update any mention.
 - Commit `Keep unread counts across restarts; clearer log divider`, push `main`. Hand off with links.
 - User check (Xcode build; quit the installed Citron first): leave a busy channel unread until it shows a count (and a mention, if possible), quit Citron (⌘Q), relaunch from Xcode → the same counts are back in the sidebar and the Dock badge; open the channel → counts clear; the divider line reads "— Above: earlier messages from your logs —".
+
+### Batch 16w — Help home page: no longer "before its first release"
+**Status:** To do. Website text only — commit, no tag (the push redeploys the site; the in-app Help copy ships with 0.1.8).
+
+Claude has written: `site/help/index.html` lead paragraph → "These pages describe Citron 0.1, the current free public beta." (was "Citron is still before its first release (v0.1), so these pages describe the current development version."). Claude checked the other site and help pages: no other pre-release wording.
+
+Steps
+- First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q — a docs-only change may proceed once the previous run's Package tests passed).
+- No app code changed: no test run needed. Don't touch CHANGELOG.
+- Commit `Help: Citron 0.1 is out`, push `main`. Confirm the Deploy website run passed and https://citronirc.com/help/ shows the new sentence. Hand off with links.
