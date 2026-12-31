@@ -710,6 +710,9 @@ final class AppModel {
         connection.onEvent = { [weak self] event in
             self?.handle(event, serverID: serverID)
         }
+        connection.onCountsRestored = { [weak self] in
+            self?.updateDockBadge()
+        }
         return connection
     }
 
@@ -863,7 +866,13 @@ final class AppModel {
     private func appActiveChanged(_ active: Bool) {
         isAppActive = active
         syncActiveBuffers()
-        if active { checkNotificationPermission() }
+        if active { checkNotificationPermission() } else { saveUnreadCounts() }
+    }
+
+    /// Saves every window's unread and mention counts (on quit, and whenever
+    /// Citron goes to the background), so a restart or an update keeps them.
+    func saveUnreadCounts() {
+        UnreadStore.save(Dictionary(uniqueKeysWithValues: servers.map { ($0.id, $0.state.unreadSnapshot) }))
     }
 
     private func checkNotificationPermission() {
@@ -907,5 +916,27 @@ final class AppModel {
                 server.networkMayHaveChanged()
             }
         }
+    }
+}
+
+/// Unread and mention counts per server, kept across restarts (updates
+/// restart Citron too). UserDefaults, keyed by server ID.
+enum UnreadStore {
+    private static let key = "unread.v1"
+
+    static func load(server: UUID) -> [String: UnreadCounts] {
+        all()[server.uuidString] ?? [:]
+    }
+
+    static func save(_ snapshot: [UUID: [String: UnreadCounts]]) {
+        let byID = Dictionary(uniqueKeysWithValues: snapshot.map { ($0.key.uuidString, $0.value) })
+        guard let data = try? JSONEncoder().encode(byID) else { return }
+        UserDefaults.standard.set(data, forKey: key)
+    }
+
+    private static func all() -> [String: [String: UnreadCounts]] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let decoded = try? JSONDecoder().decode([String: [String: UnreadCounts]].self, from: data) else { return [:] }
+        return decoded
     }
 }

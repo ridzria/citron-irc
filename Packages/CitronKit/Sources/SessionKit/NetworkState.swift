@@ -50,6 +50,8 @@ public struct NetworkState: Sendable {
     private var modesWithParameter: Set<Character> = ["b", "e", "I", "k"]
     private var modesWithParameterWhenSet: Set<Character> = ["l"]
     private var nextLineID = 0
+    /// Saved counts waiting for their window to be created (see `restoreUnread`).
+    private var pendingUnread: [String: UnreadCounts] = [:]
     /// Set once a refusal (465) has been explained, so the ERROR that follows
     /// doesn't add a second, vaguer explanation. Reset on each new attempt.
     private var refusalExplained = false
@@ -147,8 +149,40 @@ public struct NetworkState: Sendable {
         nextLineID += 1
         buffers[index].lines.append(ChatLine(
             id: nextLineID, date: lines.last?.date ?? Date(), kind: .info, nick: nil,
-            text: "— Earlier messages from your logs —", isSelf: false, isHighlight: false
+            text: "— Above: earlier messages from your logs —", isSelf: false, isHighlight: false
         ))
+    }
+
+    /// Windows with unread messages or mentions (not the server window), keyed
+    /// by buffer ID. Saved when Citron quits, so a restart (or an update)
+    /// doesn't lose track of what you haven't read.
+    public var unreadSnapshot: [String: UnreadCounts] {
+        var result: [String: UnreadCounts] = [:]
+        for buffer in buffers where buffer.kind != .server && (buffer.unreadCount > 0 || buffer.highlightCount > 0) {
+            result[buffer.id] = UnreadCounts(unread: buffer.unreadCount, highlights: buffer.highlightCount)
+        }
+        return result
+    }
+
+    /// Bumped whenever saved counts are put back, so the app can refresh the Dock badge.
+    public private(set) var restoredUnreadVersion = 0
+
+    /// After a restart: puts saved counts back. Windows that exist now get them
+    /// at once; the rest (a channel that only appears when it's joined) get
+    /// them when they're created. The window you're looking at stays at zero.
+    public mutating func restoreUnread(_ saved: [String: UnreadCounts]) {
+        pendingUnread = saved.filter { $0.key != Self.serverBufferID }
+        for id in Array(pendingUnread.keys) {
+            if let index = index(of: id) { applyPendingUnread(at: index) }
+        }
+    }
+
+    private mutating func applyPendingUnread(at index: Int) {
+        let id = buffers[index].id
+        guard let counts = pendingUnread.removeValue(forKey: id), id != activeBufferID else { return }
+        buffers[index].unreadCount += max(0, counts.unread)
+        buffers[index].highlightCount += max(0, counts.highlights)
+        restoredUnreadVersion &+= 1
     }
 
     /// View → Mark All as Read: clears unread and highlight counts everywhere.
@@ -564,6 +598,7 @@ public struct NetworkState: Sendable {
         if let existing = index(of: id) { return existing }
         guard create else { return nil }
         buffers.append(ChatBuffer(id: id, name: name, kind: .channel))
+        if pendingUnread[id] != nil { applyPendingUnread(at: buffers.count - 1) }
         return buffers.count - 1
     }
 
@@ -572,6 +607,7 @@ public struct NetworkState: Sendable {
         if let existing = index(of: id) { return existing }
         guard create else { return nil }
         buffers.append(ChatBuffer(id: id, name: nick, kind: .query))
+        if pendingUnread[id] != nil { applyPendingUnread(at: buffers.count - 1) }
         return buffers.count - 1
     }
 

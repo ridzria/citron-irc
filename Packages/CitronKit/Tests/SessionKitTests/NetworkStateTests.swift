@@ -363,7 +363,7 @@ struct LoggingHookTests {
         ]
         state.restoreHistory(bufferName: "#c", isChannel: true, lines: old)
         let buffer = state.buffer(id: "#c")
-        #expect(buffer?.lines.map(\.text) == ["yesterday", "waves", "— Earlier messages from your logs —"])
+        #expect(buffer?.lines.map(\.text) == ["yesterday", "waves", "— Above: earlier messages from your logs —"])
         #expect(buffer?.isJoined == false)
         #expect(buffer?.unreadCount == 0)
         #expect(state.drainAppendedLines().isEmpty)
@@ -422,5 +422,40 @@ struct LoggingHookTests {
     @Test func kindRawValuesAreStable() {
         #expect(ChatLine.Kind.message.rawValue == "message")
         #expect(ChatLine.Kind(rawValue: "action") == .action)
+    }
+}
+
+@Suite("Unread counts across restarts")
+struct UnreadRestoreTests {
+    @Test func snapshotSkipsServerWindowAndReadWindows() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.addChannel("#a")
+        state.addChannel("#b")
+        state.apply(.message(try! IRCMessage(parsing: ":me!u@h JOIN #a")))
+        state.apply(.message(try! IRCMessage(parsing: ":bob!u@h PRIVMSG #a :hi me")))
+        state.apply(.message(try! IRCMessage(parsing: ":bob!u@h PRIVMSG #a :again")))
+        let snapshot = state.unreadSnapshot
+        #expect(snapshot["#a"] == UnreadCounts(unread: 2, highlights: 1))
+        #expect(snapshot["#b"] == nil)
+        #expect(snapshot[NetworkState.serverBufferID] == nil)
+    }
+
+    @Test func restoreAppliesNowAndOnCreation() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.addChannel("#a")
+        state.restoreUnread(["#a": UnreadCounts(unread: 5, highlights: 2), "#later": UnreadCounts(unread: 3, highlights: 0)])
+        #expect(state.buffer(id: "#a")?.unreadCount == 5)
+        #expect(state.buffer(id: "#a")?.highlightCount == 2)
+        #expect(state.buffer(id: "#later") == nil)
+        state.apply(.message(try! IRCMessage(parsing: ":me!u@h JOIN #later")))
+        #expect(state.buffer(id: "#later")?.unreadCount == 3)
+    }
+
+    @Test func activeWindowStaysAtZero() {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        state.addChannel("#a")
+        state.activeBufferID = "#a"
+        state.restoreUnread(["#a": UnreadCounts(unread: 4, highlights: 1)])
+        #expect(state.buffer(id: "#a")?.unreadCount == 0)
     }
 }

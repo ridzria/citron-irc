@@ -1277,7 +1277,7 @@ Steps
 - User check (Air, Xcode not needed — goes out in 0.1.7): connect to Libera without SASL from the Air → one red refusal line, one SASL explanation, one "Citron stopped reconnecting…" line, and no further attempts. History (main Mac, Xcode build): send `/clear`, then two normal messages; ↑ ↑ ↑ walks back through all three and ↓ walks forward again with no popup; editing a recalled `/cl` shows the helper again.
 
 ### Batch 16u — Release 0.1.7
-**Status:** To do.
+**Status:** Done (0.1.7 build 12, released 31 Dec 2026 after a manual re-run; both feed URLs list 0.1.7).
 
 0.1.7 = website at citronirc.com (SUFeedURL now https://citronirc.com/appcast.xml), stop reconnecting when the network refuses the connection (465), ↑/↓ history past commands.
 
@@ -1288,3 +1288,24 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.7] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.7`, push, tag `v0.1.7`, push the tag.
 - Watch the Release run: `Version: 0.1.7 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed. Then verify both feed URLs serve the 0.1.7 item: `curl -sL https://ridzria.github.io/citron-irc/appcast.xml | grep 0.1.7` and `curl -s https://citronirc.com/appcast.xml | grep 0.1.7`. Hand off with links.
 - User check: on both Macs (0.1.6 installed, old feed URL) Check for Updates offers 0.1.7 → install → About shows 0.1.7. This proves the redirect path for existing installs.
+
+### Batch 16v — Keep unread counts across restarts; clearer log divider
+**Status:** To do. Commit only — no tag; goes out with 0.1.8.
+
+Riaz updated to 0.1.7 in the morning and all overnight unread counts were gone: counts lived only in memory, and every update relaunches Citron. Also, "— Earlier messages from your logs —" sits *after* the restored lines and read like a heading for what follows.
+
+Claude has written (read, don't redesign):
+- `SessionKit/ChatModels.swift`: `public struct UnreadCounts: Codable, Equatable, Sendable { unread, highlights }`.
+- `SessionKit/NetworkState.swift`: `unreadSnapshot` (non-server windows with counts > 0, keyed by buffer ID); `restoreUnread(_:)` applies saved counts to existing windows and keeps the rest in `pendingUnread`, applied when `channelIndex`/`queryIndex` creates that window (e.g. on JOIN); the active window stays at zero; `restoredUnreadVersion` bumps when counts are applied. Divider text → "— Above: earlier messages from your logs —".
+- `App/Citron/AppModel.swift`: `saveUnreadCounts()` (all servers' snapshots → `UnreadStore`, UserDefaults key `unread.v1`, JSON keyed by server UUID string), called when Citron goes to the background (`appActiveChanged(false)`); `connection.onCountsRestored` → `updateDockBadge()`; `UnreadStore` enum at the end of the file.
+- `App/Citron/AppDelegate.swift`: `applicationShouldTerminate` calls `model.saveUnreadCounts()` first (Sparkle's relaunch goes through it too).
+- `App/Citron/ServerConnection.swift`: `restoreUnreadIfNeeded()` once per launch (`unreadRestored`, not reset on reconnect) right after `restoreHistoryIfNeeded()`; `handle(_:from:)` calls `onCountsRestored` when `restoredUnreadVersion` changed (a channel created on JOIN got its counts).
+- Tests: `NetworkStateTests.swift` divider text updated; new suite "Unread counts across restarts" (3 tests).
+- `CHANGELOG.md` [Unreleased] → Fixed (2 lines).
+
+Steps
+- First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q).
+- `swift test` (expect 191 + 3 = 194), Debug build. No new warnings (Swift 6: `UnreadStore` is a caseless enum with static funcs; mark `nonisolated` or `@MainActor` only if the compiler asks).
+- Check the website/help for the old divider text ("Earlier messages from your logs"); update any mention.
+- Commit `Keep unread counts across restarts; clearer log divider`, push `main`. Hand off with links.
+- User check (Xcode build; quit the installed Citron first): leave a busy channel unread until it shows a count (and a mention, if possible), quit Citron (⌘Q), relaunch from Xcode → the same counts are back in the sidebar and the Dock badge; open the channel → counts clear; the divider line reads "— Above: earlier messages from your logs —".

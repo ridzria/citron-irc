@@ -197,3 +197,15 @@ public struct ChannelModes: Sendable, Hashable {
         return IRCMessage(command: "MODE", params: [channel, modeString] + plusArgs + minusArgs)
     }
 }
+
+/// A window's unread and mention counts, saved when Citron quits and put
+/// back on the next launch.
+public struct UnreadCounts: Codable, Equatable, Sendable {
+    public var unread: Int
+    public var highlights: Int
+
+    public init(unread: Int, highlights: Int) {
+        self.unread = unread
+        self.highlights = highlights
+    }
+}

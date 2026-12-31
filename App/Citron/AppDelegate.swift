@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model = AppModel.current else { return .terminateNow }
+        // Keep unread counts for the next launch (updates relaunch Citron too).
+        model.saveUnreadCounts()
         let connected = model.servers.filter(\.isConnected).count
 
         if connected > 0, QuitSettings.confirm {

@@ -43,6 +43,10 @@ final class ServerConnection: Identifiable {
     /// Where chat lines are saved (set by AppModel; nil if the log database couldn't open).
     @ObservationIgnored var logStore: LogStore?
     @ObservationIgnored private var historyRestored = false
+    /// Saved unread counts are put back once per launch, not on every reconnect.
+    @ObservationIgnored private var unreadRestored = false
+    /// Called when saved unread counts were put back (to refresh the Dock badge).
+    @ObservationIgnored var onCountsRestored: (() -> Void)?
     /// Sorted member lists per buffer, reused until the members change.
     @ObservationIgnored private var memberCache: [String: (version: Int, members: [ChatMember])] = [:]
 
@@ -119,6 +123,7 @@ final class ServerConnection: Identifiable {
         Task {
             // Show earlier messages from the logs before the first JOIN arrives.
             await restoreHistoryIfNeeded()
+            restoreUnreadIfNeeded()
             await session.start()
         }
     }
@@ -413,6 +418,15 @@ final class ServerConnection: Identifiable {
         }
     }
 
+    /// Once per launch, after the logs: the unread counts saved when Citron last quit.
+    private func restoreUnreadIfNeeded() {
+        guard !unreadRestored else { return }
+        unreadRestored = true
+        let before = state.restoredUnreadVersion
+        state.restoreUnread(UnreadStore.load(server: id))
+        if state.restoredUnreadVersion != before { onCountsRestored?() }
+    }
+
     /// Saves lines added since the last event (not the server window, not local notes).
     private func saveNewLines() {
         let appended = state.drainAppendedLines()
@@ -472,6 +486,11 @@ final class ServerConnection: Identifiable {
 
     private func handle(_ event: SessionEvent, from session: IRCSession) {
         let previousHighlight = state.lastHighlight?.sequence
+        let previousRestored = state.restoredUnreadVersion
+        defer {
+            // A channel created on JOIN may just have received its saved counts.
+            if state.restoredUnreadVersion != previousRestored { onCountsRestored?() }
+        }
         let previousLists = state.channelListProgress.completedCount
         state.apply(event)
         let progress = state.channelListProgress

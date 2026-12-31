@@ -6,6 +6,10 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Unread and mention counts survive a restart or an update: the numbers in the sidebar and the Dock badge come back as they were.
+- The line after messages restored from your logs now reads "— Above: earlier messages from your logs —", so it's clear which messages are old.
+
 ## [0.1.7] - 2026-12-30
 
 ### Fixed
