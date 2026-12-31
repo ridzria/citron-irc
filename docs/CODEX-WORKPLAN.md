@@ -1311,7 +1311,7 @@ Steps
 - User check (Xcode build; quit the installed Citron first): leave a busy channel unread until it shows a count (and a mention, if possible), quit Citron (⌘Q), relaunch from Xcode → the same counts are back in the sidebar and the Dock badge; open the channel → counts clear; the divider line reads "— Above: earlier messages from your logs —".
 
 ### Batch 16w — Help home page: no longer "before its first release"
-**Status:** To do. Website text only — commit, no tag (the push redeploys the site; the in-app Help copy ships with 0.1.8).
+**Status:** Done (47c3a17; live on citronirc.com/help). Website text only — commit, no tag (the push redeploys the site; the in-app Help copy ships with 0.1.8).
 
 Claude has written: `site/help/index.html` lead paragraph → "These pages describe Citron 0.1, the current free public beta." (was "Citron is still before its first release (v0.1), so these pages describe the current development version."). Claude checked the other site and help pages: no other pre-release wording.
 
@@ -1319,3 +1319,15 @@ Steps
 - First: `git pull`. Check the latest CI run on main (rule 10; capacity cancellations as in 16q — a docs-only change may proceed once the previous run's Package tests passed).
 - No app code changed: no test run needed. Don't touch CHANGELOG.
 - Commit `Help: Citron 0.1 is out`, push `main`. Confirm the Deploy website run passed and https://citronirc.com/help/ shows the new sentence. Hand off with links.
+
+### Batch 16x — Release 0.1.8
+**Status:** To do.
+
+0.1.8 = unread and mention counts survive restarts and updates (16v, tested by Riaz in the Xcode build), clearer log divider, Help home page wording (16w).
+
+Steps
+- First: `git pull`. Check the latest CI run on main passed (rule 10; if a job wasn't acquired by a hosted runner, re-run once — if GitHub says it can't be re-run because it's still queued, wait for it to finish or be cancelled, then re-run; stop and report if it still can't run).
+- `swift test` (194), Debug build. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.8] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.8`, push, tag `v0.1.8`, push the tag.
+- Watch the Release run: `Version: 0.1.8 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed; `curl -s https://citronirc.com/appcast.xml | grep 0.1.8`. If the Release job stays queued, tell Riaz (he can re-run it from the GitHub app) rather than retrying in a loop. Hand off with links.
+- User check: on both Macs, Check for Updates offers 0.1.8 → install → About shows 0.1.8. (0.1.7 doesn't save unread counts, so this one update still starts at zero; from 0.1.8 on, counts survive updates — check that on the next release.)
