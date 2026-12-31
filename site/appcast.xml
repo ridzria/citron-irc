@@ -8,6 +8,21 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.8</title>
+      <pubDate>Thu, 31 Dec 2026 06:10:17 GMT</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>0.1.8</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>Unread and mention counts survive a restart or an update: the numbers in the sidebar and the Dock badge come back as they were.</li>
+<li>The line after messages restored from your logs now reads &quot;— Above: earlier messages from your logs —&quot;, so it&#x27;s clear which messages are old.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.8/Citron-0.1.8.dmg" length="6927863" type="application/octet-stream" sparkle:edSignature="pVyedaWNpyCER6hGWSbimSS43MpMIiojX6A4yQH0Gh2LquE5qkpVDG/WHxuUOP4GZX6kpxlYmoPefsC7nZoeBA=="/>
+    </item>
+    <item>
       <title>Citron 0.1.7</title>
       <pubDate>Wed, 30 Dec 2026 20:26:17 GMT</pubDate>
       <sparkle:version>12</sparkle:version>
