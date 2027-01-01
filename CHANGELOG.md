@@ -6,6 +6,8 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.9] - 2027-01-01
+
 ### Fixed
 - Windows show a date line when the day changes, so older messages from your logs show which day they're from.
 

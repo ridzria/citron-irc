@@ -1333,7 +1333,7 @@ Steps
 - User check: on both Macs, Check for Updates offers 0.1.8 → install → About shows 0.1.8. (0.1.7 doesn't save unread counts, so this one update still starts at zero; from 0.1.8 on, counts survive updates — check that on the next release.)
 
 ### Batch 16y — Date dividers in windows
-**Status:** To do. **Claude has written the code (uncommitted in the worktree):** `ChatModels.swift` (`ChatLine.isDivider`), `NetworkState.swift` (`dividerCalendar`/`dividerLocale`, `dayDividerText`, `insertDayDividerIfNeeded`, `restoreHistory`, `append`), `MessageLogView.swift` (`LineRenderer.divider`, `.citronDivider`, `DividerLayoutManager`), `NetworkStateTests.swift` (updated restore test + "Network state: date lines" suite). Codex: review against the spec below, run `swift test` + Debug build, fix only compile errors or failing tests (report what you changed), then commit and push. The rest of this section is the spec the code follows.
+**Status:** Done (73c50ed; 199 tests). Confirmed by Riaz in the Xcode build (date lines, midnight, "Above" divider).
 
 Problem (Riaz, 1 Jan): restored lines show only the time, so a private message window reopened after 10 days shows 21:40, then 20:42, 20:43 … with no way to tell which day each message was from. It looks out of order. The same happens live when a window stays open past midnight.
 
@@ -1354,3 +1354,15 @@ Fix: a day divider line, like LimeChat/Textual (look described below).
 - Tests (SessionKit, fixed UTC calendar + en_US_POSIX-style locale): restored lines across two days → a divider before the first line and one where the day changes; live lines across midnight → one divider; two lines on the same day → no divider; dividers are not in `drainAppendedLines()` and don't change unread counts. Update the existing restore test's expected lines.
 - `swift test`, Debug build, no new warnings. CHANGELOG [Unreleased] → Fixed: "Windows show a date line when the day changes, so older messages from your logs show which day they're from." Commit, push, check CI (rule 10).
 - User check (Riaz): open a private message window with old messages, quit and reopen Citron → full-width date lines with the date centred between days; the "Above: earlier messages" line looks the same; resize the window and switch light/dark — the lines still span the width.
+
+### Batch 16z — Release 0.1.9
+**Status:** To do.
+
+0.1.9 = date lines when the day changes (restored messages and live, at midnight), drawn full width with the date in the middle; "Above: earlier messages from your logs" in the same style (16y, confirmed by Riaz).
+
+Steps
+- First: `git pull`. Check CI run 53067200210 (16y) passed (rule 10: if cancelled/queued, re-run once and carry on; if it failed, stop and report).
+- `swift test` (199), Debug + Release builds. No new warnings.
+- `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.9] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.9`, push, tag `v0.1.9`, push the tag.
+- Watch the Release run: `Version: 0.1.9 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed; `curl -s https://citronirc.com/appcast.xml | grep 0.1.9`. If the Release job stays queued, tell Riaz (he can re-run it from the GitHub app) rather than retrying in a loop. Hand off with links.
+- User check: on both Macs, Check for Updates offers 0.1.9 → install → About shows 0.1.9; **unread counts in the sidebar are the same after the update as before it** (first update that carries them over, since 0.1.8 saves them).
