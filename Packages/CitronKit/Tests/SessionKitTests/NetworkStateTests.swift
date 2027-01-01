@@ -363,7 +363,10 @@ struct LoggingHookTests {
         ]
         state.restoreHistory(bufferName: "#c", isChannel: true, lines: old)
         let buffer = state.buffer(id: "#c")
-        #expect(buffer?.lines.map(\.text) == ["yesterday", "waves", "— Above: earlier messages from your logs —"])
+        #expect(buffer?.lines.map(\.text) == [
+            state.dayDividerText(for: old[0].date), "yesterday", "waves", "Above: earlier messages from your logs",
+        ])
+        #expect(buffer?.lines.map(\.isDivider) == [true, false, false, true])
         #expect(buffer?.isJoined == false)
         #expect(buffer?.unreadCount == 0)
         #expect(state.drainAppendedLines().isEmpty)
@@ -457,5 +460,81 @@ struct UnreadRestoreTests {
         state.activeBufferID = "#a"
         state.restoreUnread(["#a": UnreadCounts(unread: 4, highlights: 1)])
         #expect(state.buffer(id: "#a")?.unreadCount == 0)
+    }
+}
+
+@Suite("Network state: date lines")
+struct DayDividerTests {
+    /// A state with a fixed UTC calendar and English dates, so tests don't
+    /// depend on the Mac's settings.
+    private func fixedState() -> NetworkState {
+        var state = NetworkState(networkName: "Test", nickname: "me")
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        state.dividerCalendar = calendar
+        state.dividerLocale = Locale(identifier: "en_US_POSIX")
+        return state
+    }
+
+    /// 22 December 2026 at the given UTC hour and minute.
+    private func dec22(_ hour: Int, _ minute: Int = 0, plusDays days: Int = 0) -> Date {
+        Date(timeIntervalSince1970: 1_797_897_600 + Double(days * 86_400 + hour * 3_600 + minute * 60))
+    }
+
+    @Test func textNamesTheDay() {
+        let state = fixedState()
+        let text = state.dayDividerText(for: dec22(12))
+        #expect(text.contains("Tuesday"))
+        #expect(text.contains("December"))
+        #expect(text.contains("22"))
+        #expect(text.contains("2026"))
+    }
+
+    @Test func restoredLinesAcrossDays() {
+        var state = fixedState()
+        let old = [
+            ChatLine(id: 0, date: dec22(20, 42), kind: .message, nick: "alice", text: "first"),
+            ChatLine(id: 0, date: dec22(21, 13), kind: .message, nick: "alice", text: "same day"),
+            ChatLine(id: 0, date: dec22(9, 0, plusDays: 5), kind: .message, nick: "bob", text: "later"),
+        ]
+        state.restoreHistory(bufferName: "alice", isChannel: false, lines: old)
+        let lines = state.buffer(id: "alice")?.lines ?? []
+        #expect(lines.map(\.text) == [
+            state.dayDividerText(for: dec22(20, 42)), "first", "same day",
+            state.dayDividerText(for: dec22(9, 0, plusDays: 5)), "later",
+            "Above: earlier messages from your logs",
+        ])
+        #expect(lines.filter(\.isDivider).count == 3)
+        #expect(state.buffer(id: "alice")?.unreadCount == 0)
+        #expect(state.drainAppendedLines().isEmpty)
+    }
+
+    @Test func liveLinesAcrossMidnight() {
+        var state = fixedState()
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")), at: dec22(23, 50))
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :before")), at: dec22(23, 59))
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :after")), at: dec22(0, 1, plusDays: 1))
+        let lines = state.buffer(id: "#c")?.lines ?? []
+        #expect(lines.map(\.text) == ["You joined #c.", "before", state.dayDividerText(for: dec22(0, 1, plusDays: 1)), "after"])
+        #expect(lines.map(\.isDivider) == [false, false, true, false])
+        // Date lines are display only: never logged.
+        #expect(state.drainAppendedLines().map(\.line.text) == ["You joined #c.", "before", "after"])
+    }
+
+    @Test func sameDayHasNoDivider() {
+        var state = fixedState()
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")), at: dec22(8))
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :hello")), at: dec22(22))
+        #expect(state.buffer(id: "#c")?.lines.contains(where: \.isDivider) == false)
+    }
+
+    @Test func dividerIsNotUnread() {
+        var state = fixedState()
+        state.apply(.message(try! IRCMessage(parsing: ":me!m@h JOIN #c")), at: dec22(23))
+        let before = state.buffer(id: "#c")?.unreadCount ?? 0
+        state.apply(.message(try! IRCMessage(parsing: ":alice!a@h PRIVMSG #c :next day")), at: dec22(1, plusDays: 1))
+        let after = state.buffer(id: "#c")?.unreadCount ?? 0
+        // One message, one unread at most: the date line adds nothing.
+        #expect(after - before <= 1)
     }
 }

@@ -41,7 +41,7 @@ struct MessageLogView: NSViewRepresentable {
         // means only the visible part of a 5,000-line log is laid out.
         let log = MessageLogCache.log(for: cacheKey)
         let contentSize = scrollView.contentSize
-        let layoutManager = NSLayoutManager()
+        let layoutManager = DividerLayoutManager()
         layoutManager.allowsNonContiguousLayout = true
         let container = NSTextContainer(containerSize: NSSize(width: contentSize.width, height: CGFloat.greatestFiniteMagnitude))
         container.widthTracksTextView = true
@@ -315,6 +315,45 @@ enum MessageLogCache {
 
 /// The log's text view. Typing a normal key here sends it to the input box,
 /// so clicking in the log never "eats" what you type.
+/// Draws the full-width rule of date lines: a hairline from the left edge to
+/// just before the text and from just after it to the right edge. Drawn at
+/// display time, so it follows the window width.
+final class DividerLayoutManager: NSLayoutManager {
+    override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
+        super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
+        guard let storage = textStorage, storage.length > 0 else { return }
+        let characters = characterRange(forGlyphRange: glyphsToShow, actualGlyphRange: nil)
+        let whole = NSRange(location: 0, length: storage.length)
+        var location = characters.location
+        while location < NSMaxRange(characters) {
+            var range = NSRange()
+            let value = storage.attribute(.citronDivider, at: location, longestEffectiveRange: &range, in: whole)
+            defer { location = max(NSMaxRange(range), location + 1) }
+            guard let color = value as? NSColor else { continue }
+            let glyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            guard glyphs.length > 0, let container = textContainer(forGlyphAt: glyphs.location, effectiveRange: nil) else { continue }
+            let fragment = lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            let text = boundingRect(forGlyphRange: glyphs, in: container)
+            let gap: CGFloat = 8
+            let left = fragment.minX + container.lineFragmentPadding
+            let right = fragment.maxX - container.lineFragmentPadding
+            // Through the middle of the lowercase letters: baseline minus half the x-height.
+            let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont
+            let baseline = fragment.minY + self.location(forGlyphAt: glyphs.location).y
+            let y = (baseline - (font?.xHeight ?? 6) / 2 + origin.y).rounded(.down)
+            color.setFill()
+            let leftWidth = text.minX - gap - left
+            if leftWidth > 0 {
+                NSRect(x: left + origin.x, y: y, width: leftWidth, height: 1).fill(using: .sourceOver)
+            }
+            let rightStart = text.maxX + gap
+            if right - rightStart > 0 {
+                NSRect(x: rightStart + origin.x, y: y, width: right - rightStart, height: 1).fill(using: .sourceOver)
+            }
+        }
+    }
+}
+
 final class MessageTextView: NSTextView {
     var onNickAction: ((MemberAction, String) -> Void)?
     var isIgnored: ((String) -> Bool)?
@@ -430,6 +469,9 @@ extension NSAttributedString.Key {
     static let citronNick = NSAttributedString.Key("CitronNick")
     /// A channel name in the messages (value: the channel); click to join.
     static let citronChannel = NSAttributedString.Key("CitronChannel")
+    /// A date line or "earlier messages" line (value: the rule's NSColor);
+    /// `DividerLayoutManager` draws a hairline on each side of the text.
+    static let citronDivider = NSAttributedString.Key("CitronDivider")
 }
 
 extension Notification.Name {
@@ -460,7 +502,27 @@ enum LineRenderer {
         ])
     }
 
+    /// A date line or "Above: earlier messages from your logs": the text
+    /// centred, no timestamp; the layout manager draws the rule either side.
+    static func divider(_ text: String, style: RenderStyle) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.paragraphSpacing = style.paragraph.paragraphSpacing + 2
+        paragraph.paragraphSpacingBefore = 2
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: style.timeFont,
+            .foregroundColor: style.events,
+            .paragraphStyle: paragraph,
+        ]
+        let result = NSMutableAttributedString(string: text, attributes: attributes.merging([
+            .citronDivider: style.events.withAlphaComponent(0.4),
+        ]) { $1 })
+        result.append(NSAttributedString(string: "\n", attributes: attributes))
+        return result
+    }
+
     static func render(_ line: ChatLine, style: RenderStyle) -> NSAttributedString {
+        if line.isDivider { return divider(line.text, style: style) }
         let result = NSMutableAttributedString()
         let base: [NSAttributedString.Key: Any] = [
             .font: style.font,

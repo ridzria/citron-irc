@@ -1321,7 +1321,7 @@ Steps
 - Commit `Help: Citron 0.1 is out`, push `main`. Confirm the Deploy website run passed and https://citronirc.com/help/ shows the new sentence. Hand off with links.
 
 ### Batch 16x — Release 0.1.8
-**Status:** To do.
+**Status:** Done (f531557, v0.1.8 build 13, appcast a6b86c7).
 
 0.1.8 = unread and mention counts survive restarts and updates (16v, tested by Riaz in the Xcode build), clearer log divider, Help home page wording (16w).
 
@@ -1331,3 +1331,26 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.8] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.8`, push, tag `v0.1.8`, push the tag.
 - Watch the Release run: `Version: 0.1.8 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed; `curl -s https://citronirc.com/appcast.xml | grep 0.1.8`. If the Release job stays queued, tell Riaz (he can re-run it from the GitHub app) rather than retrying in a loop. Hand off with links.
 - User check: on both Macs, Check for Updates offers 0.1.8 → install → About shows 0.1.8. (0.1.7 doesn't save unread counts, so this one update still starts at zero; from 0.1.8 on, counts survive updates — check that on the next release.)
+
+### Batch 16y — Date dividers in windows
+**Status:** To do. **Claude has written the code (uncommitted in the worktree):** `ChatModels.swift` (`ChatLine.isDivider`), `NetworkState.swift` (`dividerCalendar`/`dividerLocale`, `dayDividerText`, `insertDayDividerIfNeeded`, `restoreHistory`, `append`), `MessageLogView.swift` (`LineRenderer.divider`, `.citronDivider`, `DividerLayoutManager`), `NetworkStateTests.swift` (updated restore test + "Network state: date lines" suite). Codex: review against the spec below, run `swift test` + Debug build, fix only compile errors or failing tests (report what you changed), then commit and push. The rest of this section is the spec the code follows.
+
+Problem (Riaz, 1 Jan): restored lines show only the time, so a private message window reopened after 10 days shows 21:40, then 20:42, 20:43 … with no way to tell which day each message was from. It looks out of order. The same happens live when a window stays open past midnight.
+
+Fix: a day divider line, like LimeChat/Textual (look described below).
+
+- `NetworkState` (SessionKit): one private helper, e.g. `insertDayDividerIfNeeded(at index:, before date:)`. It appends a `.info` divider line (`isDivider: true`, text e.g. `Tuesday, 22 December 2026`) when the buffer's last line is on a different calendar day from `date`. Call it:
+  - in `restoreHistory`: before the **first** restored line always (so you know the day of the oldest line), and before every restored line whose day differs from the previous one;
+  - in the private `append(...)`: before appending, when the buffer already has lines and the last line's day differs (this covers midnight and the first live line after restored history).
+- Divider lines are display only: **not** added to `appendedLines` (so never written to the logs), never unread, never a highlight. Don't add a new `ChatLine.Kind` (raw values are stored in logs) — use `.info`.
+- Text: full weekday, day, month and year in the user's locale (`Date.FormatStyle` with `.weekday(.wide).day().month(.wide).year()`). Use an injectable calendar/locale/time zone on `NetworkState` (default `.current`) so tests are stable.
+- The existing "Above: earlier messages from your logs" line stays after the restored lines, but becomes a divider too (same look as the date lines, below).
+
+**Look (Riaz asked for this): a line across the whole width with the text in the middle**, like `──────── Tuesday, 22 December 2026 ────────`. No timestamp on divider lines.
+- `ChatLine`: add `public let isDivider: Bool` (init parameter, default `false`). Date lines and the "Above: earlier messages from your logs" line set it; their text no longer has the "— … —" dashes (the drawn lines replace them). Dividers are never logged, so nothing changes in the log format.
+- `MessageLogView.render` (App/Citron/MessageLogView.swift): for `isDivider` lines, no timestamp; centred paragraph; secondary text colour of the theme, same font; mark the range with a custom attribute (e.g. `NSAttributedString.Key("CitronDivider")`).
+- The log already uses its own `NSLayoutManager` (TextKit 1, line 44). Subclass it (e.g. `DividerLayoutManager`) and override `drawBackground(forGlyphRange:at:)`: for each line fragment carrying the divider attribute, draw a 1-pt hairline (theme's secondary colour at ~40% opacity) vertically centred on the text, from the fragment's left edge to ~8 pt before the text and from ~8 pt after the text to the right edge. It must redraw correctly when the window is resized (the container tracks the view width) and in light and dark themes. Selecting/copying a divider copies just its text.
+- Mark Scrollback's existing line keeps its own look.
+- Tests (SessionKit, fixed UTC calendar + en_US_POSIX-style locale): restored lines across two days → a divider before the first line and one where the day changes; live lines across midnight → one divider; two lines on the same day → no divider; dividers are not in `drainAppendedLines()` and don't change unread counts. Update the existing restore test's expected lines.
+- `swift test`, Debug build, no new warnings. CHANGELOG [Unreleased] → Fixed: "Windows show a date line when the day changes, so older messages from your logs show which day they're from." Commit, push, check CI (rule 10).
+- User check (Riaz): open a private message window with old messages, quit and reopen Citron → full-width date lines with the date centred between days; the "Above: earlier messages" line looks the same; resize the window and switch light/dark — the lines still span the width.

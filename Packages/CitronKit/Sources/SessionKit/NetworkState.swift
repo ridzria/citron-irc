@@ -55,6 +55,9 @@ public struct NetworkState: Sendable {
     /// Set once a refusal (465) has been explained, so the ERROR that follows
     /// doesn't add a second, vaguer explanation. Reset on each new attempt.
     private var refusalExplained = false
+    /// Calendar (with its time zone) and locale for the date lines. Tests fix them.
+    public var dividerCalendar: Calendar = .current
+    public var dividerLocale: Locale = .current
 
     public init(networkName: String, nickname: String) {
         self.networkName = networkName
@@ -139,7 +142,9 @@ public struct NetworkState: Sendable {
         guard !lines.isEmpty,
               let index = isChannel ? channelIndex(bufferName, create: true) : queryIndex(bufferName, create: true),
               buffers[index].lines.isEmpty else { return }
-        for line in lines.suffix(Self.maximumLinesPerBuffer - 1) {
+        for (offset, line) in lines.suffix(Self.maximumLinesPerBuffer - 1).enumerated() {
+            // A date line before the oldest line, and wherever the day changes.
+            insertDayDividerIfNeeded(at: index, before: line.date, always: offset == 0)
             nextLineID += 1
             buffers[index].lines.append(ChatLine(
                 id: nextLineID, date: line.date, kind: line.kind, nick: line.nick,
@@ -149,7 +154,35 @@ public struct NetworkState: Sendable {
         nextLineID += 1
         buffers[index].lines.append(ChatLine(
             id: nextLineID, date: lines.last?.date ?? Date(), kind: .info, nick: nil,
-            text: "— Above: earlier messages from your logs —", isSelf: false, isHighlight: false
+            text: Self.earlierMessagesText, isSelf: false, isHighlight: false, isDivider: true
+        ))
+        let overflow = buffers[index].lines.count - Self.maximumLinesPerBuffer
+        if overflow > 0 {
+            buffers[index].lines.removeFirst(overflow)
+        }
+    }
+
+    static let earlierMessagesText = "Above: earlier messages from your logs"
+
+    /// "Tuesday, 22 December 2026" (in the user's language and date format).
+    func dayDividerText(for date: Date) -> String {
+        date.formatted(
+            Date.FormatStyle(locale: dividerLocale, calendar: dividerCalendar, timeZone: dividerCalendar.timeZone)
+                .weekday(.wide).day().month(.wide).year()
+        )
+    }
+
+    /// Adds a date line when the window's last line is from another day (or
+    /// `always`). Display only: not logged, never unread.
+    private mutating func insertDayDividerIfNeeded(at index: Int, before date: Date, always: Bool = false) {
+        if !always {
+            guard let last = buffers[index].lines.last,
+                  !dividerCalendar.isDate(last.date, inSameDayAs: date) else { return }
+        }
+        nextLineID += 1
+        buffers[index].lines.append(ChatLine(
+            id: nextLineID, date: date, kind: .info, nick: nil,
+            text: dayDividerText(for: date), isDivider: true
         ))
     }
 
@@ -627,6 +660,7 @@ public struct NetworkState: Sendable {
         to index: Int,
         date: Date
     ) {
+        insertDayDividerIfNeeded(at: index, before: date)
         nextLineID += 1
         buffers[index].lines.append(ChatLine(
             id: nextLineID, date: date, kind: kind, nick: nick,

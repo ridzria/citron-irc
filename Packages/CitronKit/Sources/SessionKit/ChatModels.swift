@@ -18,6 +18,9 @@ public struct ChatLine: Identifiable, Sendable, Hashable {
     public let text: String
     public let isSelf: Bool
     public let isHighlight: Bool
+    /// A date line or the "earlier messages from your logs" line: shown
+    /// centred across the window, never logged.
+    public let isDivider: Bool
 
     /// Public so the app can build sample lines (e.g. the theme preview).
     public init(
@@ -27,7 +30,8 @@ public struct ChatLine: Identifiable, Sendable, Hashable {
         nick: String?,
         text: String,
         isSelf: Bool = false,
-        isHighlight: Bool = false
+        isHighlight: Bool = false,
+        isDivider: Bool = false
     ) {
         self.id = id
         self.date = date
@@ -36,6 +40,7 @@ public struct ChatLine: Identifiable, Sendable, Hashable {
         self.text = text
         self.isSelf = isSelf
         self.isHighlight = isHighlight
+        self.isDivider = isDivider
     }
 }
 
