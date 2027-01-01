@@ -1366,3 +1366,18 @@ Steps
 - `CHANGELOG.md`: rename `## [Unreleased]` → `## [0.1.9] - <today>`, new empty `## [Unreleased]`. Commit `Citron 0.1.9`, push, tag `v0.1.9`, push the tag.
 - Watch the Release run: `Version: 0.1.9 (<run>)`, notarisation Accepted, appcast committed, Deploy website passed; `curl -s https://citronirc.com/appcast.xml | grep 0.1.9`. If the Release job stays queued, tell Riaz (he can re-run it from the GitHub app) rather than retrying in a loop. Hand off with links.
 - User check: on both Macs, Check for Updates offers 0.1.9 → install → About shows 0.1.9; **unread counts in the sidebar are the same after the update as before it** (first update that carries them over, since 0.1.8 saves them).
+
+### Batch 17a — Member panel: steady width, long nicknames
+**Status:** To do. Commit only — no tag (goes out with the next release). **Do this after 16z is finished** (the 0.1.9 release run verified).
+
+Riaz (2 Jan, #MacOSX, 338 members): after switching channels and back, the member panel came back narrower (~140 pt instead of ~180), and at that width the long nick `bez649448038086` was drawn shifted left, past the panel's edge.
+
+Causes: `.inspectorColumnWidth` was inside the `if let … buffer.kind == .channel`, so while the content was briefly empty during a switch the inspector had no width preference and fell to its minimum. And the member label's horizontal compression resistance (750) beat the cell's trailing constraint, so a nick wider than the cell pushed the label out instead of truncating.
+
+**Claude has written (uncommitted):**
+- `ContentView.swift`: the inspector content is wrapped in a `Group`; `.inspectorColumnWidth(min: 160, ideal: 200, max: 320)` is on the `Group`, outside the `if`.
+- `MemberListView.swift`: member label `setContentCompressionResistancePriority(.defaultLow, for: .horizontal)`, so long nicknames end in "…"; every row's tooltip is the full nickname ("nick is away" for away members, as before).
+
+Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHANGELOG [Unreleased] → Fixed: "The member list keeps its width when you switch channels, and very long nicknames are shortened with “…” instead of being drawn out of place (hover for the full name)." Commit, push, CI.
+
+User check (Riaz): in a big channel, switch to another channel (and to a private message) and back several times → the member panel keeps its width; drag it wider/narrower → stays; a very long nickname ends in "…" at narrow widths and shows the full name on hover.

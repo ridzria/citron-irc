@@ -205,7 +205,7 @@ private struct MemberTableView: NSViewRepresentable {
                 .foregroundColor: member.isAway ? colour.withAlphaComponent(0.45) : colour,
             ]))
             cell.textField?.attributedStringValue = text
-            cell.toolTip = member.isAway ? "\(member.nick) is away" : nil
+            cell.toolTip = member.isAway ? "\(member.nick) is away" : member.nick
             return cell
         }
 
@@ -271,6 +271,9 @@ private struct MemberTableView: NSViewRepresentable {
             let label = NSTextField(labelWithString: "")
             label.lineBreakMode = .byTruncatingTail
             label.translatesAutoresizingMaskIntoConstraints = false
+            // A nickname longer than the panel is cut off with "…" (full name
+            // in the tooltip) instead of pushing the label out of place.
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             cell.addSubview(label)
             cell.textField = label
             NSLayoutConstraint.activate([

@@ -6,6 +6,9 @@ and Citron follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The member list keeps its width when you switch channels, and very long nicknames are shortened with “…” instead of being drawn out of place (hover for the full name).
+
 ## [0.1.9] - 2027-01-01
 
 ### Fixed

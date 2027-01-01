@@ -59,6 +59,10 @@ struct ContentView: View {
                 // remember show/hide changes made while in a channel.
                 set: { if model.selectedBuffer?.kind == .channel { model.isShowingMembers = $0 } }
             )) {
+                // The width modifier sits outside the `if`, so the panel keeps
+                // its width while switching channels (it used to shrink to the
+                // minimum when the content was briefly empty).
+                Group {
                 if let server = model.selectedServer, let buffer = model.selectedBuffer, buffer.kind == .channel {
                     let ref = BufferRef(serverID: server.id, bufferID: buffer.id)
                     let ownPrefix = buffer.members[IRCCase.fold(server.state.nickname)]?.prefix ?? ""
@@ -73,8 +77,9 @@ struct ContentView: View {
                         isIgnored: { nick in server.isIgnored(nick) }
                     )
                     .equatable()
-                    .inspectorColumnWidth(min: 140, ideal: 180, max: 280)
                 }
+                }
+                .inspectorColumnWidth(min: 160, ideal: 200, max: 320)
             }
         }
         .toolbar {
