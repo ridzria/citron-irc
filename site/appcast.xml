@@ -8,6 +8,20 @@
     <description>Updates for Citron, the native IRC client for macOS.</description>
     <language>en</language>
     <item>
+      <title>Citron 0.1.9</title>
+      <pubDate>Fri, 01 Jan 2027 17:19:18 GMT</pubDate>
+      <sparkle:version>14</sparkle:version>
+      <sparkle:shortVersionString>0.1.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<h3>Fixed</h3>
+<ul>
+<li>Windows show a date line when the day changes, so older messages from your logs show which day they&#x27;re from.</li>
+</ul>
+      ]]></description>
+      <enclosure url="https://github.com/ridzria/citron-irc/releases/download/v0.1.9/Citron-0.1.9.dmg" length="6939073" type="application/octet-stream" sparkle:edSignature="K7var03y0FcNXLqWuHXZKYriDRR1PdTbCxUjFiRp04ft22AQSd7gfnh4r1txmcNkNWsY+9HVvJH39ETPUIjHDA=="/>
+    </item>
+    <item>
       <title>Citron 0.1.8</title>
       <pubDate>Thu, 31 Dec 2026 06:10:17 GMT</pubDate>
       <sparkle:version>13</sparkle:version>
