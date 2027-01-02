@@ -1412,8 +1412,15 @@ User check (Riaz): set the member panel width, switch between #MacOSX (long topi
 Known, not fixed here (v0.2): the member panel's width isn't remembered after quitting Citron. SwiftUI's `.inspector` doesn't expose its width, so remembering it means replacing the inspector with our own resizable panel (save the width in UserDefaults). If 17c doesn't steady the width between channels either, stop there and fold it into the same v0.2 change.
 
 ### Batch 17d — New website screenshots
-**Status:** To do. Website only — commit, no tag (the push redeploys the site).
+**Status:** Done (3bebb95; live). Website only — commit, no tag (the push redeploys the site).
 
 Riaz took new demo-mode screenshots with 0.1.9 (lime # channel icons, citronirc.com in the topic). **Claude has put them in place (uncommitted):** `site/assets/shots/main-window(-dark).webp`, `command-helper(-dark).webp`, `formatting(-dark).webp` — 1520 × 1149 WebP (they now include the window shadow, so they're taller) — and updated their `height` from 1015 to 1149 in `site/index.html`, `site/help/commands.html`, `site/help/formatting.html`.
 
 Steps: check the six files are valid WebP, 1520 wide; `git diff --stat` shows only these 9 files. Commit `Website: new screenshots`, push, check Deploy website passed and https://citronirc.com shows the new main window.
+
+### Batch 17e — Home page: formatting section
+**Status:** To do. Website only — commit, no tag.
+
+**Claude has written (uncommitted), `site/index.html` only:** a new feature block "mIRC colours and formatting" after "Commands you don't have to memorise" (class `feature flip`, with the existing `formatting(-dark).webp` screenshot, 1520 × 1149, and a link to help/formatting.html). The following "Logs…" block changed from `feature flip` to `feature` so image sides keep alternating.
+
+Steps: check the page's HTML is valid (no unclosed tags) and `git diff --stat` shows only `site/index.html`. Commit `Website: formatting on the home page`, push, check Deploy website passed and the section shows on https://citronirc.com (light and dark).
