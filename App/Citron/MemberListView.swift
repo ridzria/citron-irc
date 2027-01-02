@@ -86,6 +86,7 @@ struct MemberListView: View, Equatable {
                 isIgnored: isIgnored
             )
         }
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .background(style.background.map { Color(nsColor: $0) } ?? .clear)
     }
 }
@@ -111,6 +112,7 @@ private struct MemberTableView: NSViewRepresentable {
         table.backgroundColor = .clear
         table.style = .plain
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
+        column.minWidth = 40
         table.dataSource = context.coordinator
         table.delegate = context.coordinator
         table.target = context.coordinator
@@ -142,6 +144,13 @@ private struct MemberTableView: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
+    }
+
+    /// Take whatever width the panel gives us. Without this, SwiftUI asks the
+    /// table how wide it wants to be (the longest nickname) and the member
+    /// panel resizes itself on every channel switch, ignoring the user's width.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 200, height: proposal.height ?? 400)
     }
 
     @MainActor
@@ -176,6 +185,7 @@ private struct MemberTableView: NSViewRepresentable {
             self.version = version
             self.key = key
             table?.reloadData()
+            table?.sizeLastColumnToFit()
             if channelChanged {
                 table?.scrollRowToVisible(0)
             }

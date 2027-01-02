@@ -1368,7 +1368,7 @@ Steps
 - User check: on both Macs, Check for Updates offers 0.1.9 → install → About shows 0.1.9; **unread counts in the sidebar are the same after the update as before it** (first update that carries them over, since 0.1.8 saves them).
 
 ### Batch 17a — Member panel: steady width, long nicknames
-**Status:** To do. Commit only — no tag (goes out with the next release). **Do this after 16z is finished** (the 0.1.9 release run verified).
+**Status:** Done (8563c0c). Long nicknames fixed (Riaz); width still followed the content → 17b.
 
 Riaz (2 Jan, #MacOSX, 338 members): after switching channels and back, the member panel came back narrower (~140 pt instead of ~180), and at that width the long nick `bez649448038086` was drawn shifted left, past the panel's edge.
 
@@ -1381,3 +1381,19 @@ Causes: `.inspectorColumnWidth` was inside the `if let … buffer.kind == .chann
 Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHANGELOG [Unreleased] → Fixed: "The member list keeps its width when you switch channels, and very long nicknames are shortened with “…” instead of being drawn out of place (hover for the full name)." Commit, push, CI.
 
 User check (Riaz): in a big channel, switch to another channel (and to a private message) and back several times → the member panel keeps its width; drag it wider/narrower → stays; a very long nickname ends in "…" at narrow widths and shows the full name on hover.
+
+### Batch 17b — Member panel: stop resizing to fit the longest nickname
+**Status:** To do. Commit only — no tag.
+
+Riaz (2 Jan, Xcode build of 17a): long nicknames now end in "…", and the panel can be resized, but switching to another channel resizes the panel to fit that channel's longest nickname — the user's width isn't kept.
+
+Cause: `MemberTableView` (NSViewRepresentable wrapping an NSScrollView + NSTableView) let SwiftUI ask the AppKit views for their preferred size, which follows the widest cell, so the inspector column took that as its width each time the content changed.
+
+**Claude has written (uncommitted), `App/Citron/MemberListView.swift` only:**
+- `MemberTableView.sizeThatFits(_:nsView:context:)` returns the proposed size (fallback 200 × 400), so the table never asks for a width of its own.
+- `MemberListView.body`: `.frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)` on the VStack.
+- The single column: `minWidth = 40`; after `reloadData()` the table calls `sizeLastColumnToFit()`, so the column always matches the panel width.
+
+Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHANGELOG: no new line (17a's "keeps its width" line covers it). Commit, push, CI.
+
+User check (Riaz): drag the member panel to a width, switch between a big channel (long nicknames), a small channel, a private message and back → the panel stays at the width you set; long nicknames still end in "…".
