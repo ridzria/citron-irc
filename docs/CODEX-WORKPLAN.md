@@ -1399,7 +1399,7 @@ Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHA
 User check (Riaz): drag the member panel to a width, switch between a big channel (long nicknames), a small channel, a private message and back → the panel stays at the width you set; long nicknames still end in "…".
 
 ### Batch 17c — Member panel width: don't let the topic decide it
-**Status:** To do. Commit only — no tag.
+**Status:** Done (committed by Codex). Didn't steady the width (Riaz: still snaps to the longest nickname) → parked for v0.2 (own resizable member panel, width saved).
 
 Riaz (2 Jan, Xcode build of 17b): the member panel is narrow in #MacOSX and much wider in #citron. #MacOSX has a very long topic, #citron a short one. The topic bar's `Text` reports its one-line length as its ideal width, so the middle column's ideal width follows the topic, and the split view gives the member panel whatever is left.
 
@@ -1410,3 +1410,10 @@ Steps: `swift test` (199), Debug build, no new warnings. No CHANGELOG line (17a'
 User check (Riaz): set the member panel width, switch between #MacOSX (long topic), #citron (short topic), a private message and back → the panel keeps its width. Also check the window's minimum size still feels right (middle column at least ~360 pt).
 
 Known, not fixed here (v0.2): the member panel's width isn't remembered after quitting Citron. SwiftUI's `.inspector` doesn't expose its width, so remembering it means replacing the inspector with our own resizable panel (save the width in UserDefaults). If 17c doesn't steady the width between channels either, stop there and fold it into the same v0.2 change.
+
+### Batch 17d — New website screenshots
+**Status:** To do. Website only — commit, no tag (the push redeploys the site).
+
+Riaz took new demo-mode screenshots with 0.1.9 (lime # channel icons, citronirc.com in the topic). **Claude has put them in place (uncommitted):** `site/assets/shots/main-window(-dark).webp`, `command-helper(-dark).webp`, `formatting(-dark).webp` — 1520 × 1149 WebP (they now include the window shadow, so they're taller) — and updated their `height` from 1015 to 1149 in `site/index.html`, `site/help/commands.html`, `site/help/formatting.html`.
+
+Steps: check the six files are valid WebP, 1520 wide; `git diff --stat` shows only these 9 files. Commit `Website: new screenshots`, push, check Deploy website passed and https://citronirc.com shows the new main window.
