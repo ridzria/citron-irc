@@ -1383,7 +1383,7 @@ Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHA
 User check (Riaz): in a big channel, switch to another channel (and to a private message) and back several times → the member panel keeps its width; drag it wider/narrower → stays; a very long nickname ends in "…" at narrow widths and shows the full name on hover.
 
 ### Batch 17b — Member panel: stop resizing to fit the longest nickname
-**Status:** To do. Commit only — no tag.
+**Status:** Done (43c9196). Width still changed between #MacOSX (long topic) and #citron (short topic) → 17c.
 
 Riaz (2 Jan, Xcode build of 17a): long nicknames now end in "…", and the panel can be resized, but switching to another channel resizes the panel to fit that channel's longest nickname — the user's width isn't kept.
 
@@ -1397,3 +1397,16 @@ Cause: `MemberTableView` (NSViewRepresentable wrapping an NSScrollView + NSTable
 Steps: `swift test` (199, no package changes), Debug build, no new warnings. CHANGELOG: no new line (17a's "keeps its width" line covers it). Commit, push, CI.
 
 User check (Riaz): drag the member panel to a width, switch between a big channel (long nicknames), a small channel, a private message and back → the panel stays at the width you set; long nicknames still end in "…".
+
+### Batch 17c — Member panel width: don't let the topic decide it
+**Status:** To do. Commit only — no tag.
+
+Riaz (2 Jan, Xcode build of 17b): the member panel is narrow in #MacOSX and much wider in #citron. #MacOSX has a very long topic, #citron a short one. The topic bar's `Text` reports its one-line length as its ideal width, so the middle column's ideal width follows the topic, and the split view gives the member panel whatever is left.
+
+**Claude has written (uncommitted), `App/Citron/ContentView.swift` only:** on the detail `Group` (before `.inspector`), `.frame(minWidth: 360, idealWidth: 560, maxWidth: .infinity)`, so the middle column's ideal width no longer depends on the topic.
+
+Steps: `swift test` (199), Debug build, no new warnings. No CHANGELOG line (17a's covers it). Commit, push, CI.
+
+User check (Riaz): set the member panel width, switch between #MacOSX (long topic), #citron (short topic), a private message and back → the panel keeps its width. Also check the window's minimum size still feels right (middle column at least ~360 pt).
+
+Known, not fixed here (v0.2): the member panel's width isn't remembered after quitting Citron. SwiftUI's `.inspector` doesn't expose its width, so remembering it means replacing the inspector with our own resizable panel (save the width in UserDefaults). If 17c doesn't steady the width between channels either, stop there and fold it into the same v0.2 change.

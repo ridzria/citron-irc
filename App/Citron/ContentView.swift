@@ -51,6 +51,11 @@ struct ContentView: View {
                     ContentUnavailableView("No conversation selected", systemImage: "bubble.left.and.bubble.right")
                 }
             }
+            // A fixed ideal width for the middle column: otherwise its ideal
+            // width is the topic's length on one line, and a channel with a long
+            // topic squeezes the member panel to its minimum (a short topic
+            // lets it grow). The user's panel width should win, not the topic.
+            .frame(minWidth: 360, idealWidth: 560, maxWidth: .infinity)
             // The member panel sits outside the per-channel view, so switching
             // channels swaps its names instead of rebuilding it.
             .inspector(isPresented: Binding(
